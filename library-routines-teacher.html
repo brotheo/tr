@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Routines – Teacher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;--brand:#0f766e;--brand-soft:#e6f5f3;
+  --ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;--warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;--brand:#2dd4bf;--brand-soft:#11302c;
+  --ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;--warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;--brand:#2dd4bf;--brand-soft:#11302c;
+  --ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;--warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#0f766e,#155e75);color:#fff;padding:26px 16px 20px;position:relative}
+.hero h1{margin:6px 0 4px;font-size:clamp(22px,4vw,32px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.9}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.lock{background:#fde68a;color:#713f12}
+.hbtns{position:absolute;top:14px;right:16px;display:flex;gap:6px}
+.hbtns button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.timerbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.timerbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px}
+.clock{font:700 26px "JetBrains Mono",monospace;min-width:92px}
+.phase-now{font-weight:700}
+.phase-left{color:var(--muted);font-size:13px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:8px 13px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.track{display:flex;width:100%;height:10px;border-radius:99px;overflow:hidden;background:var(--chip)}
+.track div{height:100%;border-right:2px solid var(--card);cursor:pointer;opacity:.35}
+.track div.past{opacity:.7}.track div.now{opacity:1}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0}
+section.card.now{border:2px solid var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+h2{margin:0 0 10px;font-size:21px;letter-spacing:-.01em}
+h3{margin:18px 0 6px;font-size:16px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sec-head h2{margin:0}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid2 table{display:block;overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:780px){.grid2,.grid3{grid-template-columns:1fr}}
+.box{border-radius:12px;padding:12px 14px;background:var(--chip)}
+.box h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.box ul{margin:0;padding-left:18px}
+.say{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0}
+.say::before{content:"💬 Say: ";font-weight:700;color:var(--brand)}
+.watch{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;margin:10px 0}
+.watch::before{content:"👀 Watch for: ";font-weight:700;color:var(--warn)}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:780px){.diff{grid-template-columns:1fr}}
+.diff div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.diff b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+pre.code{font:13.5px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;margin:6px 0;overflow:auto;white-space:pre}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.alert{background:var(--bad-soft);border:1px solid var(--bad);color:var(--ink);border-radius:10px;padding:12px 14px;margin:12px 0}
+.alert b{color:var(--bad)}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.ans{color:var(--ok);font-weight:700}
+@media print{
+  .timerbar,.hbtns{display:none}
+  body{background:#fff;color:#000}
+  section.card{break-inside:avoid;border:1px solid #ccc}
+  details{border:0;padding:0}
+}
+.card>table{display:block;overflow-x:auto}.card{min-width:0}.xq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.xq h3{margin:0 0 6px}.badge{background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}.xq pre{max-width:100%}.xq table{display:block;overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hbtns"><button id="printBtn">🖨 Print</button><button id="themeBtn">◐ Theme</button></div>
+  <div class="wrap" style="padding-bottom:0">
+    <span class="tag lock">🔒 Teacher only</span><span class="tag">IGCSE 0478 · Paper 2</span><span class="tag">60 min</span><span class="tag">Library routines</span>
+    <h1>Teacher Guide: Library Routines</h1>
+    <p>Predict-the-value starter, sweets-in-bags and week-wheel visuals for DIV/MOD, a RANDOM range builder and 6000-roll dice lab, a crack-the-vault puzzle, and ten coached exam questions (29 marks).</p>
+  </div>
+</header>
+
+<div class="timerbar"><div class="wrap">
+  <span class="clock" id="clock">60:00</span>
+  <div style="flex:1;min-width:200px">
+    <div><span class="phase-now" id="phaseNow">Ready</span> <span class="phase-left" id="phaseLeft"></span></div>
+    <div class="track" id="track" style="margin-top:6px"></div>
+  </div>
+  <button class="btn" id="startBtn">▶ Start</button>
+  <button class="btn ghost" id="resetBtn">↺ Reset</button>
+</div></div>
+
+<main class="wrap">
+<section class="card" id="overview">
+  <h2>Lesson overview</h2>
+  <div class="grid3">
+    <div class="box"><h4>Learning objectives</h4><ul><li>Use the library routines DIV, MOD, ROUND and RANDOM in Cambridge pseudocode</li><li>Generate a random whole number in any range</li><li>Use DIV and MOD for time conversions, digits, odd/even and grouping</li><li>Write short exam answers that use these routines</li></ul></div>
+    <div class="box"><h4>Success criteria</h4><ul><li>I can state the value of DIV, MOD and ROUND expressions</li><li>I use <code>ROUND(RANDOM() * (Max − Min), 0) + Min</code></li><li>I use MOD(x, 2) = 0 for even and MOD(x, 10) for the last digit</li><li>I round money to 2 d.p. with ROUND(…, 2)</li></ul></div>
+    <div class="box"><h4>Prior knowledge</h4><ul><li>Assignment, IF, FOR, WHILE</li><li>Integer and real numbers</li><li>Counting and totalling</li></ul><h4 style="margin-top:10px">Keywords</h4>library routine, DIV, MOD, ROUND, RANDOM, quotient, remainder, decimal places</div>
+  </div>
+  <h3>Lesson flow at a glance</h3>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Phase</th><th>Activity type</th><th>Grouping</th></tr></thead><tbody id="flowTable"></tbody></table></div>
+  <h3>Before the lesson</h3>
+  <ul><li>In 0478, <code>RANDOM()</code> returns a value from 0 to 1 <b>inclusive</b>. That's why the standard form is <code>ROUND(RANDOM() * (Max − Min), 0) + Min</code>: at 0 it gives Min and at 1 it gives Max.</li>
+  <li>RANDOM answers are tested by fixing RANDOM() at every value from 0 to 1, so the page checks the whole range, not one lucky run. Q6 fixes RANDOM() at known values so the count can be checked.</li>
+  <li>Code questions with a set-up line (e.g. <code>Num ← 7</code>) are retested by the examiner with other values. Students can't pass by hard-coding the answer.</li>
+  <li>When a student loses a mark, the <b>💡 Coach</b> explains the specific mistake. For example: "For 3725 seconds your Mins is 62, which is the total minutes", or "When RANDOM() = 0 your Ticket is 0".</li>
+  <li>The runner rounds a 5 upwards: <code>ROUND(7.5, 0)</code> = 8 and <code>ROUND(8.465, 1)</code> = 8.5.</li></ul>
+</section>
+
+<section class="card phase" id="p1">
+  <div class="sec-head"><div class="num">1</div><h2>Starter: Predict the value</h2><span class="time">0–4 min</span></div>
+  <table><tbody><tr><td>DIV(17, 5)</td><td class="ans">3</td><td>MOD(17, 5)</td><td class="ans">2</td></tr><tr><td>MOD(20, 4)</td><td class="ans">0</td><td>DIV(4, 10)</td><td class="ans">0</td></tr>
+  <tr><td>MOD(4, 10)</td><td class="ans">4</td><td>ROUND(3.456, 2)</td><td class="ans">3.46</td></tr><tr><td>ROUND(7.5, 0)</td><td class="ans">8</td><td>ROUND(12.349, 1)</td><td class="ans">12.3</td></tr></tbody></table>
+  <div class="say">Which ones surprised you? DIV(4, 10) = 0 and MOD(4, 10) = 4: when x is smaller than y, nothing fits, so all of it is left over.</div>
+</section>
+
+<section class="card phase" id="p2">
+  <div class="sec-head"><div class="num">2</div><h2>The four library routines</h2><span class="time">4–11 min</span></div>
+  <p>Four cards (DIV, MOD, ROUND, RANDOM) and the random range rule, then five runnable tabs:</p>
+  <ul><li><b>DIV &amp; MOD: time</b>: 135 → <span class="ans">2 h 15 min</span></li><li><b>MOD: even or odd</b> for 1–6</li>
+  <li><b>ROUND</b>: 55 / 3 = 18.333… → <span class="ans">18.33, 18.3, 18</span></li><li><b>RANDOM: dice</b>: run it several times</li><li>A tap-to-open <b>Python → Cambridge</b> table (// → DIV, % → MOD, randint → ROUND(RANDOM() …))</li><li><b>Digits</b>: 472 → 4, 7, 2</li></ul>
+  <div class="say">Why use library routines? They're already written and tested, so they save time and reduce errors. This is a common 1-mark question.</div>
+  <div class="watch"><code>ROUND(RANDOM() * 6, 0)</code> gives 0–6 (7 values), and <code>RANDOM() * 6</code> isn't a whole number. Activity B shows both errors.</div>
+</section>
+
+<section class="card phase" id="p3">
+  <div class="sec-head"><div class="num">3</div><h2>Activity A: Sweets in bags + MOD wrap-around</h2><span class="time">11–19 min</span></div>
+  <p>Students use the sliders to see DIV (full bags) and MOD (left over), then solve four problems:</p>
+  <table><tbody><tr><td>53 students, tables of 8</td><td class="ans">6 tables, 5 left</td></tr><tr><td>200 minutes</td><td class="ans">3 h, 20 min</td></tr>
+  <tr><td>1250 baht, 100-baht notes</td><td class="ans">12 notes, 50 left</td></tr><tr><td>47 eggs, boxes of 12</td><td class="ans">3 boxes, 11 left</td></tr></tbody></table>
+  <p><b>Part 2: Wrap-around.</b> A week wheel shows MOD(N, 7) moving round the days. Then:</p>
+  <table><tbody><tr><td>22:00 + 5-hour flight</td><td class="ans">MOD(22 + 5, 24) = 3</td></tr><tr><td>Wednesday (2) + 30 days</td><td class="ans">MOD(2 + 30, 7) = 4 (Friday)</td></tr>
+  <tr><td>Traffic light, 90 s cycle, after 1000 s</td><td class="ans">MOD(1000, 90) = 10</td></tr><tr><td>Player 3 of 0–3, after 6 turns</td><td class="ans">MOD(3 + 6, 4) = 1</td></tr></tbody></table>
+  <div class="say">The pattern: MOD(start + steps, size of the circle). Where else do things wrap around? (Clocks, months, turns in a game, a Caesar cipher.)</div>
+</section>
+
+<section class="card phase" id="p4">
+  <div class="sec-head"><div class="num">4</div><h2>Activity B: Random range builder + dice lab</h2><span class="time">19–27 min</span></div>
+  <table><tbody>
+  <tr><td>1 to 6</td><td><code>ROUND(RANDOM() * 5, 0) + 1</code></td></tr><tr><td>1 to 100</td><td><code>ROUND(RANDOM() * 99, 0) + 1</code></td></tr>
+  <tr><td>0 to 9</td><td><code>ROUND(RANDOM() * 9, 0)</code></td></tr><tr><td>10 to 20</td><td><code>ROUND(RANDOM() * 10, 0) + 10</code></td></tr>
+  <tr><td>Even, 2 to 20</td><td><code>ROUND(RANDOM() * 9, 0) * 2 + 2</code></td></tr></tbody></table>
+  <p>"Test" tries 2001 values of RANDOM() and reports what the expression produces, e.g. "7 different values, from 0 to 6", or "not always a whole number".</p>
+  <p><b>Dice lab:</b> students roll their expression 6000 times and see a histogram. With <code>ROUND(RANDOM() * 5, 0) + 1</code>, faces 1 and 6 come up about half as often (~600 vs ~1200). ROUND gives the end values only a half-width zone. This is a good discussion point. The exam still accepts this formula. <code>ROUND(RANDOM() * 6 + 0.5, 0)</code> is close to fair.</p>
+  <div class="diff"><div><b>Support</b>Work out Max − Min first. Then: "What do you get when RANDOM() = 0? And when it is 1?"</div><div><b>Stretch</b>Multiples of 5 from 5 to 50 (<code>ROUND(RANDOM() * 9, 0) * 5 + 5</code>). Why is ROUND fairer at the middle values than at the ends?</div></div>
+</section>
+
+<section class="card phase" id="p5">
+  <div class="sec-head"><div class="num">5</div><h2>Activity C: Crack the vault</h2><span class="time">27–32 min</span></div>
+  <p>Four locks, each worked out mentally. Each one reveals a digit of the vault code.</p>
+  <table><tbody><tr><td>Lock 1</td><td>MOD(2026, 7)</td><td class="ans">3</td></tr><tr><td>Lock 2</td><td>ROUND(7.45, 0)</td><td class="ans">7</td></tr>
+  <tr><td>Lock 3</td><td>Trace: Count ← Count + MOD(Num, 2), Num ← DIV(Num, 2), starting with Num = 9</td><td class="ans">2</td></tr><tr><td>Lock 4</td><td>Largest value of ROUND(RANDOM() * 4, 0) + 5</td><td class="ans">9</td></tr></tbody></table>
+  <p>Vault code: <span class="ans">3729</span>. A wrong attempt shakes the lock and gives a hint.</p>
+  <div class="say">Lock 3 counts the 1s in binary 1001. DIV by 2 and MOD by 2 are exactly how denary is converted to binary, which links to Paper 1.</div>
+</section>
+
+<section class="card phase" id="p6">
+  <div class="sec-head"><div class="num">6</div><h2>Exam questions [29]</h2><span class="time">32–56 min</span></div>
+  <p>Exam conditions. Every answer is short: one to three statements, except Q6.</p>
+  <div class="xq"><h3>Q1 State the values <span class="badge">4</span></h3><p>(a) DIV(47, 6) = <span class="ans">7</span> · (b) MOD(47, 6) = <span class="ans">5</span> · (c) ROUND(47 / 6, 2) = <span class="ans">7.83</span> · (d) MOD(6, 47) = <span class="ans">6</span></p></div>
+  <div class="xq"><h3>Q2 Raffle ticket <span class="badge">2</span></h3><pre class="code">Ticket ← ROUND(RANDOM() * 49, 0) + 1</pre><p>1 mark for RANDOM with ROUND(…, 0); 1 for the correct range of 1–50. Tested over all RANDOM() values.</p>
+   <div class="watch"><code>ROUND(RANDOM() * 50, 0)</code> gives 0–50 and loses the range mark. <code>INT(RANDOM() * 50) + 1</code> can give 51 when RANDOM() = 1. INT is not one of the 0478 library routines.</div></div>
+  <div class="xq"><h3>Q3 Odd or even <span class="badge">2</span></h3><pre class="code">IF MOD(Num, 2) = 0
+   THEN
+      OUTPUT "Even"
+   ELSE
+      OUTPUT "Odd"
+ENDIF</pre><p>Tested with 7, 10, 0, 1 and 248. 1 mark for MOD(Num, 2); 1 for correct output.</p></div>
+  <div class="xq"><h3>Q4 Hours, minutes, seconds <span class="badge">3</span></h3><pre class="code">Hours ← DIV(TotalSecs, 3600)
+Mins ← DIV(MOD(TotalSecs, 3600), 60)
+Secs ← MOD(TotalSecs, 60)</pre><p>Also accept <code>Mins ← MOD(DIV(TotalSecs, 60), 60)</code>. Tested with 3725, 59, 7200, 3661 and 86399. Each variable is 1 mark.</p>
+   <div class="watch"><code>Mins ← DIV(TotalSecs, 60)</code> gives the total minutes (62), not the minutes left over (2).</div></div>
+  <div class="xq"><h3>Q5 Price with VAT <span class="badge">2</span></h3><pre class="code">Price ← ROUND(Cost * 1.07, 2)</pre><p>Also accept <code>ROUND(Cost + Cost * 0.07, 2)</code>. 19.99 → 21.39 · 7.25 → 7.76 · 45.5 → 48.69.</p></div>
+  <div class="xq"><h3>Q6 Two dice <span class="badge">4</span></h3><pre class="code">DECLARE Dice1, Dice2, Count, Roll : INTEGER
+Count ← 0
+FOR Roll ← 1 TO 100
+   Dice1 ← ROUND(RANDOM() * 5, 0) + 1
+   Dice2 ← ROUND(RANDOM() * 5, 0) + 1
+   IF Dice1 + Dice2 = 7
+      THEN
+         Count ← Count + 1
+   ENDIF
+NEXT Roll
+OUTPUT "Number of sevens: ", Count</pre>
+   <p>Marks: two dice in the range 1–6 · loop runs 100 times · counts only totals of 7 · count initialised to 0 and output after the loop. The tests fix RANDOM() at 0/1 (1 + 6), 1 (6 + 6), 0.2/0.8 (2 + 5) and 0.6 (4 + 4), so each mark is checked on its own. A dice range error or a loop of 99 loses only that mark.</p></div>
+  <div class="xq"><h3>Q7 Split the digits <span class="badge">3</span></h3><pre class="code">H ← DIV(Code, 100)
+T ← MOD(DIV(Code, 10), 10)
+U ← MOD(Code, 10)</pre><p>Also accept <code>T ← DIV(MOD(Code, 100), 10)</code>. Tested with 472, 905, 100, 999 and 318.</p></div>
+  <div class="xq"><h3>Q8 Explain <span class="badge">3</span></h3><p>(a) DIV gives the whole-number part of a division, e.g. DIV(17, 5) = 3 (1). MOD gives the remainder, e.g. MOD(17, 5) = 2 (1).<br>(b) Already written and tested, so they save time / reduce errors / can be reused (1).</p></div>
+  <div class="xq"><h3>Q9 ★ Car park charge <span class="badge">3</span></h3><pre class="code">Hours ← DIV(Mins, 60)
+IF MOD(Mins, 60) &gt; 0
+   THEN
+      Hours ← Hours + 1
+ENDIF
+Charge ← Hours * 40</pre><p>Tests: 60 → 1 h, 40 · 61 → 2 h, 80 · 125 → 3 h, 120 · 30 → 1 · 180 → 3 · 1 → 1. Marks: DIV for whole hours · MOD &gt; 0 adds a part hour · correct charge.</p>
+   <div class="watch"><code>DIV(Mins, 60) + 1</code> overcharges exact hours (60 minutes → 2 hours).</div></div>
+  <div class="xq"><h3>Q10 ★ Leap year <span class="badge">3</span></h3><pre class="code">IF MOD(Year, 400) = 0 OR (MOD(Year, 4) = 0 AND MOD(Year, 100) &lt;&gt; 0)
+   THEN
+      OUTPUT "Leap year"
+   ELSE
+      OUTPUT "Not a leap year"
+ENDIF</pre><p>Nested IFs are also accepted. Tests: 2024, 2026, 1900, 2000, 2100 and 1996. Marks: MOD(Year, 4) · the 100 rule · the 400 rule.</p></div>
+  <div class="diff"><div><b>Support</b>Do Q1, Q2, Q3, Q5 and Q7. Let them keep the four routine cards (section 2) open.</div><div><b>Stretch</b>Q6 extension: roll 1000 times and output the percentage of sevens to 1 d.p. (<code>ROUND(Count / 1000 * 100, 1)</code>). Compare it with the expected 16.7%. (With ROUND, the dice are not quite fair: 1 and 6 come up half as often. Why?)</div></div>
+</section>
+
+<section class="card phase" id="p7">
+  <div class="sec-head"><div class="num">7</div><h2>Exit ticket and reflect</h2><span class="time">56–60 min</span></div>
+  <table><tbody><tr><td>1 MOD(23, 5)</td><td class="ans">3</td></tr><tr><td>2 Random 1 to 10</td><td class="ans">ROUND(RANDOM() * 9, 0) + 1</td></tr><tr><td>3 ROUND(8.465, 1)</td><td class="ans">8.5</td></tr>
+  <tr><td>4 Multiple of 3</td><td class="ans">MOD(X, 3) = 0</td></tr><tr><td>5 DIV(5, 8)</td><td class="ans">0</td></tr></tbody></table>
+  <p>Students copy a summary with every exam mark (out of 29), the exit ticket and their confidence ratings.</p>
+</section>
+
+<section class="card" id="extra">
+  <h2>Common misconceptions</h2>
+  <table><tbody>
+  <tr><td>DIV rounds</td><td>DIV(29, 10) = 2, not 3: the remainder is thrown away.</td></tr>
+  <tr><td>MOD(x, y) when x &lt; y is 0</td><td>No: MOD(6, 47) = 6.</td></tr>
+  <tr><td>Writing Python: <code>//</code>, <code>%</code>, <code>random.randint</code>, <code>round(x, 2)</code></td><td>Paper 2 wants DIV(x, y), MOD(x, y), RANDOM() and ROUND(x, 2).</td></tr>
+  <tr><td>RANDOM() * 6 for a dice</td><td>Gives 0 to 6, and not whole numbers. Use ROUND(RANDOM() * 5, 0) + 1.</td></tr>
+  <tr><td>Rounding too early</td><td>Round the final answer, e.g. ROUND(Total / Count, 2), not each value.</td></tr></tbody></table>
+  <h2 style="margin-top:20px">Homework (15 min)</h2>
+  <p>1. Write a statement for a random whole number from 50 to 75 (<code>ROUND(RANDOM() * 25, 0) + 50</code>).<br>2. A distance is stored in <code>Metres</code>. Store the whole kilometres in <code>Km</code> and the metres left over in <code>M</code> (<code>DIV(Metres, 1000)</code>, <code>MOD(Metres, 1000)</code>).<br>3. Write an algorithm that inputs 10 numbers and outputs how many are multiples of 5 (<code>MOD(Number, 5) = 0</code>).</p>
+</section>
+</main>
+
+
+<script>
+const phases=[{id:'p1',name:'Starter: Predict the value',m:4,type:'Prediction',grp:'Individual',c:'#0ea5e9'},
+{id:'p2',name:'The four routines',m:7,type:'Direct instruction + run',grp:'Whole class',c:'#6366f1'},
+{id:'p3',name:'A: Sweets in bags + wrap-around',m:8,type:'Visuals + problems',grp:'Pairs',c:'#8b5cf6'},
+{id:'p4',name:'B: Random ranges + dice lab',m:8,type:'Build, test, investigate',grp:'Pairs',c:'#a855f7'},
+{id:'p5',name:'C: Crack the vault',m:5,type:'Puzzle (mental)',grp:'Pairs, race',c:'#ec4899'},
+{id:'p6',name:'Exam questions',m:24,type:'Exam practice (auto-marked + coach)',grp:'Individual, exam conditions',c:'#f97316'},
+{id:'p7',name:'Exit + reflect',m:4,type:'Assessment',grp:'Individual',c:'#22c55e'}];
+const TOTAL=60*60;
+let starts=[],acc=0;phases.forEach(p=>{starts.push(acc);acc+=p.m*60;});
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+document.getElementById('flowTable').innerHTML=phases.map((p,i)=>`<tr><td>${starts[i]/60}–${(starts[i]+p.m*60)/60} min</td><td><a href="#${p.id}">${p.name}</a></td><td>${p.type}</td><td>${p.grp}</td></tr>`).join('');
+const track=document.getElementById('track');
+track.innerHTML=phases.map((p,i)=>`<div title="${p.name} (${p.m} min)" style="width:${p.m/60*100}%;background:${p.c}" data-i="${i}"></div>`).join('');
+let elapsed=0,running=false,timer=null,last=null,lastPhase=-1;
+try{const s=JSON.parse(localStorage.getItem('lr0478_teacher_timer')||'null');if(s)elapsed=s.e;}catch(e){}
+function save(){try{localStorage.setItem('lr0478_teacher_timer',JSON.stringify({e:elapsed}));}catch(e){}}
+function current(){for(let i=phases.length-1;i>=0;i--) if(elapsed>=starts[i]) return i; return 0;}
+function render(){
+  document.getElementById('clock').textContent=fmt(TOTAL-elapsed);
+  const i=current(),p=phases[i];
+  if(elapsed>=TOTAL){document.getElementById('phaseNow').textContent='Lesson complete';document.getElementById('phaseLeft').textContent='';}
+  else{document.getElementById('phaseNow').textContent=(i+1)+'. '+p.name;
+    document.getElementById('phaseLeft').textContent='· '+fmt(starts[i]+p.m*60-elapsed)+' left in this phase';}
+  [...track.children].forEach((d,k)=>d.className=k<i?'past':k===i&&elapsed>0?'now':'');
+  document.querySelectorAll('section.phase').forEach(s=>s.classList.toggle('now',elapsed>0&&s.id===p.id&&elapsed<TOTAL));
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(a.currentTime+.25);}catch(e){}}
+function tick(){const now=Date.now();elapsed+=(now-last)/1000;last=now;
+  if(elapsed>=TOTAL){elapsed=TOTAL;stop();}
+  const i=current(); if(i!==lastPhase&&running){lastPhase=i;beep();}
+  render();save();}
+function start(){running=true;last=Date.now();lastPhase=current();timer=setInterval(tick,250);document.getElementById('startBtn').textContent='⏸ Pause';}
+function stop(){running=false;clearInterval(timer);document.getElementById('startBtn').textContent='▶ Start';}
+document.getElementById('startBtn').onclick=()=>running?stop():start();
+document.getElementById('resetBtn').onclick=()=>{stop();elapsed=0;save();render();};
+track.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;elapsed=starts[+i];lastPhase=+i;save();render();
+  document.getElementById(phases[+i].id).scrollIntoView({behavior:'smooth',block:'start'});};
+document.getElementById('printBtn').onclick=()=>{document.querySelectorAll('details').forEach(d=>d.open=true);print();};
+document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+render();
+</script>
+</body>
+</html>

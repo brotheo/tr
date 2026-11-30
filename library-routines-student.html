@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Routines – Student</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#ffffff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;
+  --brand:#2563eb;--brand-soft:#eaf1ff;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;
+  --warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#0f766e,#9333ea);color:#fff;padding:28px 16px 22px;position:relative}
+header.hero .wrap{padding-bottom:0}
+.hero h1{margin:6px 0 4px;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.92}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.theme-toggle{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav.steps a{flex:none;text-decoration:none;color:var(--muted);background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+nav.steps a.done::before{content:"✓ "}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 22px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.lead{color:var(--muted);margin:4px 0 16px}
+.task{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:12px 0}
+.task b{color:var(--brand)}
+pre.code,textarea.code{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;margin:0;overflow:auto;white-space:pre;tab-size:3}
+textarea.code{width:100%;min-height:240px;border:2px solid transparent;resize:vertical;outline:none}
+textarea.code:focus{border-color:var(--brand)}
+textarea.inputs{width:100%;min-height:120px;font:14px/1.6 "JetBrains Mono",monospace;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.rgrid{display:grid;grid-template-columns:1fr 200px;gap:12px}
+@media (max-width:760px){.rgrid{grid-template-columns:1fr}}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.out{font:14px/1.5 "JetBrains Mono",monospace;background:var(--chip);border-radius:10px;padding:12px;min-height:56px;white-space:pre-wrap;margin:0}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:500;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.warn{background:var(--warn-soft);color:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left}
+th{background:var(--chip);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+input.cell{width:100%;min-width:56px;font:15px "JetBrains Mono",monospace;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input.cell.right{background:var(--ok-soft);border-color:var(--ok)}
+input.cell.wrong{background:var(--bad-soft);border-color:var(--bad)}
+select{font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.scen{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+@media (max-width:560px){.scen{grid-template-columns:1fr}}
+.scen.right{border-color:var(--ok);background:var(--ok-soft)}
+.scen.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.rltp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.letter{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);cursor:pointer;transition:transform .15s}
+.letter:hover{transform:translateY(-2px)}
+.letter .big{font-size:30px;font-weight:800;color:var(--brand);line-height:1}
+.letter .nm{font-weight:700;margin-top:4px}
+.letter .ex{font-size:13px;color:var(--muted);margin-top:4px;display:none}
+.letter.open .ex{display:block}
+.vv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media (max-width:640px){.vv{grid-template-columns:1fr}}
+.vv div{border-radius:12px;padding:12px 14px}
+.vv .a{background:var(--brand-soft)}.vv .b{background:var(--warn-soft)}
+.vv h4{margin:0 0 6px}
+.vv ul{margin:0;padding-left:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.isbn{display:grid;grid-template-columns:repeat(9,minmax(46px,1fr)) ;gap:6px;overflow-x:auto}
+.chal{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.chal h3{margin:0 0 4px}
+.badge{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--muted)}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{padding:3px 0}
+.checks li::before{content:"○ ";color:var(--muted)}
+.checks li.y::before{content:"✓ ";color:var(--ok);font-weight:800}
+.checks li.n::before{content:"✗ ";color:var(--bad);font-weight:800}
+.model{display:none;margin-top:10px}
+.model.show{display:block}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-right:8px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.tl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:6px}
+.lights button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;opacity:.35}
+.lights button.on{opacity:1;border-color:var(--ink)}
+.lights .r{background:#ef4444}.lights .a{background:#f59e0b}.lights .g{background:#22c55e}
+textarea.note{width:100%;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.ms{display:none;margin-top:10px}
+.ms.show{display:block}
+.ms label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.ms input{margin-right:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rule{background:var(--warn-soft);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.rule b{color:var(--warn)}
+.grid2>*{min-width:0}
+table.grid2d{width:auto;min-width:100%}
+table.grid2d td{text-align:center;font:600 18px "JetBrains Mono",monospace;min-width:64px;height:52px;position:relative;transition:background .15s}
+table.grid2d th{text-align:center;text-transform:none;letter-spacing:0;font-size:13px}
+table.grid2d td.pick{cursor:pointer}
+table.grid2d td.pick:hover{background:var(--brand-soft)}
+table.grid2d td.hit{background:var(--ok-soft);color:var(--ok)}
+table.grid2d td.miss{background:var(--bad-soft);color:var(--bad)}
+table.grid2d td.seen{background:var(--brand-soft)}
+table.grid2d td.now{background:var(--brand);color:#fff}
+table.grid2d td[data-n]::after{content:attr(data-n);position:absolute;top:3px;right:5px;font:600 10px Inter,sans-serif;opacity:.7}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.card2{font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--brand-soft);color:var(--ink);height:78px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card2 .pos{font-size:11px;color:var(--muted)}
+.card2 .v{font:700 22px "JetBrains Mono",monospace}
+.card2.up{background:var(--card)}
+.card2.hit{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding:10px;background:var(--chip);border-radius:12px;margin-bottom:10px}
+.bar{flex:1;background:var(--brand);border-radius:8px 8px 4px 4px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;color:#fff;font:700 15px "JetBrains Mono",monospace;padding-top:4px;position:relative;transition:height .25s}
+.bar small{position:absolute;bottom:-18px;color:var(--muted);font:600 11px Inter,sans-serif}
+.bar.cmp{background:#f59e0b}.bar.swap{background:#ef4444}.bar.final{background:var(--ok)}
+.bars{margin-bottom:26px}
+.bugcode{font:14px/1.5 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.bl{display:flex;color:var(--code-ink);cursor:pointer;padding:1px 12px;white-space:pre}
+.bl:hover{background:rgba(255,255,255,.06)}
+.bl .ln{width:28px;color:#64748b;flex:none}
+.bl.sel{background:rgba(250,204,21,.22)}
+.bl.hit{background:rgba(74,222,128,.25)}
+.bl.miss{background:rgba(251,146,60,.28)}
+.bl.missed{outline:2px dashed #4ade80;outline-offset:-2px}
+@media (max-width:560px){.cards{grid-template-columns:repeat(5,1fr);gap:5px}.card2{height:64px}.card2 .v{font-size:17px}}
+.vv>*{min-width:0}
+.vv pre.code{font-size:12.5px}
+.stepcode{font:14px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.sl{display:flex;color:var(--code-ink);padding:1px 12px;white-space:pre;border-left:4px solid transparent}
+.sl .ln{width:26px;color:#64748b;flex:none}
+.sl.sub{background:rgba(99,102,241,.10)}
+.sl.on{background:rgba(250,204,21,.28);border-left-color:#facc15}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0 16px}
+.howto div{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.howto span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:12px;margin-right:6px}
+details.qblock{border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0}
+details.qblock+details.qblock{border-color:var(--warn)}
+details.qblock>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+details.qblock>summary::-webkit-details-marker{display:none}
+details.qblock>summary::before{content:"▸";font-size:18px;color:var(--muted);transition:transform .15s}
+details.qblock[open]>summary::before{transform:rotate(90deg)}
+.qtitle{font-weight:800;font-size:18px;flex:1;min-width:200px}
+.badge.big{font-size:15px;padding:4px 10px;background:var(--brand);color:#fff}
+table.dt td,table.dt th{padding:6px 8px;font-size:14px}
+.marktable{background:var(--chip);border-radius:12px;padding:10px 12px;margin:12px 0}
+.marktable table{margin-top:6px}
+.marktable td,.marktable th{padding:5px 8px;font-size:14px;background:var(--card)}
+.marktable tr.full td{background:var(--ok-soft)}
+.marktable tr.part td{background:var(--warn-soft)}
+.marktable tfoot td{font-weight:800}
+.parthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.skill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--brand-soft);color:var(--brand)}
+.skill.w{background:var(--warn-soft);color:var(--warn)}
+.todo1{font-size:14px;color:var(--muted);margin:0}
+.todo1 b{color:var(--ink)}
+table.arr th,table.arr td{text-align:center;font-family:"JetBrains Mono",monospace;padding:6px 8px}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.cmpc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+</style>
+</head>
+<body>
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:12px 0}
+.pc{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pc code{display:block;font-size:15px;margin-bottom:6px}
+.pc input{width:100%}
+.pc .small{display:block;margin-top:4px;min-height:1em}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.rcard{border:1px solid var(--line);border-radius:12px;padding:12px;border-top:4px solid var(--brand)}
+.rcard h4{margin:0 0 4px;font:700 16px "JetBrains Mono",monospace}
+.rcard p{margin:4px 0;font-size:14px}
+.bagctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:10px 0}
+.bagctl label{display:flex;align-items:center;gap:8px;font-weight:600}
+.bags{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:10px 0;min-height:40px}
+.bag{display:flex;flex-wrap:wrap;gap:3px;max-width:96px;border:2px solid var(--brand);border-radius:10px;padding:5px;background:var(--brand-soft)}
+.bag.left{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--brand)}
+.bag.left .dot{background:var(--warn)}
+.bagres{display:flex;gap:10px;flex-wrap:wrap}
+.bagres div{background:var(--chip);border-radius:10px;padding:8px 12px;font:600 15px "JetBrains Mono",monospace}
+.wp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.wp .row{margin:6px 0 0}
+.wp input{width:90px}
+.dial{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--chip);border-radius:12px;padding:10px 14px;margin:10px 0;position:sticky;top:52px;z-index:3}
+.dial input[type=range]{flex:1;min-width:160px}
+.dial b{font:700 16px "JetBrains Mono",monospace}
+.rb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.rb .tgt{font-weight:700}
+.rb input.cell{font-size:14px}
+.rb .prev{font:14px "JetBrains Mono",monospace;color:var(--muted);margin-top:4px}
+.valrow{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.valrow .small{grid-column:1/-1}
+
+.wheel{position:relative;width:250px;height:250px;margin:14px auto;border-radius:50%;background:var(--chip)}
+.wheel .wd{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--card);border:2px solid var(--line);transition:all .25s}
+.wheel .wd.on{background:var(--brand);color:#fff;border-color:var(--brand);transform:scale(1.2)}
+.wheel .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 14px "JetBrains Mono",monospace;padding:70px}
+.hist{display:flex;align-items:flex-end;gap:6px;height:190px;margin:14px 0 4px;padding:0 4px;border-bottom:2px solid var(--line);position:relative}
+.hist .hb{flex:1;background:var(--brand);border-radius:6px 6px 0 0;position:relative;min-width:14px;transition:height .4s}
+.hist .hb span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.hist .fair{position:absolute;left:0;right:0;border-top:2px dashed var(--warn);pointer-events:none}
+.hlab{display:flex;gap:6px;padding:0 4px}.hlab div{flex:1;text-align:center;font:700 13px "JetBrains Mono",monospace;min-width:14px}
+.vault{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0}
+.lock{border:2px solid var(--line);border-radius:14px;padding:12px;position:relative}
+.lock .ic{font-size:26px;position:absolute;right:10px;top:8px}
+.lock.open{border-color:var(--ok);background:var(--ok-soft)}
+.lock.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lock pre{font:13px/1.5 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:8px;margin:6px 0;white-space:pre}
+.codeboxes{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.codeboxes div{width:48px;height:60px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font:800 28px "JetBrains Mono",monospace}
+.codeboxes div.got{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.door{text-align:center;padding:16px;border-radius:14px;background:var(--chip);margin-top:10px}
+.door.open{background:linear-gradient(135deg,var(--ok-soft),var(--brand-soft));animation:pop .5s}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.pyt td,.pyt th{font-family:"JetBrains Mono",monospace;font-size:14px}
+@media (max-width:560px){.valrow{grid-template-columns:1fr 100px}.dial{top:46px}}
+</style>
+<header class="hero">
+  <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">◐ Theme</button>
+  <div class="wrap">
+    <span class="tag">IGCSE 0478 · Paper 2</span><span class="tag">60 minutes</span><span class="tag">Programming · Library routines</span>
+    <h1>Library Routines: DIV, MOD, ROUND, RANDOM</h1>
+    <p>Four ready-made routines that every Paper 2 uses: whole-number division, remainders, rounding and random numbers. Today you'll predict them, see them, build random ranges, trace them, and answer short exam questions in Cambridge pseudocode.</p>
+  </div>
+</header>
+<nav class="steps"><div class="wrap" id="stepNav"></div></nav>
+<main class="wrap">
+
+<section class="card" id="s1" data-title="Starter">
+  <div class="sec-head"><div class="num">1</div><h2>Starter: Predict the value</h2><span class="time">4 min</span></div>
+  <p class="lead">Without running anything, type the value each expression gives. Have a guess even if you've never seen it before.</p>
+  <div class="pgrid" id="predGrid"></div>
+  <div class="row"><button class="btn" id="predCheck">Check my predictions</button></div><div class="fb" id="predFb"></div>
+</section>
+
+<section class="card" id="s2" data-title="Learn">
+  <div class="sec-head"><div class="num">2</div><h2>The four library routines</h2><span class="time">7 min</span></div>
+  <p class="lead">A <b>library routine</b> is a ready-made, already-tested subroutine that you can call in your program. In 0478 you must know these four, written exactly like this:</p>
+  <div class="rcards">
+    <div class="rcard"><h4>DIV(x, y)</h4><p>The <b>whole number</b> part of x ÷ y. The remainder is thrown away.</p><p><code>DIV(17, 5)</code> → <b>3</b></p><p class="small">Uses: whole hours, full boxes, removing the last digit.</p></div>
+    <div class="rcard"><h4>MOD(x, y)</h4><p>The <b>remainder</b> when x is divided by y.</p><p><code>MOD(17, 5)</code> → <b>2</b></p><p class="small">Uses: odd/even, minutes left over, the last digit, "every 3rd".</p></div>
+    <div class="rcard"><h4>ROUND(x, places)</h4><p>Rounds x to the given number of <b>decimal places</b>.</p><p><code>ROUND(3.456, 2)</code> → <b>3.46</b></p><p class="small">Uses: money (2 d.p.), averages, making a whole number (0 d.p.).</p></div>
+    <div class="rcard"><h4>RANDOM()</h4><p>A random number from <b>0 to 1</b> inclusive, e.g. 0.7214…</p><p><code>ROUND(RANDOM() * 5, 0) + 1</code> → <b>1 to 6</b></p><p class="small">Uses: dice, games, random tests.</p></div>
+  </div>
+  <div class="task"><b>The random range rule:</b> for a whole number from <b>Min</b> to <b>Max</b>, use <code>ROUND(RANDOM() * (Max − Min), 0) + Min</code>.<br>Common mistake: <code>ROUND(RANDOM() * 6, 0)</code> gives 0 to 6 (seven values), not a dice roll.</div>
+  <details class="task"><summary><b>Do you also code in Python? Don't use Python in Paper 2.</b> (tap to open)</summary>
+   <div class="scroll"><table class="pyt"><thead><tr><th>Python</th><th>Cambridge pseudocode</th></tr></thead><tbody>
+   <tr><td>17 // 5</td><td>DIV(17, 5)</td></tr><tr><td>17 % 5</td><td>MOD(17, 5)</td></tr><tr><td>round(x, 2)</td><td>ROUND(x, 2)</td></tr>
+   <tr><td>random.randint(1, 6)</td><td>ROUND(RANDOM() * 5, 0) + 1</td></tr><tr><td>random.random()</td><td>RANDOM()</td></tr></tbody></table></div></details>
+  <div class="task"><b>Run every tab.</b> Change the inputs and values. Run the RANDOM tab several times: the results change every time.</div>
+  <div class="tabs" id="tabsL"></div>
+  <div id="runL"></div>
+</section>
+
+<section class="card" id="s3" data-title="DIV & MOD">
+  <div class="sec-head"><div class="num">3</div><h2>Activity A: Sweets in bags (DIV and MOD)</h2><span class="time">8 min</span></div>
+  <p class="lead">Share out sweets into bags. <b>DIV</b> tells you how many <b>full bags</b> you get. <b>MOD</b> tells you how many sweets are <b>left over</b>. Move the sliders and watch.</p>
+  <div class="bagctl"><label>Sweets <input type="range" id="bgA" min="0" max="40" value="17"> <b id="bgAv">17</b></label><label>Per bag <input type="range" id="bgB" min="1" max="10" value="5"> <b id="bgBv">5</b></label></div>
+  <div class="bags" id="bags"></div>
+  <div class="bagres" id="bagRes"></div>
+  <h3>Now use DIV and MOD on these problems</h3>
+  <div id="wpHost"></div>
+  <div class="row"><button class="btn" id="wpCheck">Check</button></div><div class="fb" id="wpFb"></div>
+  <h3>Part 2: MOD makes numbers wrap around</h3>
+  <p>Days of the week, hours on a clock and turns in a game all <b>go round in a circle</b>. MOD brings a number back to the start when it reaches the end. Day 0 is Monday. Move the slider to go forward that many days.</p>
+  <div class="bagctl"><label>Days from Monday <input type="range" id="wkN" min="0" max="100" value="9"> <b id="wkNv">9</b></label></div>
+  <div class="wheel" id="wheel"></div>
+  <div id="wrHost"></div>
+  <div class="row"><button class="btn" id="wrCheck">Check</button></div><div class="fb" id="wrFb"></div>
+</section>
+
+<section class="card" id="s4" data-title="RANDOM">
+  <div class="sec-head"><div class="num">4</div><h2>Activity B: Build a random range</h2><span class="time">8 min</span></div>
+  <p class="lead">Write a Cambridge pseudocode expression for each range. Drag the <b>RANDOM() dial</b> to see what your expression gives for that random value. <b>Test</b> tries every value of RANDOM() from 0 to 1, so it checks the whole range.</p>
+  <div><div class="dial">RANDOM() = <b id="dialV">0.500</b><input type="range" id="dial" min="0" max="1000" value="500"></div>
+  <div id="rbHost"></div></div>
+  <div class="fb" id="rbFb"></div>
+  <h3>Dice lab: is the 0478 dice fair?</h3>
+  <p>Roll your expression <b>6000 times</b> and draw the results. A fair dice gives each face about 1000 rolls (the dashed line).</p>
+  <div class="row"><input class="cell" id="dlExpr" spellcheck="false" style="flex:1;min-width:220px" value="ROUND(RANDOM() * 5, 0) + 1"><button class="btn" id="dlRoll">🎲 Roll 6000 times</button></div>
+  <div class="hist" id="hist"></div><div class="hlab" id="hlab"></div>
+  <div class="q" id="dlQ" style="display:none"><p>Look at the chart. Which faces come up about <b>half as often</b> as the others?</p>
+   <label class="opt"><input type="radio" name="dlq" value="0">1 and 6</label><label class="opt"><input type="radio" name="dlq" value="1">3 and 4</label><label class="opt"><input type="radio" name="dlq" value="2">None: they're all about the same</label>
+   <div class="row"><button class="btn ghost" id="dlCheck">Check</button></div><div class="fb" id="dlFb"></div></div>
+</section>
+
+<section class="card" id="s5" data-title="Vault">
+  <div class="sec-head"><div class="num">5</div><h2>Activity C: Crack the vault</h2><span class="time">5 min</span></div>
+  <p class="lead">The school's vault has a 4-digit code. Each lock gives you <b>one digit</b>. Work them out in your head or on paper. No running code!</p>
+  <div class="vault" id="vault"></div>
+  <div class="codeboxes" id="codeBoxes"><div></div><div></div><div></div><div></div></div>
+  <div class="door" id="door"><div class="row" style="justify-content:center"><input class="cell" id="vaultCode" maxlength="4" inputmode="numeric" placeholder="????" style="width:110px;text-align:center;font-size:20px"><button class="btn" id="vaultOpen">Open the vault</button></div><div class="fb" id="vaultFb"></div></div>
+</section>
+
+<section class="card" id="s6" data-title="Exam Qs">
+  <div class="sec-head"><div class="num">6</div><h2>Exam questions</h2><span class="time">24 min · 29 marks</span></div>
+  <p class="lead">Short answers in Cambridge pseudocode. Code answers are run against the examiner's own test values, and for RANDOM the test tries every possible random value. Each mark point is awarded on its own, and if you lose a mark the 💡 Coach tells you what went wrong. Q9 and Q10 are challenge questions. The written question is self-marked against the mark scheme.</p>
+  <div class="marktable"><b>Your marks</b><table><thead><tr><th>Question</th><th>Max</th><th>You</th></tr></thead><tbody id="mt"></tbody></table></div>
+  <div id="exam"></div>
+</section>
+
+<section class="card" id="s7" data-title="Exit">
+  <div class="sec-head"><div class="num">7</div><h2>Exit ticket and reflect</h2><span class="time">4 min</span></div>
+  <div id="quiz"></div><div class="row"><button class="btn" id="quizSubmit">Check my answers</button></div><div class="fb" id="quizFb"></div>
+  <h3>How confident are you?</h3><div id="lights"></div>
+  <p style="margin-top:12px"><b>One thing I still find tricky:</b></p><textarea class="note" id="reflectNote" placeholder="e.g. the random range formula…"></textarea>
+  <div class="row"><button class="btn" id="copySummary">Copy my lesson summary for my teacher</button></div><div class="fb" id="sumFb"></div>
+</section>
+</main>
+<script>
+/* ================= Cambridge 0478 pseudocode interpreter (with subroutines + test inputs) ================= */
+const BUILTINS = {
+  ROUND:(x,n)=>{n=n||0;const f=Math.pow(10,n);return Math.round(x*f)/f;},
+  LENGTH:s=>String(s).length, UCASE:s=>String(s).toUpperCase(), LCASE:s=>String(s).toLowerCase(),
+  SUBSTRING:(s,a,l)=>String(s).substr(a-1,l), INT:x=>Math.trunc(x), RANDOM:()=>Math.random(),
+  DIV:(a,b)=>{__num('DIV',a,b);return Math.trunc(a/b);}, MOD:(a,b)=>{__num('MOD',a,b);return a%b;},
+  __int:(n,v)=>{if(typeof v==='number'&&Number.isNaN(v))throw new Error(n+' was given no value: a variable in the calculation has no value yet (was it INPUT?).');
+    if(typeof v==='number'&&!Number.isInteger(v))throw new Error('Type error: '+n+' is declared as INTEGER but was given '+(+v.toFixed(4))+'. Should it be REAL?');return v;}
+};
+function __num(f,a,b){[a,b].forEach(x=>{if(typeof x==='string')throw new Error('Type error: '+f+' needs numbers, but was given the STRING "'+x+'". Check the variable is declared as INTEGER.');});}
+function transpile(src){
+  const vars=new Set(), types={}, body=[], warnings=[], localsOf={};
+  const lines=src.replace(/\r/g,'').split('\n');
+  // pre-scan for subroutine names
+  const procs=new Set(), funcs=new Set();
+  lines.forEach(l=>{const t=l.replace(/\/\/.*$/,'').trim();let m;
+    if(m=t.match(/^PROCEDURE\s+(\w+)/i)) procs.add(m[1]);
+    if(m=t.match(/^FUNCTION\s+(\w+)/i)) funcs.add(m[1]);});
+  let cur=null;   // current subroutine {name,kind,local:Set,line}
+  const caseStack=[];
+  const isLocal=v=>cur&&cur.local.has(v);
+  const addVar=v=>{ if(!isLocal(v)) vars.add(v); };
+  lines.forEach((raw,n)=>{
+    const strs=[];
+    let line=raw.replace(/"[^"]*"|'[^']*'/g,m=>{strs.push(m);return '§'+(strs.length-1)+'§';});
+    line=line.replace(/\/\/.*$/,'').trim();
+    if(!line) return;
+    const L='Line '+(n+1)+': ';
+    if(/^(try|except)\b/.test(line)) throw new Error(L+'try/except is Python. In 0478, check each character with SUBSTRING instead.');
+    if(/\.\s*(strip|isdigit|isnumeric|isalpha|upper|lower|append)\s*\(/.test(line)) throw new Error(L+'that is a Python method. Use 0478 functions: LENGTH, SUBSTRING, UCASE, LCASE.');
+    if(/^def\s+\w+/.test(line)) throw new Error(L+'"def" is Python. In 0478 write PROCEDURE Name(...) … ENDPROCEDURE, or FUNCTION Name(...) RETURNS type … ENDFUNCTION.');
+    if(/^(for|if|while|elif|else)\b.*:\s*$/.test(line) || /^print\s*\(/.test(line))
+      throw new Error(L+'this looks like Python. Write it in 0478 pseudocode (e.g. FOR … NEXT, IF … THEN … ENDIF, OUTPUT).');
+    if(/==/.test(line)) warnings.push(L+'Paper 2 uses = for comparison, not ==.');
+    const restore=s=>s.replace(/§(\d+)§/g,(_,i)=>strs[+i]);
+    const idx=s=>s.replace(/\[([^\[\]]+?),([^\[\]]+?)\]/g,'[$1][$2]');
+    const E=e=>{
+      procs.forEach(p=>{ if(new RegExp('\\b'+p+'\\b').test(e)) throw new Error(L+p+' is a PROCEDURE, so it does not return a value. Run it on its own line with CALL '+p+'(…). Only a FUNCTION can be used in an expression.'); });
+      if(/\bCALL\b/i.test(e)) throw new Error(L+'CALL can only start a line, to run a procedure. To use a function\'s value write e.g. Result ← Name(…).');
+      e=idx(e);
+      e=e.replace(/&/g,' +""+ ');
+      e=e.replace(/<>/g,' != ').replace(/([^<>!=])=(?!=)/g,'$1 == ');
+      e=e.replace(/\bAND\b/g,' && ').replace(/\bOR\b/g,' || ').replace(/\bNOT\b/g,' !')
+         .replace(/\bTRUE\b/g,'true').replace(/\bFALSE\b/g,'false');
+      const term='([\\w.]+(?:\\[[^\\]]*\\])*|\\([^()]*\\))';
+      e=e.replace(new RegExp(term+'\\s+DIV\\s+'+term,'g'),'DIV($1,$2)')
+         .replace(new RegExp(term+'\\s+MOD\\s+'+term,'g'),'MOD($1,$2)');
+      return e;
+    };
+    const params=(ps,kind,name)=>{
+      ps=(ps||'').trim(); if(!ps) return [];
+      return ps.split(',').map(p=>{p=p.trim().replace(/^(BYVAL|BYREF)\s+/i,'');
+        const mm=p.match(/^(\w+)\s*:\s*(\w+)$/);
+        if(!mm){ if(/^\w+$/.test(p)){ warnings.push(L+'parameter "'+p+'" has no data type. Cambridge expects e.g. '+p+' : STRING.'); return [p,'']; }
+          throw new Error(L+'I can\'t read the parameter "'+p+'". Write it as Name : TYPE, e.g. Age : INTEGER.'); }
+        return [mm[1],mm[2].toUpperCase()];});
+    };
+    let pre='';
+    if(caseStack.length&&!/^(ENDCASE\b|CASE\s+OF\b|DECLARE\b|CONSTANT\b)/i.test(line)){
+      const cm=line.match(/^(OTHERWISE|[^:←]+?)\s*:\s*(.*)$/i);
+      if(cm){ const v=caseStack[caseStack.length-1].v;
+        if(/^OTHERWISE$/i.test(cm[1].trim())){ if(caseStack[caseStack.length-1].other) throw new Error(L+'a CASE can only have one OTHERWISE.'); caseStack[caseStack.length-1].other=true; pre='}else{'; }
+        else { if(caseStack[caseStack.length-1].other) throw new Error(L+'OTHERWISE must be the last option in a CASE.');
+          pre='}else if('+cm[1].split(',').map(x=>{const r=x.trim().match(/^(.+?)\s+TO\s+(.+)$/i);return r?`(${v}>=(${E(r[1])})&&${v}<=(${E(r[2])}))`:`${v}==(${E(x.trim())})`;}).join('||')+'){'; }
+        line=cm[2].trim();
+        if(!line){ body.push(restore(pre)); return; } }
+      else if(!caseStack[caseStack.length-1].seen) throw new Error(L+'inside CASE OF, each option must start with a value and a colon, e.g.  1 : OUTPUT "Monday"');
+      caseStack[caseStack.length-1].seen=true;
+    }
+    let m, js;
+    if(m=line.match(/^CASE\s+OF\s+(.+)$/i)){ const v='__c'+n; vars.add(v); caseStack.push({v,other:false,seen:false}); js=v+'=('+E(m[1])+');if(false){'; }
+    else if(/^ENDCASE$/i.test(line)){ if(!caseStack.length) throw new Error(L+'ENDCASE without a matching CASE OF.'); caseStack.pop(); js='}'; }
+    else if(/^CASE\b/i.test(line)) throw new Error(L+'write it as CASE OF Variable (Cambridge 0478 needs the word OF).');
+    else if(m=line.match(/^PROCEDURE\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new PROCEDURE starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      if(/RETURNS/i.test(m[3])) throw new Error(L+'a PROCEDURE does not return a value, so it has no RETURNS. Use FUNCTION '+m[1]+'(…) RETURNS type if it must give back a value.');
+      const ps=params(m[2],'PROCEDURE',m[1]);
+      cur={name:m[1],kind:'PROCEDURE',local:new Set(ps.map(p=>p[0])),line:n+1}; localsOf[m[1]]=cur.local;
+      ps.forEach(p=>types[m[1]+'.'+p[0]]=p[1]);
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('CALL ${m[1]} must give ${ps.length} argument${ps.length===1?'':'s'} (the procedure has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(m=line.match(/^FUNCTION\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new FUNCTION starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      const rt=(m[3].match(/^RETURNS\s+(\w+)$/i)||[])[1];
+      if(!rt) throw new Error(L+'a FUNCTION header must state the type it returns, e.g. FUNCTION '+m[1]+'(…) RETURNS INTEGER.');
+      const ps=params(m[2],'FUNCTION',m[1]);
+      cur={name:m[1],kind:'FUNCTION',local:new Set(ps.map(p=>p[0])),line:n+1,rt:rt.toUpperCase()}; localsOf[m[1]]=cur.local;
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('${m[1]} must be given ${ps.length} argument${ps.length===1?'':'s'} (the function has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(/^ENDPROCEDURE$/i.test(line)){ if(!cur||cur.kind!=='PROCEDURE') throw new Error(L+'ENDPROCEDURE without a matching PROCEDURE'+(cur?' (you are inside FUNCTION '+cur.name+': use ENDFUNCTION)':'')+'.'); cur=null; js='}'; }
+    else if(/^ENDFUNCTION$/i.test(line)){ if(!cur||cur.kind!=='FUNCTION') throw new Error(L+'ENDFUNCTION without a matching FUNCTION'+(cur?' (you are inside PROCEDURE '+cur.name+': use ENDPROCEDURE)':'')+'.');
+      js=`throw new Error('FUNCTION ${cur.name} reached ENDFUNCTION without a RETURN. A function must RETURN a value.');}`; cur=null; }
+    else if(m=line.match(/^RETURN\b\s*(.*)$/i)){
+      if(!cur) throw new Error(L+'RETURN can only be used inside a FUNCTION.');
+      if(cur.kind==='PROCEDURE') throw new Error(L+'RETURN is used inside PROCEDURE '+cur.name+'. Procedures don\'t return values. Use OUTPUT, or make it a FUNCTION … RETURNS type.');
+      if(!m[1]) throw new Error(L+'RETURN needs a value, e.g. RETURN Total.');
+      js='return ('+E(m[1])+');';
+    }
+    else if(m=line.match(/^CALL\s+(\w+)\s*(?:\((.*)\))?\s*$/i)){
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION, so don\'t use CALL. Use its value: Result ← '+m[1]+'(…), or OUTPUT '+m[1]+'(…).');
+      if(!procs.has(m[1])) throw new Error(L+'there is no PROCEDURE called '+m[1]+' (check the spelling and capital letters).');
+      js=m[1]+'('+(m[2]?E(m[2]):'')+');';
+    }
+    else if(m=line.match(/^DECLARE\s+(.+?)\s*:\s*(.+)$/i)){
+      const isArr=/^ARRAY/i.test(m[2]); const dims=(m[2].match(/\[(.*?)\]/)||['',''])[1];
+      const ty=(m[2].match(/(INTEGER|REAL|STRING|CHAR|BOOLEAN|DATE)\s*$/i)||['',''])[1].toUpperCase();
+      const bnds=isArr?dims.split(',').map(d=>d.split(':').map(x=>'('+E(x.trim())+')')):null;
+      js=m[1].split(',').map(s=>s.trim()).map(nm=>{types[nm]=ty;
+        const init=isArr?'__arr("'+nm+'",['+bnds[0].join(',')+']'+(bnds[1]?',['+bnds[1].join(',')+']':'')+')':'undefined';
+        if(cur){cur.local.add(nm);return 'var '+nm+'='+init+';';}
+        vars.add(nm);return nm+'='+init+';';}).join('');
+    } else if(m=line.match(/^CONSTANT\s+(\w+)\s*(?:←|<-|=)\s*(.+)$/i)){ addVar(m[1]); js=m[1]+'='+E(m[2])+';'; }
+    else if(m=line.match(/^FOR\s+(\w+)\s*(?:←|<-)\s*(.+?)\s+TO\s+(.+?)(?:\s+STEP\s+(.+))?$/i)){
+      const v=m[1]; addVar(v); vars.add('__s'+n); vars.add('__e'+n);
+      js=`for(${v}=(${E(m[2])}),__s${n}=(${m[4]?E(m[4]):1}),__e${n}=(${E(m[3])});__s${n}>0?${v}<=__e${n}:${v}>=__e${n};${v}+=__s${n}){__g();`;
+    }
+    else if(/^NEXT\b/i.test(line)) js='}';
+    else if(m=line.match(/^IF\s+(.+?)(?:\s+THEN)?$/i)) js='if('+E(m[1])+'){';
+    else if(/^THEN$/i.test(line)) js='';
+    else if(/^ELSE$/i.test(line)) js='}else{';
+    else if(/^ENDIF$/i.test(line)) js='}';
+    else if(m=line.match(/^WHILE\s+(.+?)(?:\s+DO)?$/i)) js='while('+E(m[1])+'){__g();';
+    else if(/^ENDWHILE$/i.test(line)) js='}';
+    else if(/^REPEAT$/i.test(line)) js='do{__g();';
+    else if(m=line.match(/^UNTIL\s+(.+)$/i)) js='}while(!('+E(m[1])+'));';
+    else if(m=line.match(/^(?:OUTPUT|PRINT)\s+(.+)$/i)) js='__out('+E(m[1])+');';
+    else if(m=line.match(/^INPUT\s+(.+)$/i)){ const t=idx(m[1].trim()); const base=t.split('[')[0]; if(/^\w+$/.test(t)) addVar(t);
+      js=t+'=__in("'+t+'","'+(types[base]||'')+'");'; }
+    else if(m=line.match(/^(.+?)\s*(?:←|<-)\s*(.+)$/)){ const t=idx(m[1].trim()); let pre='';
+      if(procs.has(t)||funcs.has(t)) throw new Error(L+t+' is a subroutine name, so it can\'t be assigned a value'+(funcs.has(t)?'. Inside a function use RETURN to give back a value.':'.'));
+      if(/^\w+$/.test(t)) addVar(t);
+      else { const b=(t.match(/^(\w+)\[/)||[])[1]; if(b&&!vars.has(b)&&!isLocal(b)){ vars.add(b); pre='if(typeof '+b+'!=="object"||'+b+'===null)'+b+'={};'; } }
+      js=pre+t+'='+((/^\w+$/.test(t)&&types[t]==='INTEGER')?'__int("'+t+'",'+E(m[2])+')':E(m[2]))+';'; }
+    else if(m=line.match(/^(\w+)\s*\(.*\)$/)){
+      const shown=restore(line);
+      if(procs.has(m[1])) throw new Error(L+'to run the procedure '+m[1]+' write CALL '+shown+'.');
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION. Its returned value must be used, e.g. Result ← '+shown+' or OUTPUT '+shown+'.');
+      throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    }
+    else throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    body.push(restore(pre+js));
+  });
+  if(caseStack.length) throw new Error('A CASE OF has no ENDCASE.');
+  if(cur) throw new Error(cur.kind+' '+cur.name+' (line '+cur.line+') has no END'+cur.kind+'.');
+  return {code:(vars.size?'var '+[...vars].join(',')+';':'')+body.join('\n'), warnings, localsOf, procs, funcs};
+}
+function runPseudo(src, inputs){
+  const out=[], queue=(inputs||[]).slice(); let t;
+  try{ t=transpile(src); }catch(e){ return {ok:false,out:'',err:e.message,warnings:[],left:queue.length}; }
+  const fmt=v=>v===true?'TRUE':v===false?'FALSE':v===undefined?'(no value)':String(v);
+  const __out=(...a)=>out.push(a.map(fmt).join(''));
+  const __in=(name,type)=>{
+    if(!queue.length) throw new Error('INPUT '+name+' ran but there are no more test inputs — add another line to the Test inputs box.');
+    const v=queue.shift(); out.push('> '+(v===''?'(blank)':v));
+    if(type==='INTEGER'){ if(!/^\s*-?\d+\s*$/.test(v)) throw new Error('Type error: "'+v+'" is not an INTEGER.'); return parseInt(v,10); }
+    if(type==='REAL'){ if(v.trim()===''||isNaN(v)) throw new Error('Type error: "'+v+'" is not a REAL number.'); return Number(v); }
+    if(type==='STRING'||type==='CHAR') return v;
+    return (v.trim()!==''&&!isNaN(v))?Number(v):v;
+  };
+  const __arr=(name,b1,b2)=>{
+    const chk=(k,b,label)=>{if(typeof k==='string'&&/^-?\d+(\.\d+)?$/.test(k)){const n=+k;if(n<b[0]||n>b[1]||n%1!==0)throw new Error('Index '+n+' is outside the bounds of '+label+' ['+b[0]+':'+b[1]+'].');}};
+    const mk=(b,inner,label)=>new Proxy({},{get(o,k){chk(k,b,label);if(inner&&typeof k==='string'&&!(k in o)&&/^-?\d/.test(k))o[k]=inner(+k);return o[k];},set(o,k,v){chk(k,b,label);o[k]=v;return true;}});
+    return b2?mk(b1,r=>mk(b2,null,name+'['+r+', …]'),name):mk(b1,null,name);};
+  const __arr2=()=>new Proxy({},{get:(o,k)=>(k in o)?o[k]:(o[k]={})});
+  let c=0; const __g=()=>{ if(++c>200000) throw new Error('Your loop ran more than 200,000 times — check the loop condition.'); };
+  try{
+    const names=Object.keys(BUILTINS);
+    new Function('__out','__in','__arr2','__arr','__g',...names,t.code)(__out,__in,__arr2,__arr,__g,...names.map(k=>BUILTINS[k]));
+  }catch(e){
+    let msg=e.message;
+    if(e instanceof SyntaxError) msg='Structure error — check every FOR has a NEXT, every IF has an ENDIF, every REPEAT has an UNTIL, every WHILE has an ENDWHILE, and every PROCEDURE/FUNCTION has its END, and every CASE OF has its ENDCASE.';
+    else if(e instanceof RangeError) msg='The program called a subroutine over and over without stopping. Does a subroutine CALL itself?';
+    else if(e instanceof TypeError&&/undefined|null/.test(msg)) msg='An array was used before it was declared, or an index is outside its bounds.';
+    else if(e instanceof ReferenceError){ const v=e.message.replace(' is not defined','');
+      const owner=Object.keys(t.localsOf).find(k=>t.localsOf[k].has(v));
+      msg=owner?`${v} is a LOCAL variable of ${owner}: it only exists inside that subroutine, so it can't be used here. Return it from a FUNCTION, or make it a global variable.`
+               :'A variable or function is used before it exists: '+v+' (check spelling and capital letters).'; }
+    return {ok:false,out:out.join('\n'),err:msg,warnings:t.warnings,left:queue.length};
+  }
+  const o=out.join('\n');
+  if(/NaN|\(no value\)/.test(o)) t.warnings.push('A variable was used before it was given a value — did you forget to initialise it?');
+  return {ok:true,out:o,err:null,warnings:t.warnings,left:queue.length};
+}
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function fb(el,type,html){el.className='fb show '+type; el.innerHTML=html;}
+const store={get(k,d){try{const v=localStorage.getItem('lr0478_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+             set(k,v){try{localStorage.setItem('lr0478_'+k,JSON.stringify(v));}catch(e){}}};
+const norm=s=>String(s).trim().split('\n').map(x=>x.trim()).join('\n');
+function tabKey(e){
+  if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;
+    t.value=t.value.slice(0,s)+'   '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+3;}
+}
+function makeRunner(host,{start,expect,onRun,key,inputs}){
+  const hasIn=inputs!==undefined;
+  host.innerHTML=`<div class="${hasIn?'rgrid':''}"><textarea class="code" spellcheck="false"></textarea>
+    ${hasIn?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+    <div class="row"><button class="btn run">▶ Run</button><button class="btn ghost reset">Reset</button>
+    ${expect!==undefined?`<span class="small">Expected output: <code>${esc(expect).replace(/\n/g,' ↵ ')}</code></span>`:''}</div>
+    <pre class="out">Output appears here</pre><div class="fb"></div>`;
+  const ta=host.querySelector('textarea.code'), it=host.querySelector('textarea.inputs'), out=host.querySelector('.out'), f=host.querySelector('.fb');
+  ta.value=key?store.get('code_'+key,start):start;
+  if(it) it.value=inputs;
+  ta.addEventListener('keydown',tabKey);
+  ta.addEventListener('input',()=>key&&store.set('code_'+key,ta.value));
+  host.querySelector('.reset').onclick=()=>{ta.value=start;if(it)it.value=inputs;key&&store.set('code_'+key,start);out.textContent='Output appears here';f.className='fb';};
+  host.querySelector('.run').onclick=()=>{
+    const ins=it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[];
+    const r=runPseudo(ta.value,ins);
+    out.textContent=((r.out||'')+(r.err?'\n⚠ '+r.err:'')).trim() || '(no output — did you forget OUTPUT?)';
+    const correct=r.ok && expect!==undefined && norm(r.out.split('\n').filter(l=>!l.startsWith('> ')).join('\n'))===norm(expect);
+    const w=r.warnings.length?'<br>'+r.warnings.map(esc).join('<br>'):'';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run, so it would score 0. '+esc(r.err)+w);
+    else if(expect===undefined) w?fb(f,'warn',w.slice(4)):(f.className='fb');
+    else if(correct) fb(f,'ok','✓ Runs and gives the correct output.'+w);
+    else fb(f,'warn','Runs, but the output doesn\'t match the expected output yet.'+w);
+    onRun&&onRun(r,correct,ta.value,ins);
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ================= Progress nav ================= */
+const sections=[...document.querySelectorAll('section.card')];
+const done=store.get('done',{});
+function drawNav(){$('#stepNav').innerHTML=sections.map((s,i)=>`<a href="#${s.id}" class="${done[s.id]?'done':''}">${i+1}. ${s.dataset.title}</a>`).join('');}
+function markDone(id){done[id]=true;store.set('done',done);drawNav();}
+drawNav();
+
+/* ================= Widgets ================= */
+function tabbed(tabsSel,hostSel,examples,onAll){
+  const ran=new Set();
+  const show=name=>{document.querySelectorAll(tabsSel+' button').forEach(b=>b.classList.toggle('on',b.textContent===name));
+    makeRunner($(hostSel),{start:examples[name].code,inputs:examples[name].inputs,onRun:()=>{ran.add(name);if(ran.size>=Object.keys(examples).length&&onAll)onAll();}});};
+  $(tabsSel).innerHTML=Object.keys(examples).map(k=>`<button>${k}</button>`).join('');
+  document.querySelectorAll(tabsSel+' button').forEach(b=>b.onclick=()=>show(b.textContent));
+  show(Object.keys(examples)[0]);
+}
+/* trace table with typed cells: rows = [[...answers]], headers */
+function traceTable(host,{headers,rows,key,extra}){
+  const sv=store.get('tr_'+key,{});
+  $(host).innerHTML=`<div class="scroll"><table><thead><tr><th>Pass</th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr><td>${ri+1}</td>${r.map((_,ci)=>`<td><input class="cell tc" data-k="${ri}_${ci}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`+
+    (extra||[]).map((e,i)=>`<div class="row"><label>${e[0]} <input class="cell tcx" data-x="${i}" style="width:${e[2]||120}px"></label></div>`).join('');
+  const all=[...document.querySelectorAll(host+' input')];
+  all.forEach(el=>{const k=el.dataset.k??('x'+el.dataset.x);el.value=sv[k]||'';el.oninput=()=>{sv[k]=el.value;store.set('tr_'+key,sv);};});
+  const nz=v=>String(v).trim().replace(/^["']|["']$/g,'').toLowerCase().replace(/\s+/g,' ');
+  return {check(){let ok=0,tot=0;
+    document.querySelectorAll(host+' input.tc').forEach(el=>{const [r,c]=el.dataset.k.split('_').map(Number);tot++;const y=nz(el.value)===nz(rows[r][c]);ok+=y;el.className='cell tc '+(y?'right':'wrong');});
+    document.querySelectorAll(host+' input.tcx').forEach(el=>{const e=extra[+el.dataset.x];tot++;const y=[].concat(e[1]).some(a=>nz(el.value)===nz(a));ok+=y;el.className='cell tcx '+(y?'right':'wrong');});
+    return {ok,tot};}};
+}
+function bugHunt({host,src,bugs,alias,why,fixHost,expect,key,doneId}){
+  const sel=new Set();alias=alias||{};
+  $(host).innerHTML=`<div class="bugcode">${src.split('\n').map((l,i)=>`<div class="bl" data-n="${i+1}"><span class="ln">${i+1}</span>${esc(l)}</div>`).join('')}</div>
+    <div class="row"><button class="btn bchk">Check my ${bugs.length} lines</button><span class="small bcnt">0 selected</span></div><div class="fb" data-bfb></div>`;
+  const box=$(host);
+  box.querySelectorAll('.bl').forEach(el=>el.onclick=()=>{const n=+el.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);el.className='bl'+(sel.has(n)?' sel':'');box.querySelector('.bcnt').textContent=sel.size+' selected';});
+  box.querySelector('.bchk').onclick=()=>{
+    if(sel.size!==bugs.length) return fb(box.querySelector('[data-bfb]'),'warn',`Select exactly ${bugs.length} lines.`);
+    const canon=n=>alias[n]||n, hits=new Set([...sel].map(canon).filter(n=>bugs.includes(n)));
+    const isBug=n=>bugs.includes(canon(n));
+    box.querySelectorAll('.bl').forEach(el=>{const n=+el.dataset.n;el.className='bl'+(sel.has(n)?(isBug(n)?' hit':' miss'):(isBug(n)&&!hits.has(canon(n))?' missed':''));});
+    fb(box.querySelector('[data-bfb]'),hits.size===bugs.length?'ok':'warn',`${hits.size}/${bugs.length} bugs found.<br>`+(hits.size===bugs.length?bugs.map(n=>why[n]).join('<br>'):'Dashed outlines show bugs you missed. Run the code below: the error message is a clue.'));
+  };
+  makeRunner($(fixHost),{start:src,expect,key,onRun:(r,ok)=>ok&&doneId&&markDone(doneId)});
+}
+
+/* ================= Exam-question engine ================= */
+const after=c=>c.split('// Your code below')[1]??c;
+const TL=r=>r.out.split('\n').filter(l=>l.startsWith('#T|')).map(l=>l.slice(3));
+const ML=r=>r.out.split('\n').filter(l=>!l.startsWith('#T|')&&!l.startsWith('> ')&&l.trim());
+const lastMsg=r=>{const m=ML(r);return m[m.length-1]||'';};
+const hasNum=(l,n)=>new RegExp('(^|[^\\d.])'+String(n).replace('.','\\.')+'(?![\\d])').test(l);
+const numsIn=lines=>{const a=[];lines.forEach(l=>(l.match(/-?\d+(\.\d+)?/g)||[]).forEach(x=>a.push(+x)));return a;};
+const inOrder=(lines,nums)=>{let k=0;for(const x of numsIn(lines)){if(k<nums.length&&x===nums[k])k++;}return k===nums.length;};
+const afterInputs=r=>{const L=r.out.split('\n');let li=-1;L.forEach((l,i)=>{if(l.startsWith('> '))li=i;});return L.slice(li+1).filter(l=>l.trim()&&!l.startsWith('#T|'));};
+const loops=c=>(after(c).match(/^\s*(FOR|WHILE|REPEAT)\b/gim)||[]).length;
+const adj=(a,op)=>new RegExp(a+'\\[\\s*(\\w+)\\s*\\]\\s*'+op+'\\s*'+a+'\\[\\s*\\1\\s*\\+\\s*1\\s*\\]|'+a+'\\[\\s*(\\w+)\\s*\\+\\s*1\\s*\\]\\s*'+(op==='>'?'<':'>')+'\\s*'+a+'\\[\\s*\\2\\s*\\]');
+const tempSwap=a=>new RegExp('(\\w+)\\s*(←|<-)\\s*'+a+'\\[\\s*\\w+\\s*(\\+\\s*1\\s*)?\\][\\s\\S]*?'+a+'\\[[^\\]]+\\]\\s*(←|<-)\\s*\\1\\b');
+const flagInside=c=>{const a=after(c),rp=a.search(/^\s*(REPEAT|WHILE)\b/im),f=a.search(/Swap\w*\s*(←|<-)\s*FALSE/i);return rp>=0&&f>rp;};
+const passesOK=c=>(flagInside(c)&&/Swap\w*\s*(←|<-)\s*TRUE/i.test(c))||(after(c).match(/^\s*FOR\b/gim)||[]).length>=2;
+const notFound=r=>/not\s*(been\s*)?found|not in|no booking|isn'?t (in|there)|does not exist|doesn'?t exist|none/i.test(lastMsg(r));
+const foundAt=n=>r=>{const l=lastMsg(r);return hasNum(l,n)&&!/not|none/i.test(l)&&!ML(r).some(x=>/not\s*found/i.test(x));};
+const chScore=store.get('ch',{});
+/* run one examiner test: optional pre (replaces the set-up above "// Your code below"), fixed RANDOM values (rand) or a RANDOM sweep */
+function runT(code,t){
+  let src=code,P=0,M=0;
+  if(t.pre!==undefined){const k=code.indexOf('// Your code below');const body=k>=0?code.slice(k+'// Your code below'.length):code;
+    M=k>=0?code.slice(0,k).split('\n').length:1;P=t.pre.split('\n').length;src=t.pre+'\n'+body;}
+  const full=src+(t.h?'\n'+t.h:''),old=BUILTINS.RANDOM;
+  const one=rv=>{if(rv!==undefined){let i=0;BUILTINS.RANDOM=typeof rv==='number'?()=>rv:()=>rv[i++%rv.length];}
+    try{return runPseudo(full,t.in||[]);}finally{BUILTINS.RANDOM=old;}};
+  let r;
+  if(t.sweep){const vals=[];let bad=null;for(let i=0;i<=t.sweep;i++){const x=one(i/t.sweep);if(!x.ok){bad=x;break;}vals.push(...TL(x));}
+    r=bad||{ok:true,out:'',err:null,warnings:[],left:0,vals};}
+  else r=one(t.rand);
+  if(r.err&&t.pre!==undefined)r.err=r.err.replace(/Line (\d+)/g,(m,n)=>{n=+n;return n<=P?'(test set-up)':'Line '+(n-P-1+M);});
+  return r;
+}
+function examQ(host,c){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="ch${c.id}">
+  <div class="row" style="margin:0"><h3>${c.title}</h3><span class="badge">${c.marks} mark${c.marks>1?'s':''}</span></div>
+  <div class="q" style="border-color:var(--brand)">${c.q}</div>
+  <div class="${c.inputs!==undefined?'rgrid':''}"><textarea class="code" spellcheck="false" style="min-height:${c.h||230}px"></textarea>
+   ${c.inputs!==undefined?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+  <div class="row"><button class="btn ghost run">▶ Run</button><button class="btn mark">✓ Mark my answer</button><button class="btn ghost reset">Reset</button></div>
+  <pre class="out">Output appears here</pre><div class="fb"></div>
+  <b>Examiner tests</b><ul class="checks tests">${c.tests.map((t,j)=>`<li data-t="${j}">${t.d}</li>`).join('')}</ul>
+  <b>Mark points</b> <span class="small">(1 mark each, max ${c.marks})</span><ul class="checks pts">${c.points.map((p,j)=>`<li data-k="${j}">${p[0]}</li>`).join('')}</ul>
+  <div class="row"><button class="btn ghost showModel" disabled>Show model answer</button><span class="small">unlocks after you mark your answer</span></div>
+  <div class="model"><pre class="code">${esc(c.model)}</pre>${c.tip?`<div class="task">${c.tip}</div>`:''}</div></div>`);
+  const box=document.getElementById('ch'+c.id), ta=box.querySelector('textarea.code'), it=box.querySelector('textarea.inputs'),
+        out=box.querySelector('.out'), f=box.querySelector('.fb'), btn=box.querySelector('.showModel');
+  ta.value=store.get('code_'+c.id,c.start); if(it) it.value=c.inputs;
+  ta.addEventListener('keydown',tabKey); ta.addEventListener('input',()=>store.set('code_'+c.id,ta.value));
+  box.querySelector('.reset').onclick=()=>{ta.value=c.start;if(it)it.value=c.inputs;store.set('code_'+c.id,c.start);out.textContent='Output appears here';f.className='fb';box.querySelectorAll('.checks li').forEach(l=>l.className='');};
+  box.querySelector('.run').onclick=()=>{const r=runPseudo(ta.value,it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[]);
+    out.textContent=((r.out||'')+(r.err?'\n⚠ '+r.err:'')).trim()||'(no output — did you forget OUTPUT?)';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run. '+esc(r.err)); else f.className='fb';};
+  box.querySelector('.mark').onclick=()=>{
+    btn.disabled=false;
+    const blank=ta.value.trim()===c.start.trim();
+    const res=c.tests.map(t=>{const r=runT(ta.value,t);return {r,ok:!blank&&r.ok&&(t.h||t.sweep||r.left===0)&&t.ok(r)};});
+    const R=res.map(x=>x.ok);
+    res.forEach((x,j)=>box.querySelector(`[data-t="${j}"]`).className=x.ok?'y':'n');
+    const pts=c.points.map(p=>{try{return !blank&&!!p[1](ta.value,R,res);}catch(e){return false;}});
+    pts.forEach((y,j)=>box.querySelector(`[data-k="${j}"]`).className=y?'y':'n');
+    const sc=Math.min(c.marks,pts.filter(Boolean).length); chScore[c.id]=sc; store.set('ch',chScore);
+    const broken=res.find(x=>!x.r.ok), unused=res.some(x=>x.r.ok&&x.r.left>0);
+    fb(f,sc===c.marks?'ok':'warn',`Score: ${sc}/${c.marks}. Tests passed: ${R.filter(Boolean).length}/${R.length}.`+
+      (blank?'<br>You haven\'t written anything yet.':'')+
+      (broken&&!blank?'<br>⚠ A test did not run: '+esc(broken.r.err):'')+(unused?'<br>Some inputs were left unused: does your program ask for every input?':'')+
+      (()=>{if(blank||sc===c.marks||!c.diag)return '';try{const d=c.diag(res,R,ta.value);return d?'<br>💡 <b>Coach:</b> '+d:'';}catch(e){return '';}})());
+    c.after&&c.after();refreshMT&&refreshMT();
+  };
+  btn.onclick=()=>box.querySelector('.model').classList.toggle('show');
+}
+function written(host,{id,q,marks,minWords,points,note}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="w${id}">
+    <div class="row" style="margin:0"><h3>${q.title}</h3><span class="badge">${marks} mark${marks>1?'s':''}</span></div>
+    <div class="q" style="border-color:var(--brand)">${q.text}</div>
+    <textarea class="note" style="min-height:110px" placeholder="Write your answer as you would on paper…"></textarea>
+    <div class="row"><button class="btn reveal" disabled>Mark it with the mark scheme</button><span class="small wc"></span></div>
+    <div class="ms"><p><b>Tick each point your answer clearly makes</b> (max ${marks}):</p>${points.map(p=>`<label><input type="checkbox"> ${p}</label>`).join('')}${note?`<p class="small">${note}</p>`:''}<div class="fb"></div></div></div>`);
+  const box=document.getElementById('w'+id), ta=box.querySelector('textarea'), rv=box.querySelector('.reveal'), wc=box.querySelector('.wc'), ms=box.querySelector('.ms');
+  ta.value=store.get('w_'+id,'');
+  const upd=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n<minWords?`${n} words — write at least ${minWords} first`:`${n} words`;rv.disabled=n<minWords;};
+  ta.oninput=()=>{store.set('w_'+id,ta.value);upd();};upd();
+  rv.onclick=()=>ms.classList.add('show');
+  ms.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{const n=Math.min(marks,[...ms.querySelectorAll('input')].filter(x=>x.checked).length);
+    chScore['w'+id]=n;store.set('ch',chScore);fb(ms.querySelector('.fb'),n===marks?'ok':'warn',`You award yourself ${n}/${marks}.`);refreshMT&&refreshMT();});
+}
+let refreshMT=null;
+function markTable(sel,parts){ // parts: [[key,label,max]]
+  refreshMT=()=>{const tot=parts.reduce((s,[k])=>s+(chScore[k]||0),0),max=parts.reduce((s,p)=>s+p[2],0);
+    $(sel).innerHTML=parts.map(([k,l,m])=>{const v=chScore[k];return `<tr class="${v===undefined?'':v>=m?'full':'part'}"><td>${l}</td><td>${m}</td><td>${v??'–'}</td></tr>`;}).join('')+`<tr><td><b>Total</b></td><td><b>${max}</b></td><td><b>${tot}</b></td></tr>`;};
+  refreshMT();
+}
+function quiz(Q,host,btn,fbSel,doneId){
+  $(host).innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}</div>`).join('');
+  $(btn).onclick=()=>{let s=0,a=0;Q.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);if(c)a++;
+    document.querySelectorAll(`input[name=q${i}]`).forEach(r=>r.parentElement.className='opt'+(+r.value===q[2]?' right':(r.checked?' wrong':'')));if(c&&+c.value===q[2])s++;});
+    if(a<Q.length)return fb($(fbSel),'warn',`Answer all ${Q.length} first.`);store.set('quiz',s);fb($(fbSel),s>=Q.length-1?'ok':'warn',`${s}/${Q.length}.`);doneId&&markDone(doneId);};
+}
+function reflect(topics,summaryFn){
+  const conf=store.get('conf',{});
+  $('#lights').innerHTML=topics.map(m=>`<div class="tl"><span>${m}</span><div class="lights" data-m="${m}"><button class="r" data-v="red" aria-label="Not yet"></button><button class="a" data-v="amber" aria-label="Getting there"></button><button class="g" data-v="green" aria-label="Confident"></button></div></div>`).join('')+'<p class="small">🔴 not yet · 🟠 getting there · 🟢 confident</p>';
+  const draw=()=>document.querySelectorAll('.lights').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',conf[g.dataset.m]===b.dataset.v)));
+  document.querySelectorAll('.lights button').forEach(b=>b.onclick=()=>{conf[b.parentElement.dataset.m]=b.dataset.v;store.set('conf',conf);draw();});draw();
+  $('#reflectNote').value=store.get('reflect','');$('#reflectNote').oninput=e=>store.set('reflect',e.target.value);
+  $('#copySummary').onclick=()=>{const txt=summaryFn()+`\nExit ticket: ${store.get('quiz','not done')}\nConfidence: ${topics.map(m=>m+'='+(conf[m]||'-')).join(', ')}\nStill tricky: ${$('#reflectNote').value||'-'}`;
+    const ok=()=>fb($('#sumFb'),'ok','Copied — paste it where your teacher asks.');
+    (navigator.clipboard?navigator.clipboard.writeText(txt).then(ok):Promise.reject()).catch(()=>fb($('#sumFb'),'warn','<pre style="white-space:pre-wrap;margin:0">'+esc(txt)+'</pre>'));};
+}
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+
+
+/* ===== 1 Starter ===== */
+const PR=[['DIV(17, 5)','3'],['MOD(17, 5)','2'],['MOD(20, 4)','0'],['DIV(4, 10)','0'],['MOD(4, 10)','4'],['ROUND(3.456, 2)','3.46'],['ROUND(7.5, 0)','8'],['ROUND(12.349, 1)','12.3']];
+const pv=store.get('pred',{});
+$('#predGrid').innerHTML=PR.map((p,i)=>`<div class="pc"><code>${p[0]}</code><input class="cell" data-i="${i}" inputmode="decimal" placeholder="?"><span class="small" data-e="${i}"></span></div>`).join('');
+document.querySelectorAll('#predGrid input').forEach(el=>{el.value=pv[el.dataset.i]||'';el.oninput=()=>{pv[el.dataset.i]=el.value;store.set('pred',pv);};});
+$('#predCheck').onclick=()=>{let s=0,blank=0;document.querySelectorAll('#predGrid input').forEach(el=>{const i=+el.dataset.i,v=el.value.trim();if(!v)blank++;
+  const ok=v!==''&&+v===+PR[i][1];s+=ok;el.className='cell '+(ok?'right':'wrong');document.querySelector(`[data-e="${i}"]`).textContent=ok?'✓':'Answer: '+PR[i][1];});
+  if(blank)return fb($('#predFb'),'warn',`Make a prediction for all ${PR.length} first.`);
+  fb($('#predFb'),s>=6?'ok':'warn',`${s}/${PR.length}. Look at the ones you missed: DIV and MOD only use whole numbers, and ROUND rounds a 5 upwards.`);markDone('s1');};
+
+/* ===== 2 Learn ===== */
+tabbed('#tabsL','#runL',{
+ 'DIV & MOD: time':{code:`DECLARE TotalMins, Hours, Mins : INTEGER
+OUTPUT "Enter a time in minutes"
+INPUT TotalMins
+Hours ← DIV(TotalMins, 60)
+Mins ← MOD(TotalMins, 60)
+OUTPUT TotalMins, " minutes = ", Hours, " h ", Mins, " min"`,inputs:'135'},
+ 'MOD: even or odd':{code:`DECLARE Number : INTEGER
+FOR Number ← 1 TO 6
+   IF MOD(Number, 2) = 0
+      THEN
+         OUTPUT Number, " is even"
+      ELSE
+         OUTPUT Number, " is odd"
+   ENDIF
+NEXT Number`},
+ 'ROUND':{code:`DECLARE Total : INTEGER
+DECLARE Average : REAL
+Total ← 17 + 20 + 18
+Average ← Total / 3
+OUTPUT "Average: ", Average
+OUTPUT "To 2 d.p.: ", ROUND(Average, 2)
+OUTPUT "To 1 d.p.: ", ROUND(Average, 1)
+OUTPUT "Whole number: ", ROUND(Average, 0)`},
+ 'RANDOM: dice':{code:`DECLARE Dice, Roll : INTEGER
+FOR Roll ← 1 TO 5
+   Dice ← ROUND(RANDOM() * 5, 0) + 1
+   OUTPUT "Roll ", Roll, ": ", Dice
+NEXT Roll`},
+ 'Digits':{code:`DECLARE Number : INTEGER
+Number ← 472
+OUTPUT "Hundreds: ", DIV(Number, 100)
+OUTPUT "Tens: ", MOD(DIV(Number, 10), 10)
+OUTPUT "Units: ", MOD(Number, 10)`}},()=>markDone('s2'));
+
+/* ===== 3 Sweets in bags ===== */
+function drawBags(){const a=+$('#bgA').value,b=+$('#bgB').value;$('#bgAv').textContent=a;$('#bgBv').textContent=b;
+  const full=Math.trunc(a/b),left=a%b,dots=n=>'<span class="dot"></span>'.repeat(n);
+  $('#bags').innerHTML=Array.from({length:full},()=>`<div class="bag">${dots(b)}</div>`).join('')+(left?`<div class="bag left">${dots(left)}</div>`:'');
+  $('#bagRes').innerHTML=`<div>DIV(${a}, ${b}) = ${full} full bag${full===1?'':'s'}</div><div>MOD(${a}, ${b}) = ${left} left over</div>`;}
+['#bgA','#bgB'].forEach(s=>$(s).oninput=drawBags);drawBags();
+const WP=[['53 students sit at tables of 8.','full tables',6,'students left over',5,'DIV(53, 8) = 6, MOD(53, 8) = 5'],
+ ['A film lasts 200 minutes.','whole hours',3,'minutes left',20,'DIV(200, 60) = 3, MOD(200, 60) = 20'],
+ ['1250 baht is paid with 100-baht notes.','notes',12,'baht left over',50,'DIV(1250, 100) = 12, MOD(1250, 100) = 50'],
+ ['47 eggs are packed into boxes of 12.','full boxes',3,'eggs left over',11,'DIV(47, 12) = 3, MOD(47, 12) = 11']];
+const wv=store.get('wp',{});
+$('#wpHost').innerHTML=WP.map((w,i)=>`<div class="wp"><b>${w[0]}</b><div class="row"><label>${w[1]} <input class="cell" data-k="${i}a" inputmode="numeric"></label><label>${w[3]} <input class="cell" data-k="${i}b" inputmode="numeric"></label></div><div class="small" data-x="${i}"></div></div>`).join('');
+document.querySelectorAll('#wpHost input').forEach(el=>{el.value=wv[el.dataset.k]||'';el.oninput=()=>{wv[el.dataset.k]=el.value;store.set('wp',wv);};});
+$('#wpCheck').onclick=()=>{let s=0;WP.forEach((w,i)=>{const a=document.querySelector(`[data-k="${i}a"]`),b=document.querySelector(`[data-k="${i}b"]`);
+  const ya=a.value.trim()!==''&&+a.value===w[2],yb=b.value.trim()!==''&&+b.value===w[4];s+=ya+yb;a.className='cell '+(ya?'right':'wrong');b.className='cell '+(yb?'right':'wrong');
+  document.querySelector(`[data-x="${i}"]`).innerHTML=ya&&yb?'✓ <code>'+w[5]+'</code>':'';});
+  fb($('#wpFb'),s===8?'ok':'warn',`${s}/8.`+(s===8?' DIV gives the full groups and MOD gives what is left.':' Use the sliders to check: the first number is the sweets and the second is the bag size.'));if(s===8)markDone('s3');};
+
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+$('#wheel').innerHTML=DAYS.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/7;return `<div class="wd" data-d="${i}" style="left:${125+95*Math.cos(a)}px;top:${125+95*Math.sin(a)}px">${i}<br>${d}</div>`;}).join('')+'<div class="mid" id="wheelMid"></div>';
+function drawWheel(){const n=+$('#wkN').value,k=n%7;$('#wkNv').textContent=n;document.querySelectorAll('.wd').forEach(w=>w.classList.toggle('on',+w.dataset.d===k));
+  $('#wheelMid').innerHTML=`MOD(${n}, 7)<br>= ${k}<br>${DAYS[k]}`;}
+$('#wkN').oninput=drawWheel;drawWheel();
+const WR=[['It is 22:00. A flight takes 5 hours. What hour does it land? (24-hour clock)','MOD(22 + 5, 24)',3],
+ ['Today is Wednesday (day 2). Which day number is it in 30 days?','MOD(2 + 30, 7)',4],
+ ['A traffic light repeats every 90 seconds. How many seconds into its cycle is it after 1000 seconds?','MOD(1000, 90)',10],
+ ['A game has 4 players, numbered 0 to 3. It is player 3\'s turn. Whose turn is it after 6 more turns?','MOD(3 + 6, 4)',1]];
+const wrv=store.get('wr',{});
+$('#wrHost').innerHTML=WR.map((w,i)=>`<div class="wp"><b>${w[0]}</b><div class="row"><input class="cell" data-w="${i}" inputmode="numeric" style="width:90px"><span class="small" data-wx="${i}"></span></div></div>`).join('');
+document.querySelectorAll('#wrHost input').forEach(el=>{el.value=wrv[el.dataset.w]||'';el.oninput=()=>{wrv[el.dataset.w]=el.value;store.set('wr',wrv);};});
+$('#wrCheck').onclick=()=>{let s=0;WR.forEach((w,i)=>{const el=document.querySelector(`[data-w="${i}"]`),ok=el.value.trim()!==''&&+el.value===w[2];s+=ok;el.className='cell '+(ok?'right':'wrong');
+  document.querySelector(`[data-wx="${i}"]`).innerHTML=ok?'✓ <code>'+w[1]+' = '+w[2]+'</code>':'';});
+  fb($('#wrFb'),s===WR.length?'ok':'warn',`${s}/${WR.length}.`+(s===WR.length?' The pattern is MOD(start + steps, size of the circle).':' Hint: add first, then MOD by the size of the circle (24 hours, 7 days…).'));};
+
+/* ===== 4 Random range builder ===== */
+const RB=[['A dice roll: 1 to 6',[1,6,1]],['A whole number from 1 to 100',[1,100,1]],['A single digit: 0 to 9',[0,9,1]],['A whole number from 10 to 20',[10,20,1]],['An even number from 2 to 20 (2, 4, 6 … 20)',[2,20,2]]];
+let dialR=0.5;const rbv=store.get('rb',{}),rbOK=store.get('rbok',{});
+const evalAt=(expr,x)=>{const old=BUILTINS.RANDOM;BUILTINS.RANDOM=()=>x;try{return runPseudo('X ← '+expr+'\nOUTPUT X',[]);}finally{BUILTINS.RANDOM=old;}};
+$('#rbHost').innerHTML=RB.map((r,i)=>`<div class="rb" data-i="${i}"><div class="tgt">${i+1}. ${r[0]}</div><div class="row"><input class="cell" spellcheck="false" autocomplete="off" placeholder="e.g. ROUND(RANDOM() * …, 0) + …" style="flex:1;min-width:220px"><button class="btn ghost">Test</button></div><div class="prev"></div><div class="small res"></div></div>`).join('');
+const rbPrev=box=>{const v=box.querySelector('input').value.trim(),p=box.querySelector('.prev');if(!v){p.textContent='';return;}
+  const r=evalAt(v,dialR);p.textContent=r.ok?`When RANDOM() = ${dialR.toFixed(3)} → ${r.out}`:'⚠ '+r.err;};
+document.querySelectorAll('.rb').forEach(box=>{const i=+box.dataset.i,inp=box.querySelector('input');inp.value=rbv[i]||'';
+  inp.oninput=()=>{rbv[i]=inp.value;store.set('rb',rbv);rbPrev(box);};rbPrev(box);
+  box.querySelector('button').onclick=()=>{const v=inp.value.trim(),res=box.querySelector('.res');if(!v)return res.textContent='Type an expression first.';
+    const [lo,hi,st]=RB[i][1],want=[];for(let k=lo;k<=hi;k+=st)want.push(k);
+    const got=new Set();let err=null,nonInt=false;
+    for(let k=0;k<=2000;k++){const r=evalAt(v,k/2000);if(!r.ok){err=r.err;break;}const n=+r.out;if(r.out===''||isNaN(n)){err='The expression did not give a number.';break;}if(!Number.isInteger(n))nonInt=true;got.add(n);}
+    let ok=false,msg;
+    if(err)msg='⚠ '+esc(err);
+    else if(nonInt)msg='✗ Not always a whole number. Did you use ROUND(…, 0)?';
+    else{const g=[...got].sort((a,b)=>a-b);ok=g.length===want.length&&g.every((x,j)=>x===want[j]);
+      msg=ok?'✓ Correct: it gives every value from '+lo+' to '+hi+(st>1?' in steps of '+st:'')+' and nothing else.':
+        `✗ It gives ${g.length} different value${g.length===1?'':'s'}, from ${g[0]} to ${g[g.length-1]}${g.length<=12?': '+g.join(', '):''}. You need ${want.length} values from ${lo} to ${hi}.`;}
+    res.innerHTML=msg;box.style.borderColor=ok?'var(--ok)':'var(--bad)';rbOK[i]=ok;store.set('rbok',rbOK);
+    const n=Object.values(rbOK).filter(Boolean).length;fb($('#rbFb'),n===RB.length?'ok':'warn',`${n}/${RB.length} ranges correct.`+(n===RB.length?' You can now make any random range.':''));if(n===RB.length)markDone('s4');};});
+$('#dial').oninput=e=>{dialR=e.target.value/1000;$('#dialV').textContent=dialR.toFixed(3);document.querySelectorAll('.rb').forEach(rbPrev);};
+
+/* ===== 4b Dice lab ===== */
+$('#dlRoll').onclick=()=>{const e=$('#dlExpr').value.trim();
+  const r=runPseudo('FOR I ← 1 TO 6000\nOUTPUT '+e+'\nNEXT I',[]);
+  if(!r.ok){$('#hist').innerHTML='';$('#hlab').innerHTML='';$('#hist').innerHTML='<p class="small">⚠ '+esc(r.err)+'</p>';return;}
+  const cnt={};r.out.split('\n').forEach(v=>{cnt[v]=(cnt[v]||0)+1;});
+  const keys=Object.keys(cnt).sort((a,b)=>+a-+b);if(keys.length>20){$('#hist').innerHTML='<p class="small">More than 20 different values: is it a whole number? Use ROUND(…, 0).</p>';$('#hlab').innerHTML='';return;}
+  const mx=Math.max(...Object.values(cnt),1000);
+  $('#hist').innerHTML=keys.map(k=>`<div class="hb" style="height:${cnt[k]/mx*170}px"><span>${cnt[k]}</span></div>`).join('')+(keys.length===6?`<div class="fair" style="bottom:${1000/mx*170}px"></div>`:'');
+  $('#hlab').innerHTML=keys.map(k=>`<div>${k}</div>`).join('');$('#dlQ').style.display='block';};
+$('#dlCheck').onclick=()=>{const c=document.querySelector('input[name=dlq]:checked');if(!c)return fb($('#dlFb'),'warn','Choose an answer.');
+  fb($('#dlFb'),c.value==='0'?'ok':'warn',(c.value==='0'?'✓ Yes: 1 and 6 get about 600 rolls each, and 2–5 get about 1200. ':'Look again: roll a few more times. ')+
+   'Why? RANDOM() × 5 gives 0 to 5. ROUND sends 0–0.5 to 0 (face 1) and 4.5–5 to 5 (face 6), each only half a unit wide. Every middle face gets a full unit. In the exam, <code>ROUND(RANDOM() * 5, 0) + 1</code> is still the accepted answer. Try <code>ROUND(RANDOM() * 6 + 0.5, 0)</code> to see a fairer dice.');};
+
+/* ===== 5 Vault ===== */
+const LK=[{t:'🗓 Lock 1',q:'<code>MOD(2026, 7)</code>',a:3,h:'7 × 289 = 2023. What is left over?'},
+ {t:'🎯 Lock 2',q:'<code>ROUND(7.45, 0)</code>',a:7,h:'Rounding to 0 decimal places: look only at the first decimal digit.'},
+ {t:'🔁 Lock 3',q:'What is output?<pre>Num ← 9\nCount ← 0\nWHILE Num > 0 DO\n   Count ← Count + MOD(Num, 2)\n   Num ← DIV(Num, 2)\nENDWHILE\nOUTPUT Count</pre>',a:2,h:'Trace it: Num goes 9 → 4 → 2 → 1 → 0. Add MOD(Num, 2) each time.'},
+ {t:'🎲 Lock 4',q:'The <b>largest</b> value <code>ROUND(RANDOM() * 4, 0) + 5</code> can give',a:9,h:'RANDOM() can be 1. What is ROUND(1 * 4, 0) + 5?'}];
+const lkS=store.get('lk',{});
+$('#vault').innerHTML=LK.map((l,i)=>`<div class="lock" data-i="${i}"><span class="ic">🔒</span><b>${l.t}</b><div>${l.q}</div><div class="row"><input class="cell" inputmode="numeric" style="width:70px"><button class="btn ghost">Try</button></div><div class="small lh"></div></div>`).join('');
+const openLock=(box,i)=>{box.classList.add('open');box.querySelector('.ic').textContent='🔓';const d=document.querySelectorAll('#codeBoxes div')[i];d.textContent=LK[i].a;d.classList.add('got');
+  if(i===2)box.querySelector('.lh').innerHTML='✓ Bonus: 9 in binary is 1001. This loop counts the 1s!';};
+document.querySelectorAll('.lock').forEach(box=>{const i=+box.dataset.i,inp=box.querySelector('input');
+  if(lkS[i]){inp.value=LK[i].a;openLock(box,i);}
+  box.querySelector('button').onclick=()=>{if(+inp.value===LK[i].a&&inp.value.trim()!==''){lkS[i]=1;store.set('lk',lkS);openLock(box,i);}
+    else{box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');box.querySelector('.lh').textContent='💡 '+LK[i].h;}};});
+$('#vaultOpen').onclick=()=>{const v=$('#vaultCode').value.trim();
+  if(v===LK.map(l=>l.a).join('')){$('#door').classList.add('open');fb($('#vaultFb'),'ok','🔓 <b>VAULT OPEN!</b> You used MOD, ROUND, DIV and RANDOM to crack it.');markDone('s5');}
+  else fb($('#vaultFb'),'bad','🚨 Wrong code. The alarm is ringing… Solve the locks to get the digits.');};
+
+/* ===== 6 Exam questions ===== */
+function valQ(host,{id,title,q,parts}){
+  const sv=store.get('vq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="vq${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${parts.length} marks</span></div>
+   <div class="q" style="border-color:var(--brand)">${q}</div>
+   ${parts.map((p,i)=>`<div class="valrow"><label for="vq${id}_${i}">${p.label}</label><input class="cell" id="vq${id}_${i}" data-i="${i}" autocomplete="off"><span class="small" data-x="${i}"></span></div>`).join('')}
+   <div class="row"><button class="btn vqchk">✓ Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#vq'+id),ins=[...box.querySelectorAll('input')];
+  ins.forEach(el=>{el.value=sv[el.dataset.i]||'';el.oninput=()=>{sv[el.dataset.i]=el.value;store.set('vq_'+id,sv);};});
+  box.querySelector('.vqchk').onclick=()=>{let s=0;ins.forEach(el=>{const p=parts[+el.dataset.i],v=el.value.trim().replace(/^["']|["']$/g,'');
+    const ok=v!==''&&p.ans.some(a=>a===v||(!isNaN(a)&&!isNaN(v)&&+a===+v));s+=ok;el.className='cell '+(ok?'right':'wrong');
+    box.querySelector(`[data-x="${el.dataset.i}"]`).innerHTML=ok?'✓ '+p.why:'✗ '+p.why;});
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===parts.length?'ok':'warn',`Score: ${s}/${parts.length}.`);refreshMT&&refreshMT();};
+}
+markTable('#mt',[['R1','Q1 State the values',4],['R2','Q2 Raffle ticket (RANDOM)',2],['R3','Q3 Odd or even (MOD)',2],['R4','Q4 Hours, minutes, seconds',3],
+ ['R5','Q5 Price with VAT (ROUND)',2],['R6','Q6 Two dice',4],['R7','Q7 Split the digits',3],['wR8','Q8 Explain',3],['R9','Q9 ★ Car park charge',3],['R10','Q10 ★ Leap year',3]]);
+
+valQ('#exam',{id:'R1',title:'Question 1: State the values',q:'<p>State the value returned by each of these library routines.</p>',parts:[
+ {label:'(a) <code>DIV(47, 6)</code>',ans:['7'],why:'47 ÷ 6 = 7 remainder 5, so DIV gives 7.'},
+ {label:'(b) <code>MOD(47, 6)</code>',ans:['5'],why:'The remainder is 5.'},
+ {label:'(c) <code>ROUND(47 / 6, 2)</code>',ans:['7.83'],why:'47 / 6 = 7.8333…, so to 2 d.p. it is 7.83.'},
+ {label:'(d) <code>MOD(6, 47)</code>',ans:['6'],why:'6 ÷ 47 = 0 remainder 6. If x is smaller than y, MOD(x, y) = x.'}]});
+
+examQ('#exam',{id:'R2',marks:2,h:80,title:'Question 2: Raffle ticket',
+ q:'<p>Write <b>one</b> pseudocode statement that uses the library routine RANDOM to generate a random <b>whole number from 1 to 50 inclusive</b> and store it in <code>Ticket</code>.</p>',
+ start:'// Your code below\n',
+ tests:[{d:'RANDOM() is swept from 0 to 1: every Ticket is a whole number',sweep:400,h:'OUTPUT "#T|", Ticket',ok:r=>r.vals.length>0&&r.vals.every(v=>/^-?\d+$/.test(v))},
+  {d:'The smallest Ticket is 1, the largest is 50, and every number from 1 to 50 can appear',sweep:400,h:'OUTPUT "#T|", Ticket',ok:r=>{const s=new Set(r.vals.map(Number));return s.size===50&&Math.min(...s)===1&&Math.max(...s)===50;}}],
+ points:[['Uses RANDOM() with ROUND(…, 0) to make a whole number',(c,R)=>R[0]&&/RANDOM\s*\(\s*\)/i.test(after(c))&&/ROUND\s*\(/i.test(after(c))],['Correct range, 1 to 50, stored in Ticket',(c,R)=>R[1]]],
+ diag:res=>{const v=res[0].r.vals;if(!v||!v.length)return res[0].r.err?'':'Store the value in Ticket.';const n=v.map(Number);return `When RANDOM() = 0 your Ticket is ${n[0]}, and when RANDOM() = 1 it is ${n[n.length-1]}.`+(n.some(x=>!Number.isInteger(x))?' Some values are not whole numbers: use ROUND(…, 0).':' You need 1 and 50.');},
+ model:'Ticket ← ROUND(RANDOM() * 49, 0) + 1',tip:'Min to Max → ROUND(RANDOM() * (Max − Min), 0) + Min. Here Max − Min = 49.'});
+
+examQ('#exam',{id:'R3',marks:2,h:150,title:'Question 3: Odd or even',
+ q:'<p>A whole number is stored in <code>Num</code>. Write pseudocode that uses the library routine MOD to output <code>"Even"</code> if <code>Num</code> is even, otherwise <code>"Odd"</code>.</p><p class="small">Num is set to 7 so you can run it. The examiner tests use other values.</p>',
+ start:'Num ← 7\n// Your code below\n',
+ tests:[[7,'odd'],[10,'even'],[0,'even'],[1,'odd'],[248,'even']].map(([n,w])=>({d:`Num = ${n} → ${w[0].toUpperCase()+w.slice(1)}`,pre:'Num ← '+n,ok:r=>{const L=ML(r);return L.length===1&&new RegExp('\\b'+w+'\\b','i').test(L[0])&&!new RegExp('\\b'+(w==='odd'?'even':'odd')+'\\b','i').test(L[0]);}})),
+ points:[['Uses MOD(Num, 2) to find the remainder',c=>/MOD\s*\(\s*Num\s*,\s*2\s*\)/i.test(after(c))],['Outputs "Even" or "Odd" correctly for every test',(c,R)=>R.every(Boolean)]],
+ diag:(res,R)=>R.every(v=>!v)&&res.every(x=>x.r.ok&&ML(x.r).length===1)?'Your Even and Odd are the wrong way round. If MOD(Num, 2) = 0 there is no remainder, so the number is even.':(!R[2]&&R[0]?'Check Num = 0: zero is even.':''),
+ model:`IF MOD(Num, 2) = 0
+   THEN
+      OUTPUT "Even"
+   ELSE
+      OUTPUT "Odd"
+ENDIF`});
+
+const R4T=[[3725,1,2,5],[59,0,0,59],[7200,2,0,0],[3661,1,1,1],[86399,23,59,59]];
+const r4part=k=>(c,R,res)=>res.every((x,j)=>x.r.ok&&(TL(x.r)[0]||'').split('|')[k]===String(R4T[j][k+1]));
+examQ('#exam',{id:'R4',marks:3,h:120,title:'Question 4: Hours, minutes and seconds',
+ q:'<p>A time in seconds is stored in <code>TotalSecs</code>. Write pseudocode statements that use the library routines DIV and MOD to store the number of whole <b>hours</b> in <code>Hours</code>, the minutes left over in <code>Mins</code>, and the seconds left over in <code>Secs</code>.</p><p class="small">For example, 3725 seconds is 1 hour, 2 minutes and 5 seconds.</p>',
+ start:'TotalSecs ← 3725\n// Your code below\n',
+ tests:R4T.map(t=>({d:`${t[0]} → ${t[1]} h ${t[2]} min ${t[3]} s`,pre:'TotalSecs ← '+t[0],h:'OUTPUT "#T|", Hours, "|", Mins, "|", Secs',ok:r=>TL(r)[0]===t.slice(1).join('|')})),
+ points:[['Hours: DIV(TotalSecs, 3600)',r4part(0)],['Mins: the minutes left over, e.g. DIV(MOD(TotalSecs, 3600), 60)',r4part(1)],['Secs: MOD(TotalSecs, 60)',r4part(2)]],
+ diag:res=>{const t=(TL(res[0].r)[0]||'').split('|');if(t[1]==='62')return 'For 3725 seconds your Mins is 62, which is the total minutes. You need the minutes left over after the whole hours (2).';if(t[0]&&t[0].includes('.'))return 'Hours is '+t[0]+'. Use DIV for a whole number, not /.';if(t[2]==='3725')return 'Secs should be the seconds left over: MOD(TotalSecs, 60).';return '';},
+ model:`Hours ← DIV(TotalSecs, 3600)
+Mins ← DIV(MOD(TotalSecs, 3600), 60)
+Secs ← MOD(TotalSecs, 60)`,tip:'Another way to find Mins: <code>MOD(DIV(TotalSecs, 60), 60)</code>.'});
+
+const R5T=[[19.99,21.39],[100,107],[7.25,7.76],[45.5,48.69],[3.99,4.27]];
+examQ('#exam',{id:'R5',marks:2,h:80,title:'Question 5: Price with VAT',
+ q:'<p>A shop adds 7% VAT to the cost of an item. The cost is stored in <code>Cost</code>.</p><p>Write <b>one</b> pseudocode statement that stores in <code>Price</code> the cost including VAT, <b>rounded to 2 decimal places</b>.</p>',
+ start:'Cost ← 19.99\n// Your code below\n',
+ tests:R5T.map(([c,p])=>({d:`Cost = ${c} → Price = ${p}`,pre:'Cost ← '+c,h:'OUTPUT "#T|", Price',ok:r=>+TL(r)[0]===p})),
+ points:[['Uses ROUND(…, 2)',c=>/ROUND\s*\(.*,\s*2\s*\)/i.test(after(c))],['Correct calculation (Cost × 1.07), correct on every test',(c,R)=>R.every(Boolean)]],
+ diag:res=>{const v=TL(res[0].r)[0];if(v==='21.3893'||v==='21.389300000000002')return 'Price is '+v+'. That is right, but it is not rounded to 2 decimal places.';if(v==='1.3993'||v==='1.3993000000000002')return 'Price is just the VAT. Add it to the cost, or multiply by 1.07.';if(v==='21.38'||v==='21.4')return 'Check the number of decimal places in ROUND.';return '';},
+ model:'Price ← ROUND(Cost * 1.07, 2)',tip:'Also correct: <code>Price ← ROUND(Cost + Cost * 0.07, 2)</code>.'});
+
+const nOf=x=>{if(!x.r.ok)return NaN;const m=lastMsg(x.r).match(/-?\d+/g)||[];return m.length?+m[m.length-1]:NaN;};
+examQ('#exam',{id:'R6',marks:4,h:210,title:'Question 6: Two dice',
+ q:'<p>Write an algorithm in pseudocode that:</p><ul><li>simulates rolling <b>two</b> six-sided dice <b>100 times</b>, using the library routines RANDOM and ROUND</li><li>counts how many times the total of the two dice is <b>7</b></li><li>outputs the count at the end.</li></ul><p class="small">The examiner tests fix the values RANDOM() returns, so the result can be checked.</p>',
+ start:'// Your code below\n',
+ tests:[{d:'RANDOM() gives 0 then 1 (dice 1 and 6, total 7 every roll) → 100',rand:[0,1],ok:r=>hasNum(lastMsg(r),100)},
+  {d:'RANDOM() always gives 1 (6 and 6, total 12) → 0',rand:[1],ok:r=>hasNum(lastMsg(r),0)&&!hasNum(lastMsg(r),100)},
+  {d:'RANDOM() gives 0.2 then 0.8 (dice 2 and 5, total 7) → 100',rand:[0.2,0.8],ok:r=>hasNum(lastMsg(r),100)},
+  {d:'RANDOM() always gives 0.6 (4 and 4, total 8) → 0',rand:[0.6],ok:r=>hasNum(lastMsg(r),0)&&!hasNum(lastMsg(r),100)}],
+ points:[['Two dice, each 1 to 6, using RANDOM and ROUND',(c,R,res)=>{const n0=nOf(res[0]),n2=nOf(res[2]);return n0>0&&n0===n2&&R[1]&&R[3]&&/ROUND/i.test(c);}],
+  ['Repeats exactly 100 times',(c,R,res)=>nOf(res[0])===100||/FOR\s+\w+\s*←\s*1\s+TO\s+100\b/i.test(after(c))],
+  ['Adds 1 to the count only when the total is 7',(c,R,res)=>R[1]&&R[3]&&(nOf(res[0])>0||/=\s*7\b/.test(after(c)))],
+  ['Count set to 0 before the loop and output after it',(c,R)=>R[1]&&/←\s*0\s*$/m.test(after(c))]],
+ diag:res=>{const n0=nOf(res[0]),n2=nOf(res[2]);if(isNaN(n0))return 'Make sure the count is output at the end.';if(n0>0&&n0!==100&&n0===n2)return `Your loop ran ${n0} times, not 100.`;if(n0===0&&n2===0)return 'When RANDOM() gives 0 the dice should show 1, and when it gives 1 the dice should show 6. Check the range formula for each dice.';return '';},
+ model:`DECLARE Dice1, Dice2, Count, Roll : INTEGER
+Count ← 0
+FOR Roll ← 1 TO 100
+   Dice1 ← ROUND(RANDOM() * 5, 0) + 1
+   Dice2 ← ROUND(RANDOM() * 5, 0) + 1
+   IF Dice1 + Dice2 = 7
+      THEN
+         Count ← Count + 1
+   ENDIF
+NEXT Roll
+OUTPUT "Number of sevens: ", Count`});
+
+const R7T=[[472,4,7,2],[905,9,0,5],[100,1,0,0],[999,9,9,9],[318,3,1,8]];
+const r7part=k=>(c,R,res)=>res.every((x,j)=>x.r.ok&&(TL(x.r)[0]||'').split('|')[k]===String(R7T[j][k+1]));
+examQ('#exam',{id:'R7',marks:3,h:120,title:'Question 7: Split the digits',
+ q:'<p>A three-digit whole number is stored in <code>Code</code>. Write pseudocode statements that use DIV and MOD to store the hundreds digit in <code>H</code>, the tens digit in <code>T</code> and the units digit in <code>U</code>.</p><p class="small">For example, if Code is 472 then H = 4, T = 7 and U = 2.</p>',
+ start:'Code ← 472\n// Your code below\n',
+ tests:R7T.map(t=>({d:`${t[0]} → ${t[1]}, ${t[2]}, ${t[3]}`,pre:'Code ← '+t[0],h:'OUTPUT "#T|", H, "|", T, "|", U',ok:r=>TL(r)[0]===t.slice(1).join('|')})),
+ points:[['H ← DIV(Code, 100)',r7part(0)],['T ← MOD(DIV(Code, 10), 10)',r7part(1)],['U ← MOD(Code, 10)',r7part(2)]],
+ diag:res=>{const t=(TL(res[0].r)[0]||'').split('|');if(t[1]==='47')return 'For 472 your T is 47. You only need its last digit: MOD(DIV(Code, 10), 10).';if(t[0]&&t[0].includes('.'))return 'H is '+t[0]+'. DIV gives a whole number, but / does not.';if(t[2]==='72')return 'U should be the last digit only: MOD(Code, 10).';return '';},
+ model:`H ← DIV(Code, 100)
+T ← MOD(DIV(Code, 10), 10)
+U ← MOD(Code, 10)`,tip:'Another way to find T: <code>DIV(MOD(Code, 100), 10)</code>.'});
+
+const R9T=[[60,1],[61,2],[125,3],[30,1],[180,3],[1,1]];
+examQ('#exam',{id:'R9',marks:3,h:170,title:'Question 9 ★ Challenge: Car park charge',
+ q:'<p>A car park charges <b>40 baht for every hour or part of an hour</b>. For example, 61 minutes is charged as 2 hours. The time parked in minutes is stored in <code>Mins</code>.</p><p>Write pseudocode that uses the library routines DIV and MOD to store the number of hours charged in <code>Hours</code> and the amount to pay in <code>Charge</code>.</p>',
+ start:'Mins ← 125\n// Your code below\n',
+ tests:R9T.map(([m,h])=>({d:`${m} min → ${h} h, ${h*40} baht`,pre:'Mins ← '+m,h:'OUTPUT "#T|", Hours, "|", Charge',ok:r=>TL(r)[0]===h+'|'+h*40})),
+ points:[['Uses DIV(Mins, 60) for the whole hours (exact hours correct: 60, 180)',(c,R,res)=>/DIV\s*\(\s*Mins\s*,\s*60\s*\)/i.test(after(c))&&[0,4].every(j=>(TL(res[j].r)[0]||'').split('|')[0]===String(R9T[j][1]))],
+  ['Uses MOD(Mins, 60) &gt; 0 to add 1 for a part hour (61, 125, 30, 1 correct)',(c,R,res)=>/MOD\s*\(\s*Mins\s*,\s*60\s*\)/i.test(after(c))&&[1,2,3,5].every(j=>(TL(res[j].r)[0]||'').split('|')[0]===String(R9T[j][1]))],
+  ['Charge ← Hours * 40, correct on every test',(c,R)=>R.every(Boolean)]],
+ diag:res=>{const t=(TL(res[1].r)[0]||'').split('|');if(t[0]==='1')return 'For 61 minutes you charge 1 hour. A part hour must be charged as a full hour: if MOD(Mins, 60) > 0, add 1.';const u=(TL(res[0].r)[0]||'').split('|');if(u[0]==='2')return 'For exactly 60 minutes you charge 2 hours. Only add 1 when there is a remainder.';return '';},
+ model:`Hours ← DIV(Mins, 60)
+IF MOD(Mins, 60) > 0
+   THEN
+      Hours ← Hours + 1
+ENDIF
+Charge ← Hours * 40`});
+
+examQ('#exam',{id:'R10',marks:3,h:200,title:'Question 10 ★ Challenge: Leap year',
+ q:'<p>A year is a <b>leap year</b> if it divides exactly by 4, <b>except</b> years that divide exactly by 100. These are leap years only if they also divide exactly by 400.</p><p>The year is stored in <code>Year</code>. Write pseudocode that uses MOD to output <code>"Leap year"</code> or <code>"Not a leap year"</code>.</p>',
+ start:'Year ← 2024\n// Your code below\n',
+ tests:[[2024,1],[2026,0],[1900,0],[2000,1],[2100,0],[1996,1]].map(([y,l])=>({d:`${y} → ${l?'Leap year':'Not a leap year'}`,pre:'Year ← '+y,ok:r=>{const L=ML(r);return L.length===1&&/leap/i.test(L[0])&&(l?!/\bnot\b/i.test(L[0]):/\bnot\b/i.test(L[0]));}})),
+ points:[['Uses MOD(Year, 4) = 0 (2024, 2026 and 1996 correct)',(c,R)=>/MOD\s*\(\s*Year\s*,\s*4\s*\)/i.test(after(c))&&R[0]&&R[1]&&R[5]],['Century years that do not divide by 400 are not leap years (1900, 2100)',(c,R)=>R[2]&&R[4]],['Century years that divide by 400 are leap years (2000)',(c,R)=>R[3]&&R[0]]],
+ diag:(res,R)=>R[0]&&!R[2]?'1900 divides by 4 but is NOT a leap year. Check MOD(Year, 100).':(R[2]&&!R[3]?'2000 IS a leap year because it divides by 400.':''),
+ model:`IF MOD(Year, 400) = 0 OR (MOD(Year, 4) = 0 AND MOD(Year, 100) <> 0)
+   THEN
+      OUTPUT "Leap year"
+   ELSE
+      OUTPUT "Not a leap year"
+ENDIF`});
+
+written('#exam',{id:'R8',marks:3,minWords:20,q:{title:'Question 8: Explain',text:'<p>(a) Explain the difference between the library routines DIV and MOD. Use <code>DIV(17, 5)</code> and <code>MOD(17, 5)</code> as examples. [2]</p><p>(b) Give <b>one</b> reason why programmers use library routines. [1]</p>'},
+ points:['(a) DIV gives the whole-number part of a division, e.g. DIV(17, 5) = 3 (1)','(a) MOD gives the remainder after division, e.g. MOD(17, 5) = 2 (1)','(b) They are already written and tested, so they save time / reduce errors / can be reused (1)'],
+ note:'For (a), each mark needs both the description and the correct example value.'});
+
+/* ===== 7 Exit ===== */
+quiz([
+ ['What is <code>MOD(23, 5)</code>?',['4','3','4.6','5'],1],
+ ['Which statement gives a random whole number from 1 to 10?',['N ← ROUND(RANDOM() * 10, 0)','N ← ROUND(RANDOM() * 9, 0) + 1','N ← RANDOM() * 10','N ← ROUND(RANDOM() * 10, 1) + 1'],1],
+ ['What is <code>ROUND(8.465, 1)</code>?',['8.4','8.46','8.5','8'],2],
+ ['Which condition is TRUE when X is a multiple of 3?',['DIV(X, 3) = 0','MOD(X, 3) = 0','MOD(3, X) = 0','ROUND(X / 3, 0) = 0'],1],
+ ['What is <code>DIV(5, 8)</code>?',['0','0.625','1','5'],0]],'#quiz','#quizSubmit','#quizFb','s7');
+reflect(['DIV','MOD','ROUND','RANDOM ranges','MOD wrap-around','Digits with DIV and MOD','Time conversions'],()=>{
+  const parts=[['R1',4],['R2',2],['R3',2],['R4',3],['R5',2],['R6',4],['R7',3],['wR8',3],['R9',3],['R10',3]];
+  return `Library Routines (0478) – lesson summary\nExam questions: ${parts.map(([k,m])=>k.replace('w','')+' '+(chScore[k]??'-')+'/'+m).join(', ')} (total ${parts.reduce((s,[k])=>s+(chScore[k]||0),0)}/29)`;});
+</script>
+</body>
+</html>
