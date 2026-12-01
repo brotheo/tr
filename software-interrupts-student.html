@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software & Interrupts – Student</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#ffffff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;
+  --brand:#2563eb;--brand-soft:#eaf1ff;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;
+  --warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#4338ca,#0b1020);color:#fff;padding:28px 16px 22px;position:relative}
+header.hero .wrap{padding-bottom:0}
+.hero h1{margin:6px 0 4px;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.92}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.theme-toggle{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav.steps a{flex:none;text-decoration:none;color:var(--muted);background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+nav.steps a.done::before{content:"✓ "}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 22px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.lead{color:var(--muted);margin:4px 0 16px}
+.task{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:12px 0}
+.task b{color:var(--brand)}
+pre.code,textarea.code{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;margin:0;overflow:auto;white-space:pre;tab-size:3}
+textarea.code{width:100%;min-height:240px;border:2px solid transparent;resize:vertical;outline:none}
+textarea.code:focus{border-color:var(--brand)}
+textarea.inputs{width:100%;min-height:120px;font:14px/1.6 "JetBrains Mono",monospace;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.rgrid{display:grid;grid-template-columns:1fr 200px;gap:12px}
+@media (max-width:760px){.rgrid{grid-template-columns:1fr}}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.out{font:14px/1.5 "JetBrains Mono",monospace;background:var(--chip);border-radius:10px;padding:12px;min-height:56px;white-space:pre-wrap;margin:0}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:500;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.warn{background:var(--warn-soft);color:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left}
+th{background:var(--chip);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+input.cell{width:100%;min-width:56px;font:15px "JetBrains Mono",monospace;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input.cell.right{background:var(--ok-soft);border-color:var(--ok)}
+input.cell.wrong{background:var(--bad-soft);border-color:var(--bad)}
+select{font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.scen{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+@media (max-width:560px){.scen{grid-template-columns:1fr}}
+.scen.right{border-color:var(--ok);background:var(--ok-soft)}
+.scen.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.rltp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.letter{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);cursor:pointer;transition:transform .15s}
+.letter:hover{transform:translateY(-2px)}
+.letter .big{font-size:30px;font-weight:800;color:var(--brand);line-height:1}
+.letter .nm{font-weight:700;margin-top:4px}
+.letter .ex{font-size:13px;color:var(--muted);margin-top:4px;display:none}
+.letter.open .ex{display:block}
+.vv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media (max-width:640px){.vv{grid-template-columns:1fr}}
+.vv div{border-radius:12px;padding:12px 14px}
+.vv .a{background:var(--brand-soft)}.vv .b{background:var(--warn-soft)}
+.vv h4{margin:0 0 6px}
+.vv ul{margin:0;padding-left:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.isbn{display:grid;grid-template-columns:repeat(9,minmax(46px,1fr)) ;gap:6px;overflow-x:auto}
+.chal{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.chal h3{margin:0 0 4px}
+.badge{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--muted)}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{padding:3px 0}
+.checks li::before{content:"○ ";color:var(--muted)}
+.checks li.y::before{content:"✓ ";color:var(--ok);font-weight:800}
+.checks li.n::before{content:"✗ ";color:var(--bad);font-weight:800}
+.model{display:none;margin-top:10px}
+.model.show{display:block}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-right:8px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.tl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:6px}
+.lights button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;opacity:.35}
+.lights button.on{opacity:1;border-color:var(--ink)}
+.lights .r{background:#ef4444}.lights .a{background:#f59e0b}.lights .g{background:#22c55e}
+textarea.note{width:100%;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.ms{display:none;margin-top:10px}
+.ms.show{display:block}
+.ms label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.ms input{margin-right:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rule{background:var(--warn-soft);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.rule b{color:var(--warn)}
+.grid2>*{min-width:0}
+table.grid2d{width:auto;min-width:100%}
+table.grid2d td{text-align:center;font:600 18px "JetBrains Mono",monospace;min-width:64px;height:52px;position:relative;transition:background .15s}
+table.grid2d th{text-align:center;text-transform:none;letter-spacing:0;font-size:13px}
+table.grid2d td.pick{cursor:pointer}
+table.grid2d td.pick:hover{background:var(--brand-soft)}
+table.grid2d td.hit{background:var(--ok-soft);color:var(--ok)}
+table.grid2d td.miss{background:var(--bad-soft);color:var(--bad)}
+table.grid2d td.seen{background:var(--brand-soft)}
+table.grid2d td.now{background:var(--brand);color:#fff}
+table.grid2d td[data-n]::after{content:attr(data-n);position:absolute;top:3px;right:5px;font:600 10px Inter,sans-serif;opacity:.7}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.card2{font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--brand-soft);color:var(--ink);height:78px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card2 .pos{font-size:11px;color:var(--muted)}
+.card2 .v{font:700 22px "JetBrains Mono",monospace}
+.card2.up{background:var(--card)}
+.card2.hit{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding:10px;background:var(--chip);border-radius:12px;margin-bottom:10px}
+.bar{flex:1;background:var(--brand);border-radius:8px 8px 4px 4px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;color:#fff;font:700 15px "JetBrains Mono",monospace;padding-top:4px;position:relative;transition:height .25s}
+.bar small{position:absolute;bottom:-18px;color:var(--muted);font:600 11px Inter,sans-serif}
+.bar.cmp{background:#f59e0b}.bar.swap{background:#ef4444}.bar.final{background:var(--ok)}
+.bars{margin-bottom:26px}
+.bugcode{font:14px/1.5 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.bl{display:flex;color:var(--code-ink);cursor:pointer;padding:1px 12px;white-space:pre}
+.bl:hover{background:rgba(255,255,255,.06)}
+.bl .ln{width:28px;color:#64748b;flex:none}
+.bl.sel{background:rgba(250,204,21,.22)}
+.bl.hit{background:rgba(74,222,128,.25)}
+.bl.miss{background:rgba(251,146,60,.28)}
+.bl.missed{outline:2px dashed #4ade80;outline-offset:-2px}
+@media (max-width:560px){.cards{grid-template-columns:repeat(5,1fr);gap:5px}.card2{height:64px}.card2 .v{font-size:17px}}
+.vv>*{min-width:0}
+.vv pre.code{font-size:12.5px}
+.stepcode{font:14px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.sl{display:flex;color:var(--code-ink);padding:1px 12px;white-space:pre;border-left:4px solid transparent}
+.sl .ln{width:26px;color:#64748b;flex:none}
+.sl.sub{background:rgba(99,102,241,.10)}
+.sl.on{background:rgba(250,204,21,.28);border-left-color:#facc15}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0 16px}
+.howto div{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.howto span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:12px;margin-right:6px}
+details.qblock{border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0}
+details.qblock+details.qblock{border-color:var(--warn)}
+details.qblock>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+details.qblock>summary::-webkit-details-marker{display:none}
+details.qblock>summary::before{content:"▸";font-size:18px;color:var(--muted);transition:transform .15s}
+details.qblock[open]>summary::before{transform:rotate(90deg)}
+.qtitle{font-weight:800;font-size:18px;flex:1;min-width:200px}
+.badge.big{font-size:15px;padding:4px 10px;background:var(--brand);color:#fff}
+table.dt td,table.dt th{padding:6px 8px;font-size:14px}
+.marktable{background:var(--chip);border-radius:12px;padding:10px 12px;margin:12px 0}
+.marktable table{margin-top:6px}
+.marktable td,.marktable th{padding:5px 8px;font-size:14px;background:var(--card)}
+.marktable tr.full td{background:var(--ok-soft)}
+.marktable tr.part td{background:var(--warn-soft)}
+.marktable tfoot td{font-weight:800}
+.parthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.skill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--brand-soft);color:var(--brand)}
+.skill.w{background:var(--warn-soft);color:var(--warn)}
+.todo1{font-size:14px;color:var(--muted);margin:0}
+.todo1 b{color:var(--ink)}
+table.arr th,table.arr td{text-align:center;font-family:"JetBrains Mono",monospace;padding:6px 8px}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.cmpc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.credit{text-align:center;padding:22px 16px 90px;color:var(--muted);font:500 13px "JetBrains Mono",ui-monospace,monospace;border-top:1px dashed var(--line);margin-top:10px}
+.credit b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#fde047) 60%,transparent) 60%)}
+.hero .by{display:inline-block;margin-top:10px;font:600 13px "JetBrains Mono",ui-monospace,monospace;opacity:.85}
+</style>
+</head>
+<body>
+<style>
+/* ===== Control Room theme ===== */
+:root{--bg:#f2f3f7;--card:#ffffff;--ink:#1f1b16;--muted:#6b6457;--line:#dcdfe8;--brand:#4338ca;--brand-soft:#e8e7fb;--ok:#15803d;--ok-soft:#e6f5e9;--bad:#dc2626;--bad-soft:#fdecec;--warn:#b45309;--warn-soft:#fdf0d9;--code-bg:#15171c;--code-ink:#ebe7dc;--chip:#eceef5;--hl:#fbbf24;--shadow:#1f1b1622;--grid:#1f1b160d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0c0e16;--card:#151826;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#a5b4fc;--brand-soft:#1d1f3d;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}}
+:root[data-theme="dark"]{--bg:#0c0e16;--card:#151826;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#a5b4fc;--brand-soft:#1d1f3d;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}
+body{background:var(--bg) radial-gradient(var(--grid) 1.2px,transparent 1.3px) 0 0/22px 22px}
+header.hero{background:#0b1020 !important;color:#e9e6dc;border-bottom:4px solid var(--hl);overflow:hidden}
+header.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#818cf81a 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#818cf812 1px,transparent 1px) 0 0/22px 100%;pointer-events:none}
+header.hero::after{content:none;position:absolute;right:22px;bottom:-14px;font-size:96px;opacity:.13;transform:rotate(-18deg);pointer-events:none}
+.hero h1{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.hero h1::after{content:"_";color:var(--hl);animation:blink 1s steps(1) infinite;margin-left:4px}
+@keyframes blink{50%{opacity:0}}
+.hero .tag{background:transparent;border:1px solid #818cf888;color:#c7d2fe;font-family:"JetBrains Mono",monospace;border-radius:4px}
+.hero .tag::before{content:"// ";opacity:.6}
+.theme-toggle,.hbtns button{background:#ffffff14 !important;border:1px solid #ffffff2a !important;border-radius:6px !important}
+nav.steps{background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.steps a{border-radius:6px 6px 0 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--chip);border:1px solid var(--line);border-bottom:0}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow)}
+:root[data-theme="dark"] section.card{border-color:var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.card{border-color:var(--line)}}
+.sec-head h2::before{content:"// ";color:var(--brand);font-family:"JetBrains Mono",monospace;font-weight:500}
+.num{background:var(--hl);color:#1f1b16;border-radius:4px;font-family:"JetBrains Mono",monospace;transform:rotate(-4deg);box-shadow:2px 2px 0 var(--shadow)}
+.time{border-radius:4px;font-family:"JetBrains Mono",monospace;font-weight:600}
+.lead b,.q.intro b{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--hl) 55%,transparent) 62%)}
+.btn{border-radius:6px;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.ghost{border:1px solid var(--line)}
+.chal{border-radius:6px;border:1px solid var(--line);border-top:5px solid var(--brand);background:var(--card)}
+.task{border-radius:4px}
+.fb{border-radius:4px}
+.badge{border-radius:4px;font-family:"JetBrains Mono",monospace}
+.marktable table{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+
+/* ===== Strength tracker ===== */
+.skfab{position:fixed;right:16px;bottom:16px;z-index:20;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 14px;font:700 14px "JetBrains Mono",monospace;box-shadow:4px 4px 0 var(--hl);cursor:pointer}
+.skfab span{background:var(--hl);color:#1f1b16;border-radius:4px;padding:0 6px;margin-left:6px}
+.skpanel{position:fixed;right:16px;bottom:70px;z-index:21;width:min(400px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);padding:14px;display:none}
+.skpanel.show{display:block}
+.skhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.skhead button{border:0;background:var(--chip);color:var(--ink);border-radius:4px;cursor:pointer;padding:4px 8px}
+.skrow{display:grid;grid-template-columns:150px 1fr 46px 82px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.skbar{height:12px;background:var(--chip);border-radius:3px;overflow:hidden}
+.skbar i{display:block;height:100%;background:var(--muted);transition:width .5s}
+.skrow b{font-family:"JetBrains Mono",monospace;font-size:13px;text-align:right}
+.skrow em{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:2px 6px;text-align:center}
+.lv-strong .skbar i{background:var(--ok)}.lv-strong em{background:var(--ok-soft);color:var(--ok)}
+.lv-dev .skbar i{background:var(--warn)}.lv-dev em{background:var(--warn-soft);color:var(--warn)}
+.lv-focus .skbar i{background:var(--bad)}.lv-focus em{background:var(--bad-soft);color:var(--bad)}
+.lv-none{opacity:.55}.lv-none em{background:var(--chip)}
+.skcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.skcards>div{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.skcards h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.skcards a{color:var(--brand)}
+@media (max-width:560px){.skrow{grid-template-columns:1fr 46px 82px}.skrow .skbar{grid-column:1/-1;order:5}.skcards{grid-template-columns:1fr}}
+/* ===== Bug triage starter ===== */
+.trihud{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.trihud span{background:var(--ink);color:var(--bg);border-radius:4px;padding:5px 10px;font:700 13px "JetBrains Mono",monospace}
+.trihud span.hot{background:var(--hl);color:#1f1b16}
+.tricase{font-weight:700;font-size:17px;margin:4px 0 8px}
+.tricase small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.tristep{font:600 13px "JetBrains Mono",monospace;color:var(--brand);margin:10px 0 6px}
+.tritypes{display:flex;flex-wrap:wrap;gap:6px}
+.tritypes button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;padding:7px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.tritypes button:disabled{opacity:.4;cursor:default}
+.tritypes button.right{background:var(--ok-soft);border-color:var(--ok)}.tritypes button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.trires{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.trires div{border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center}
+.trires b{display:block;font:800 24px "JetBrains Mono",monospace}
+#triCode .bl.dim{opacity:.55;cursor:default}
+
+.sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:12px 0}
+.sc{border:1.5px solid var(--line);border-radius:6px;padding:10px;background:var(--card);transition:all .2s}
+.sc .nm{font-weight:700;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.sc .nm span{font-size:22px}
+.sc .bt{display:flex;gap:6px}
+.sc .bt button{flex:1;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;padding:6px 4px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.sc.ok{border-color:var(--ok);background:var(--ok-soft)}.sc.no{border-color:var(--bad);background:var(--bad-soft)}
+.sc .why{font-size:12.5px;margin-top:6px;display:none}.sc.ok .why,.sc.no .why{display:block}
+.sc.ok .bt,.sc.no .bt{display:none}
+.bins{display:flex;gap:10px;flex-wrap:wrap}.bins div{flex:1;min-width:150px;border:2px dashed var(--line);border-radius:6px;padding:8px 10px;font:700 13px "JetBrains Mono",monospace}
+.bins b{font-size:22px;display:block}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.twocol{grid-template-columns:1fr}}
+.swbox{border:1.5px solid var(--line);border-radius:6px;padding:12px}
+.swbox h4{margin:0 0 6px;font:700 14px "JetBrains Mono",monospace}
+.osgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.osf{border:1.5px solid var(--line);border-radius:6px;padding:10px;cursor:pointer;background:var(--card);text-align:center;font-weight:700;font-size:14px;transition:all .15s}
+.osf .ic{font-size:26px;display:block;margin-bottom:4px}
+.osf.seen{border-color:var(--brand);background:var(--brand-soft)}
+.osf:hover{transform:translateY(-2px)}
+.osinfo{border-left:4px solid var(--brand);background:var(--chip);border-radius:4px;padding:10px 14px;min-height:54px}
+.stack3d{display:flex;flex-direction:column-reverse;gap:6px;max-width:420px;margin:12px auto}
+.lay{border:2px solid var(--line);border-radius:6px;padding:10px 14px;font:700 14px "JetBrains Mono",monospace;display:flex;justify-content:space-between;align-items:center;opacity:.35;transition:all .4s;background:var(--card)}
+.lay small{font:500 12px Inter,system-ui,sans-serif;color:var(--muted)}
+.lay.on{opacity:1;border-color:var(--brand);box-shadow:4px 4px 0 var(--shadow)}
+.lay.l0.on{background:#64748b22}.lay.l1.on{background:#f59e0b22}.lay.l2.on{background:#6366f122}.lay.l3.on{background:#10b98122}
+.bootlog{font:13px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:#a7f3d0;border-radius:6px;padding:10px 12px;min-height:110px;white-space:pre-wrap}
+.scen{border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0}
+.scen p{margin:0 0 8px;font-weight:600}
+.scen{min-width:0;overflow:hidden}.scen select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.scen .small{display:block;margin-top:6px}
+.scen.ok{border-color:var(--ok);background:var(--ok-soft)}.scen.no{border-color:var(--bad);background:var(--bad-soft)}
+.sim{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin:12px 0}
+@media (max-width:700px){.sim{grid-template-columns:1fr}}
+.cpu{border:2px solid var(--ink);border-radius:8px;padding:12px;background:var(--card);box-shadow:5px 5px 0 var(--shadow)}
+.cpu h4{margin:0 0 8px;font:700 14px "JetBrains Mono",monospace;display:flex;justify-content:space-between}
+.led{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.led.pause{background:var(--warn);box-shadow:0 0 8px var(--warn)}.led.isr{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.regs div{background:var(--chip);border-radius:4px;padding:6px 8px;font:600 13px "JetBrains Mono",monospace}
+.prog{height:10px;background:var(--chip);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--brand);width:0}
+.stackbox{border:2px dashed var(--line);border-radius:6px;min-height:70px;padding:6px;display:flex;flex-direction:column-reverse;gap:4px;margin-top:8px}
+.stackbox div{background:var(--warn-soft);border:1px solid var(--warn);border-radius:4px;padding:4px 8px;font:600 12.5px "JetBrains Mono",monospace;animation:pop .3s}
+.isrbox{margin-top:8px;border-radius:6px;padding:8px 10px;font:600 13px "JetBrains Mono",monospace;background:var(--bad-soft);border:1px solid var(--bad);display:none}
+.evts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.evts button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.evts button.done{background:var(--ok-soft);border-color:var(--ok)}
+.evts button:disabled{opacity:.45;cursor:default}
+.stepbtns{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.stepbtns button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.stepbtns button.used{background:var(--ok-soft);border-color:var(--ok);opacity:.7}
+.stepbtns button.shake{animation:shake .35s;border-color:var(--bad)}
+.simstage{font:700 13px "JetBrains Mono",monospace;color:var(--brand);margin:6px 0}
+.pollbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.pollbox div{border:1.5px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.pollbox b{display:block;font:800 26px "JetBrains Mono",monospace}
+.clsrow{display:grid;grid-template-columns:1fr 190px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.clsrow .why{grid-column:1/-1}
+.clsrow select,.clsrow input{width:100%}
+@media (max-width:560px){.clsrow{grid-template-columns:1fr}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<header class="hero">
+  <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">Theme</button>
+  <div class="wrap">
+    <span class="tag">IGCSE 0478 · Paper 1</span><span class="tag">60 minutes</span><span class="tag">4.1 Software &amp; interrupts</span>
+    <h1>Who's the Manager? Software &amp; Interrupts</h1>
+    <p>System software provides the services the <b>computer</b> needs. Application software provides the services the <b>user</b> needs. Today you'll sort software, run the operating system's control room, boot a computer layer by layer, and handle interrupts in a live CPU simulator. Then you'll answer exam questions. My strengths tracks what you know best.</p>
+  </div>
+  <div class="by">Developed by Teacher Theo</div>
+</header>
+<nav class="steps"><div class="wrap" id="stepNav"></div></nav>
+<main class="wrap">
+
+<section class="card" id="s1" data-title="Starter">
+  <div class="sec-head"><div class="num">1</div><h2>Starter: Sort the software</h2><span class="time">5 min</span></div>
+  <p class="lead">Twelve programs are installed on the school's computers. Is each one <b>system software</b> (it runs or maintains the computer) or <b>application software</b> (it does a task for the user)?</p>
+  <div class="bins"><div>System software <b id="binS">0</b></div><div>Application software <b id="binA">0</b></div><div>Correct <b id="binOK">0/12</b></div></div>
+  <div class="sortgrid" id="sortGrid"></div>
+  <div class="fb" id="sortFb"></div>
+</section>
+
+<section class="card" id="s2" data-title="Learn">
+  <div class="sec-head"><div class="num">2</div><h2>System software, the OS and the layers</h2><span class="time">9 min</span></div>
+  <div class="twocol">
+    <div class="swbox"><h4>System software</h4><p>Provides the services the <b>computer</b> requires.</p><p class="small">Examples: the <b>operating system</b> and <b>utility software</b> such as antivirus, backup and disk cleanup.</p></div>
+    <div class="swbox"><h4>Application software</h4><p>Provides the services the <b>user</b> requires.</p><p class="small">Examples: word processor, spreadsheet, web browser, a game.</p></div>
+  </div>
+  <div class="task"><b>Watch out:</b> a utility (e.g. antivirus or a disk defragmenter) is system software because it <b>maintains the computer</b>, but it is <b>not</b> the operating system itself.</div>
+  <h3>The OS control panel: tap each function</h3>
+  <p>The operating system manages the computer and provides a platform for running applications. Tap all nine functions.</p>
+  <div class="osgrid" id="osGrid"></div>
+  <div class="osinfo" id="osInfo">Tap a function to see what it does.</div>
+  <h3>Boot it up: the layers</h3>
+  <p>Application software can't run on the hardware by itself. Each layer runs on the one below it. Press <b>Power on</b> and watch the computer start.</p>
+  <div class="row"><button class="btn" id="bootBtn">Power on</button></div>
+  <div class="twocol"><div class="stack3d" id="layers">
+    <div class="lay l0">Hardware <small>runs the bootloader (firmware)</small></div>
+    <div class="lay l1">Firmware <small>bootloader: starts the OS</small></div>
+    <div class="lay l2">Operating system <small>provides the platform</small></div>
+    <div class="lay l3">Application software <small>does the user's task</small></div>
+  </div><div class="bootlog" id="bootLog">&gt; system off_</div></div>
+</section>
+
+<section class="card" id="s3" data-title="Control room">
+  <div class="sec-head"><div class="num">3</div><h2>Activity A: The OS control room</h2><span class="time">7 min</span></div>
+  <p class="lead">You're the operating system for the school office PC. Things keep happening! For each event, choose <b>which OS function</b> is doing the work.</p>
+  <div id="scenHost"></div>
+  <div class="row"><button class="btn" id="scenCheck">Check my answers</button></div><div class="fb" id="scenFb"></div>
+</section>
+
+<section class="card" id="s4" data-title="Interrupts">
+  <div class="sec-head"><div class="num">4</div><h2>Activity B: Interrupt simulator</h2><span class="time">9 min</span></div>
+  <p class="lead">An <b>interrupt</b> is a signal that the processor should deal with an event. The CPU below is busy running a program. Fire an event, decide whether it is a <b>hardware</b> or <b>software</b> interrupt, then put the CPU's steps in the right order. Watch the stack!</p>
+  <div class="sim">
+    <div class="cpu"><h4><span>CPU</span><span><span class="led" id="led"></span> <span id="cpuState">RUNNING</span></span></h4>
+      <div id="progName" class="small">Program: Word processor (saving essay.docx)</div>
+      <div class="regs"><div>PC = <span id="rPC">100</span></div><div>ACC = <span id="rACC">0</span></div></div>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="small" style="margin-top:8px">Stack</div><div class="stackbox" id="stackBox"></div>
+      <div class="isrbox" id="isrBox"></div>
+    </div>
+    <div><div class="small"><b>1. Fire an event</b></div><div class="evts" id="evts"></div>
+      <div class="simstage" id="simStage">Choose an event to interrupt the CPU.</div>
+      <div id="simArea"></div><div class="fb" id="simFb"></div></div>
+  </div>
+  <h3>Why not just keep checking? Polling vs interrupts</h3>
+  <p>Without interrupts, the CPU would have to <b>poll</b>: keep asking every device "do you need me?". Suppose you type for one minute and the CPU checks the keyboard every millisecond:</p>
+  <div class="pollbox"><div>Polling<b>60,000</b>checks, most of them wasted</div><div>Interrupts<b>1 per key</b>sent only when needed</div></div>
+  <p class="small">With interrupts, the CPU does useful work until a device needs attention, and urgent events are dealt with straight away.</p>
+</section>
+
+<section class="card" id="s5" data-title="Past paper Qs">
+  <div class="sec-head"><div class="num">5</div><h2>Past-paper questions</h2><span class="time">25 min · 41 marks</span></div>
+  <p class="lead">IGCSE Paper 1 questions on this topic, marked with the Cambridge mark points. Tick-box and table questions are auto-marked. For the written answers, write first, then tick only the mark points you really included. The mark scheme rewards <b>specific</b> answers.</p>
+  <div class="marktable"><b>Your marks</b><table><thead><tr><th>Question</th><th>Max</th><th>You</th></tr></thead><tbody id="mt"></tbody></table></div>
+  <div id="exam"></div>
+</section>
+
+<section class="card" id="s6b" data-title="More practice">
+  <div class="sec-head"><div class="num">6</div><h2>More practice: applied questions</h2><span class="time">Extension / homework · 15 marks</span></div>
+  <p class="lead">The same ideas in real situations: a café till, an office PC, a library printer and a reception desk.</p>
+  <div class="marktable"><b>Practice marks</b><table><thead><tr><th>Question</th><th>Max</th><th>You</th></tr></thead><tbody id="mt2"></tbody></table></div>
+  <div id="prac"></div>
+</section>
+
+<section class="card" id="s6" data-title="Exit">
+  <div class="sec-head"><div class="num">7</div><h2>Exit ticket and reflect</h2><span class="time">5 min</span></div>
+  <div id="quiz"></div><div class="row"><button class="btn" id="quizSubmit">Check my answers</button></div><div class="fb" id="quizFb"></div>
+  <h3>Your strength profile</h3><p class="small">Built from everything you sorted, matched, ordered and marked today.</p><div id="strengthMain"></div>
+  <h3>How confident are you?</h3><div id="lights"></div>
+  <p style="margin-top:12px"><b>One thing I still find tricky:</b></p><textarea class="note" id="reflectNote" placeholder="e.g. the difference between a utility and the OS…"></textarea>
+  <div class="row"><button class="btn" id="copySummary">Copy my lesson summary for my teacher</button></div><div class="fb" id="sumFb"></div>
+</section>
+</main>
+<footer class="credit">Developed by <b>Teacher Theo</b> · IGCSE Computer Science 0478</footer>
+<script>
+/* ================= Cambridge 0478 pseudocode interpreter (with subroutines + test inputs) ================= */
+const BUILTINS = {
+  ROUND:(x,n)=>{n=n||0;const f=Math.pow(10,n);return Math.round(x*f)/f;},
+  LENGTH:s=>String(s).length, UCASE:s=>String(s).toUpperCase(), LCASE:s=>String(s).toLowerCase(),
+  SUBSTRING:(s,a,l)=>String(s).substr(a-1,l), INT:x=>Math.trunc(x), RANDOM:()=>Math.random(),
+  DIV:(a,b)=>{__num('DIV',a,b);return Math.trunc(a/b);}, MOD:(a,b)=>{__num('MOD',a,b);return a%b;},
+  __str:(n,v)=>{if(typeof v==='number')throw new Error('Type error: '+n+' is declared as STRING but was given the number '+v+'. Should it be INTEGER or REAL?');return v;},
+  __int:(n,v)=>{if(typeof v==='number'&&Number.isNaN(v))throw new Error(n+' was given no value: a variable in the calculation has no value yet (was it INPUT?).');
+    if(typeof v==='number'&&!Number.isInteger(v))throw new Error('Type error: '+n+' is declared as INTEGER but was given '+(+v.toFixed(4))+'. Should it be REAL?');return v;}
+};
+function __num(f,a,b){[a,b].forEach(x=>{if(typeof x==='string')throw new Error('Type error: '+f+' needs numbers, but was given the STRING "'+x+'". Check the variable is declared as INTEGER.');});}
+function transpile(src){
+  const vars=new Set(), types={}, body=[], warnings=[], localsOf={};
+  const lines=src.replace(/\r/g,'').split('\n');
+  // pre-scan for subroutine names
+  const procs=new Set(), funcs=new Set();
+  lines.forEach(l=>{const t=l.replace(/\/\/.*$/,'').trim();let m;
+    if(m=t.match(/^PROCEDURE\s+(\w+)/i)) procs.add(m[1]);
+    if(m=t.match(/^FUNCTION\s+(\w+)/i)) funcs.add(m[1]);});
+  let cur=null;   // current subroutine {name,kind,local:Set,line}
+  const caseStack=[], forStack=[];
+  const isLocal=v=>cur&&cur.local.has(v);
+  const addVar=v=>{ if(!isLocal(v)) vars.add(v); };
+  lines.forEach((raw,n)=>{
+    const strs=[];
+    let line=raw.replace(/"[^"]*"|'[^']*'/g,m=>{strs.push(m);return '§'+(strs.length-1)+'§';});
+    line=line.replace(/\/\/.*$/,'').trim();
+    if(!line) return;
+    const L='Line '+(n+1)+': ';
+    if(/^(try|except)\b/.test(line)) throw new Error(L+'try/except is Python. In 0478, check each character with SUBSTRING instead.');
+    if(/\.\s*(strip|isdigit|isnumeric|isalpha|upper|lower|append)\s*\(/.test(line)) throw new Error(L+'that is a Python method. Use 0478 functions: LENGTH, SUBSTRING, UCASE, LCASE.');
+    if(/^def\s+\w+/.test(line)) throw new Error(L+'"def" is Python. In 0478 write PROCEDURE Name(...) … ENDPROCEDURE, or FUNCTION Name(...) RETURNS type … ENDFUNCTION.');
+    if(/^(for|if|while|elif|else)\b.*:\s*$/.test(line) || /^print\s*\(/.test(line))
+      throw new Error(L+'this looks like Python. Write it in 0478 pseudocode (e.g. FOR … NEXT, IF … THEN … ENDIF, OUTPUT).');
+    if(/==/.test(line)) warnings.push(L+'Paper 2 uses = for comparison, not ==.');
+    const restore=s=>s.replace(/§(\d+)§/g,(_,i)=>strs[+i]);
+    const idx=s=>s.replace(/\[([^\[\]]+?),([^\[\]]+?)\]/g,'[$1][$2]');
+    const E=e=>{
+      procs.forEach(p=>{ if(new RegExp('\\b'+p+'\\b').test(e)) throw new Error(L+p+' is a PROCEDURE, so it does not return a value. Run it on its own line with CALL '+p+'(…). Only a FUNCTION can be used in an expression.'); });
+      if(/\bCALL\b/i.test(e)) throw new Error(L+'CALL can only start a line, to run a procedure. To use a function\'s value write e.g. Result ← Name(…).');
+      e=idx(e);
+      e=e.replace(/&/g,' +""+ ');
+      e=e.replace(/<>/g,' != ').replace(/([^<>!=])=(?!=)/g,'$1 == ');
+      e=e.replace(/\bAND\b/g,' && ').replace(/\bOR\b/g,' || ').replace(/\bNOT\b/g,' !')
+         .replace(/\bTRUE\b/g,'true').replace(/\bFALSE\b/g,'false');
+      const term='([\\w.]+(?:\\[[^\\]]*\\])*|\\([^()]*\\))';
+      e=e.replace(new RegExp(term+'\\s+DIV\\s+'+term,'g'),'DIV($1,$2)')
+         .replace(new RegExp(term+'\\s+MOD\\s+'+term,'g'),'MOD($1,$2)');
+      return e;
+    };
+    const params=(ps,kind,name)=>{
+      ps=(ps||'').trim(); if(!ps) return [];
+      return ps.split(',').map(p=>{p=p.trim().replace(/^(BYVAL|BYREF)\s+/i,'');
+        const mm=p.match(/^(\w+)\s*:\s*(\w+)$/);
+        if(!mm){ if(/^\w+$/.test(p)){ warnings.push(L+'parameter "'+p+'" has no data type. Cambridge expects e.g. '+p+' : STRING.'); return [p,'']; }
+          throw new Error(L+'I can\'t read the parameter "'+p+'". Write it as Name : TYPE, e.g. Age : INTEGER.'); }
+        return [mm[1],mm[2].toUpperCase()];});
+    };
+    let pre='';
+    if(caseStack.length&&!/^(ENDCASE\b|CASE\s+OF\b|DECLARE\b|CONSTANT\b)/i.test(line)){
+      const cm=line.match(/^(OTHERWISE|[^:←]+?)\s*:\s*(.*)$/i);
+      if(cm){ const v=caseStack[caseStack.length-1].v;
+        if(/^OTHERWISE$/i.test(cm[1].trim())){ if(caseStack[caseStack.length-1].other) throw new Error(L+'a CASE can only have one OTHERWISE.'); caseStack[caseStack.length-1].other=true; pre='}else{'; }
+        else { if(caseStack[caseStack.length-1].other) throw new Error(L+'OTHERWISE must be the last option in a CASE.');
+          pre='}else if('+cm[1].split(',').map(x=>{const r=x.trim().match(/^(.+?)\s+TO\s+(.+)$/i);return r?`(${v}>=(${E(r[1])})&&${v}<=(${E(r[2])}))`:`${v}==(${E(x.trim())})`;}).join('||')+'){'; }
+        line=cm[2].trim();
+        if(!line){ body.push(restore(pre)); return; } }
+      else if(!caseStack[caseStack.length-1].seen) throw new Error(L+'inside CASE OF, each option must start with a value and a colon, e.g.  1 : OUTPUT "Monday"');
+      caseStack[caseStack.length-1].seen=true;
+    }
+    let m, js;
+    if(m=line.match(/^CASE\s+OF\s+(.+)$/i)){ const v='__c'+n; vars.add(v); caseStack.push({v,other:false,seen:false}); js=v+'=('+E(m[1])+');if(false){'; }
+    else if(/^ENDCASE$/i.test(line)){ if(!caseStack.length) throw new Error(L+'ENDCASE without a matching CASE OF.'); caseStack.pop(); js='}'; }
+    else if(/^CASE\b/i.test(line)) throw new Error(L+'write it as CASE OF Variable (Cambridge 0478 needs the word OF).');
+    else if(m=line.match(/^PROCEDURE\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new PROCEDURE starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      if(/RETURNS/i.test(m[3])) throw new Error(L+'a PROCEDURE does not return a value, so it has no RETURNS. Use FUNCTION '+m[1]+'(…) RETURNS type if it must give back a value.');
+      const ps=params(m[2],'PROCEDURE',m[1]);
+      cur={name:m[1],kind:'PROCEDURE',local:new Set(ps.map(p=>p[0])),line:n+1}; localsOf[m[1]]=cur.local;
+      ps.forEach(p=>types[m[1]+'.'+p[0]]=p[1]);
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('CALL ${m[1]} must give ${ps.length} argument${ps.length===1?'':'s'} (the procedure has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(m=line.match(/^FUNCTION\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new FUNCTION starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      const rt=(m[3].match(/^RETURNS\s+(\w+)$/i)||[])[1];
+      if(!rt) throw new Error(L+'a FUNCTION header must state the type it returns, e.g. FUNCTION '+m[1]+'(…) RETURNS INTEGER.');
+      const ps=params(m[2],'FUNCTION',m[1]);
+      cur={name:m[1],kind:'FUNCTION',local:new Set(ps.map(p=>p[0])),line:n+1,rt:rt.toUpperCase()}; localsOf[m[1]]=cur.local;
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('${m[1]} must be given ${ps.length} argument${ps.length===1?'':'s'} (the function has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(/^ENDPROCEDURE$/i.test(line)){ if(!cur||cur.kind!=='PROCEDURE') throw new Error(L+'ENDPROCEDURE without a matching PROCEDURE'+(cur?' (you are inside FUNCTION '+cur.name+': use ENDFUNCTION)':'')+'.'); cur=null; js='}'; }
+    else if(/^ENDFUNCTION$/i.test(line)){ if(!cur||cur.kind!=='FUNCTION') throw new Error(L+'ENDFUNCTION without a matching FUNCTION'+(cur?' (you are inside PROCEDURE '+cur.name+': use ENDPROCEDURE)':'')+'.');
+      js=`throw new Error('FUNCTION ${cur.name} reached ENDFUNCTION without a RETURN. A function must RETURN a value.');}`; cur=null; }
+    else if(m=line.match(/^RETURN\b\s*(.*)$/i)){
+      if(!cur) throw new Error(L+'RETURN can only be used inside a FUNCTION.');
+      if(cur.kind==='PROCEDURE') throw new Error(L+'RETURN is used inside PROCEDURE '+cur.name+'. Procedures don\'t return values. Use OUTPUT, or make it a FUNCTION … RETURNS type.');
+      if(!m[1]) throw new Error(L+'RETURN needs a value, e.g. RETURN Total.');
+      js='return ('+E(m[1])+');';
+    }
+    else if(m=line.match(/^CALL\s+(\w+)\s*(?:\((.*)\))?\s*$/i)){
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION, so don\'t use CALL. Use its value: Result ← '+m[1]+'(…), or OUTPUT '+m[1]+'(…).');
+      if(!procs.has(m[1])) throw new Error(L+'there is no PROCEDURE called '+m[1]+' (check the spelling and capital letters).');
+      js=m[1]+'('+(m[2]?E(m[2]):'')+');';
+    }
+    else if(m=line.match(/^DECLARE\s+(.+?)\s*:\s*(.+)$/i)){
+      const isArr=/^ARRAY/i.test(m[2]); const dims=(m[2].match(/\[(.*?)\]/)||['',''])[1];
+      const ty=(m[2].match(/(INTEGER|REAL|STRING|CHAR|BOOLEAN|DATE)\s*$/i)||['',''])[1].toUpperCase();
+      const bnds=isArr?dims.split(',').map(d=>d.split(':').map(x=>'('+E(x.trim())+')')):null;
+      js=m[1].split(',').map(s=>s.trim()).map(nm=>{types[nm]=ty;
+        const init=isArr?'__arr("'+nm+'",['+bnds[0].join(',')+']'+(bnds[1]?',['+bnds[1].join(',')+']':'')+')':'undefined';
+        if(cur){cur.local.add(nm);return 'var '+nm+'='+init+';';}
+        vars.add(nm);return nm+'='+init+';';}).join('');
+    } else if(m=line.match(/^CONSTANT\s+(\w+)\s*(?:←|<-|=)\s*(.+)$/i)){ addVar(m[1]); js=m[1]+'='+E(m[2])+';'; }
+    else if(m=line.match(/^FOR\s+(\w+)\s*(?:←|<-)\s*(.+?)\s+TO\s+(.+?)(?:\s+STEP\s+(.+))?$/i)){
+      const v=m[1]; if(types[v]&&!/^(INTEGER|REAL)$/.test(types[v])) throw new Error(L+'Type error: '+v+' is declared as '+types[v]+' but is used as a FOR loop counter. It should be INTEGER.'); forStack.push(v); addVar(v); vars.add('__s'+n); vars.add('__e'+n);
+      js=`for(${v}=(${E(m[2])}),__s${n}=(${m[4]?E(m[4]):1}),__e${n}=(${E(m[3])});__s${n}>0?${v}<=__e${n}:${v}>=__e${n};${v}+=__s${n}){__g();`;
+    }
+    else if(/^NEXT\b/i.test(line)){ const nv=(line.match(/^NEXT\s+(\w+)/i)||[])[1], top=forStack.pop(); if(nv&&top&&nv!==top) throw new Error(L+'NEXT '+nv+' does not match the FOR loop variable '+top+'. It should be NEXT '+top+'.'); js='}'; }
+    else if(m=line.match(/^IF\s+(.+?)(?:\s+THEN)?$/i)) js='if('+E(m[1])+'){';
+    else if(/^THEN$/i.test(line)) js='';
+    else if(/^ELSE$/i.test(line)) js='}else{';
+    else if(/^ENDIF$/i.test(line)) js='}';
+    else if(m=line.match(/^WHILE\s+(.+?)(?:\s+DO)?$/i)) js='while('+E(m[1])+'){__g();';
+    else if(/^ENDWHILE$/i.test(line)) js='}';
+    else if(/^REPEAT$/i.test(line)) js='do{__g();';
+    else if(m=line.match(/^UNTIL\s+(.+)$/i)) js='}while(!('+E(m[1])+'));';
+    else if(m=line.match(/^(?:OUTPUT|PRINT)\s+(.+)$/i)) js='__out('+E(m[1])+');';
+    else if(m=line.match(/^INPUT\s+(.+)$/i)){ const t=idx(m[1].trim()); const base=t.split('[')[0]; if(/^\w+$/.test(t)) addVar(t);
+      js=t+'=__in("'+t+'","'+(types[base]||'')+'");'; }
+    else if(m=line.match(/^(.+?)\s*(?:←|<-)\s*(.+)$/)){ const t=idx(m[1].trim()); let pre='';
+      if(procs.has(t)||funcs.has(t)) throw new Error(L+t+' is a subroutine name, so it can\'t be assigned a value'+(funcs.has(t)?'. Inside a function use RETURN to give back a value.':'.'));
+      if(/^\w+$/.test(t)) addVar(t);
+      else { const b=(t.match(/^(\w+)\[/)||[])[1]; if(b&&!vars.has(b)&&!isLocal(b)){ vars.add(b); pre='if(typeof '+b+'!=="object"||'+b+'===null)'+b+'={};'; } }
+      js=pre+t+'='+((/^\w+$/.test(t)&&types[t]==='INTEGER')?'__int("'+t+'",'+E(m[2])+')':(/^\w+$/.test(t)&&types[t]==='STRING')?'__str("'+t+'",'+E(m[2])+')':E(m[2]))+';'; }
+    else if(m=line.match(/^(\w+)\s*\(.*\)$/)){
+      const shown=restore(line);
+      if(procs.has(m[1])) throw new Error(L+'to run the procedure '+m[1]+' write CALL '+shown+'.');
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION. Its returned value must be used, e.g. Result ← '+shown+' or OUTPUT '+shown+'.');
+      throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    }
+    else throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    body.push(restore(pre+js));
+  });
+  if(caseStack.length) throw new Error('A CASE OF has no ENDCASE.');
+  if(cur) throw new Error(cur.kind+' '+cur.name+' (line '+cur.line+') has no END'+cur.kind+'.');
+  return {code:(vars.size?'var '+[...vars].join(',')+';':'')+body.join('\n'), warnings, localsOf, procs, funcs};
+}
+function runPseudo(src, inputs){
+  const out=[], queue=(inputs||[]).slice(); let t;
+  try{ t=transpile(src); }catch(e){ return {ok:false,out:'',err:e.message,warnings:[],left:queue.length}; }
+  const fmt=v=>v===true?'TRUE':v===false?'FALSE':v===undefined?'(no value)':String(v);
+  const __out=(...a)=>out.push(a.map(fmt).join(''));
+  const __in=(name,type)=>{
+    if(!queue.length) throw new Error('INPUT '+name+' ran but there are no more test inputs — add another line to the Test inputs box.');
+    const v=queue.shift(); out.push('> '+(v===''?'(blank)':v));
+    if(type==='INTEGER'){ if(!/^\s*-?\d+\s*$/.test(v)) throw new Error('Type error: "'+v+'" is not an INTEGER.'); return parseInt(v,10); }
+    if(type==='REAL'){ if(v.trim()===''||isNaN(v)) throw new Error('Type error: "'+v+'" is not a REAL number.'); return Number(v); }
+    if(type==='STRING'||type==='CHAR') return v;
+    return (v.trim()!==''&&!isNaN(v))?Number(v):v;
+  };
+  const __arr=(name,b1,b2)=>{
+    const chk=(k,b,label)=>{if(typeof k==='string'&&/^-?\d+(\.\d+)?$/.test(k)){const n=+k;if(n<b[0]||n>b[1]||n%1!==0)throw new Error('Index '+n+' is outside the bounds of '+label+' ['+b[0]+':'+b[1]+'].');}};
+    const mk=(b,inner,label)=>new Proxy({},{get(o,k){chk(k,b,label);if(inner&&typeof k==='string'&&!(k in o)&&/^-?\d/.test(k))o[k]=inner(+k);return o[k];},set(o,k,v){chk(k,b,label);o[k]=v;return true;}});
+    return b2?mk(b1,r=>mk(b2,null,name+'['+r+', …]'),name):mk(b1,null,name);};
+  const __arr2=()=>new Proxy({},{get:(o,k)=>(k in o)?o[k]:(o[k]={})});
+  let c=0; const __g=()=>{ if(++c>200000) throw new Error('Your loop ran more than 200,000 times — check the loop condition.'); };
+  try{
+    const names=Object.keys(BUILTINS);
+    new Function('__out','__in','__arr2','__arr','__g',...names,t.code)(__out,__in,__arr2,__arr,__g,...names.map(k=>BUILTINS[k]));
+  }catch(e){
+    let msg=e.message;
+    if(e instanceof SyntaxError) msg='Structure error — check every FOR has a NEXT, every IF has an ENDIF, every REPEAT has an UNTIL, every WHILE has an ENDWHILE, and every PROCEDURE/FUNCTION has its END, and every CASE OF has its ENDCASE.';
+    else if(e instanceof RangeError) msg='The program called a subroutine over and over without stopping. Does a subroutine CALL itself?';
+    else if(e instanceof TypeError&&/undefined|null/.test(msg)) msg='An array was used before it was declared, or an index is outside its bounds.';
+    else if(e instanceof ReferenceError){ const v=e.message.replace(' is not defined','');
+      const owner=Object.keys(t.localsOf).find(k=>t.localsOf[k].has(v));
+      msg=owner?`${v} is a LOCAL variable of ${owner}: it only exists inside that subroutine, so it can't be used here. Return it from a FUNCTION, or make it a global variable.`
+               :'A variable or function is used before it exists: '+v+' (check spelling and capital letters).'; }
+    return {ok:false,out:out.join('\n'),err:msg,warnings:t.warnings,left:queue.length};
+  }
+  const o=out.join('\n');
+  if(/NaN|\(no value\)/.test(o)) t.warnings.push('A variable was used before it was given a value — did you forget to initialise it?');
+  return {ok:true,out:o,err:null,warnings:t.warnings,left:queue.length};
+}
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function fb(el,type,html){el.className='fb show '+type; el.innerHTML=html;}
+const store={get(k,d){try{const v=localStorage.getItem('os0478_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+             set(k,v){try{localStorage.setItem('os0478_'+k,JSON.stringify(v));}catch(e){}}};
+const norm=s=>String(s).trim().split('\n').map(x=>x.trim()).join('\n');
+function tabKey(e){
+  if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;
+    t.value=t.value.slice(0,s)+'   '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+3;}
+}
+function makeRunner(host,{start,expect,onRun,key,inputs}){
+  const hasIn=inputs!==undefined;
+  host.innerHTML=`<div class="${hasIn?'rgrid':''}"><textarea class="code" spellcheck="false"></textarea>
+    ${hasIn?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+    <div class="row"><button class="btn run">▶ Run</button><button class="btn ghost reset">Reset</button>
+    ${expect!==undefined?`<span class="small">Expected output: <code>${esc(expect).replace(/\n/g,' ↵ ')}</code></span>`:''}</div>
+    <pre class="out">Output appears here</pre><div class="fb"></div>`;
+  const ta=host.querySelector('textarea.code'), it=host.querySelector('textarea.inputs'), out=host.querySelector('.out'), f=host.querySelector('.fb');
+  ta.value=key?store.get('code_'+key,start):start;
+  if(it) it.value=inputs;
+  ta.addEventListener('keydown',tabKey);
+  ta.addEventListener('input',()=>key&&store.set('code_'+key,ta.value));
+  host.querySelector('.reset').onclick=()=>{ta.value=start;if(it)it.value=inputs;key&&store.set('code_'+key,start);out.textContent='Output appears here';f.className='fb';};
+  host.querySelector('.run').onclick=()=>{
+    const ins=it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[];
+    const r=runPseudo(ta.value,ins);
+    out.textContent=((r.out||'')+(r.err?'\nError: '+r.err:'')).trim() || '(no output — did you forget OUTPUT?)';
+    const correct=r.ok && expect!==undefined && norm(r.out.split('\n').filter(l=>!l.startsWith('> ')).join('\n'))===norm(expect);
+    const w=r.warnings.length?'<br>'+r.warnings.map(esc).join('<br>'):'';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run, so it would score 0. '+esc(r.err)+w);
+    else if(expect===undefined) w?fb(f,'warn',w.slice(4)):(f.className='fb');
+    else if(correct) fb(f,'ok','✓ Runs and gives the correct output.'+w);
+    else fb(f,'warn','Runs, but the output doesn\'t match the expected output yet.'+w);
+    onRun&&onRun(r,correct,ta.value,ins);
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ================= Progress nav ================= */
+const sections=[...document.querySelectorAll('section.card')];
+const done=store.get('done',{});
+function drawNav(){$('#stepNav').innerHTML=sections.map((s,i)=>`<a href="#${s.id}" class="${done[s.id]?'done':''}">${i+1}. ${s.dataset.title}</a>`).join('');}
+function markDone(id){done[id]=true;store.set('done',done);drawNav();}
+drawNav();
+
+/* ================= Widgets ================= */
+function tabbed(tabsSel,hostSel,examples,onAll){
+  const ran=new Set();
+  const show=name=>{document.querySelectorAll(tabsSel+' button').forEach(b=>b.classList.toggle('on',b.textContent===name));
+    makeRunner($(hostSel),{start:examples[name].code,inputs:examples[name].inputs,onRun:()=>{ran.add(name);if(ran.size>=Object.keys(examples).length&&onAll)onAll();}});};
+  $(tabsSel).innerHTML=Object.keys(examples).map(k=>`<button>${k}</button>`).join('');
+  document.querySelectorAll(tabsSel+' button').forEach(b=>b.onclick=()=>show(b.textContent));
+  show(Object.keys(examples)[0]);
+}
+/* trace table with typed cells: rows = [[...answers]], headers */
+function traceTable(host,{headers,rows,key,extra}){
+  const sv=store.get('tr_'+key,{});
+  $(host).innerHTML=`<div class="scroll"><table><thead><tr><th>Pass</th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr><td>${ri+1}</td>${r.map((_,ci)=>`<td><input class="cell tc" data-k="${ri}_${ci}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`+
+    (extra||[]).map((e,i)=>`<div class="row"><label>${e[0]} <input class="cell tcx" data-x="${i}" style="width:${e[2]||120}px"></label></div>`).join('');
+  const all=[...document.querySelectorAll(host+' input')];
+  all.forEach(el=>{const k=el.dataset.k??('x'+el.dataset.x);el.value=sv[k]||'';el.oninput=()=>{sv[k]=el.value;store.set('tr_'+key,sv);};});
+  const nz=v=>String(v).trim().replace(/^["']|["']$/g,'').toLowerCase().replace(/\s+/g,' ');
+  return {check(){let ok=0,tot=0;
+    document.querySelectorAll(host+' input.tc').forEach(el=>{const [r,c]=el.dataset.k.split('_').map(Number);tot++;const y=nz(el.value)===nz(rows[r][c]);ok+=y;el.className='cell tc '+(y?'right':'wrong');});
+    document.querySelectorAll(host+' input.tcx').forEach(el=>{const e=extra[+el.dataset.x];tot++;const y=[].concat(e[1]).some(a=>nz(el.value)===nz(a));ok+=y;el.className='cell tcx '+(y?'right':'wrong');});
+    return {ok,tot};}};
+}
+function bugHunt({host,src,bugs,alias,why,fixHost,expect,key,doneId}){
+  const sel=new Set();alias=alias||{};
+  $(host).innerHTML=`<div class="bugcode">${src.split('\n').map((l,i)=>`<div class="bl" data-n="${i+1}"><span class="ln">${i+1}</span>${esc(l)}</div>`).join('')}</div>
+    <div class="row"><button class="btn bchk">Check my ${bugs.length} lines</button><span class="small bcnt">0 selected</span></div><div class="fb" data-bfb></div>`;
+  const box=$(host);
+  box.querySelectorAll('.bl').forEach(el=>el.onclick=()=>{const n=+el.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);el.className='bl'+(sel.has(n)?' sel':'');box.querySelector('.bcnt').textContent=sel.size+' selected';});
+  box.querySelector('.bchk').onclick=()=>{
+    if(sel.size!==bugs.length) return fb(box.querySelector('[data-bfb]'),'warn',`Select exactly ${bugs.length} lines.`);
+    const canon=n=>alias[n]||n, hits=new Set([...sel].map(canon).filter(n=>bugs.includes(n)));
+    const isBug=n=>bugs.includes(canon(n));
+    box.querySelectorAll('.bl').forEach(el=>{const n=+el.dataset.n;el.className='bl'+(sel.has(n)?(isBug(n)?' hit':' miss'):(isBug(n)&&!hits.has(canon(n))?' missed':''));});
+    fb(box.querySelector('[data-bfb]'),hits.size===bugs.length?'ok':'warn',`${hits.size}/${bugs.length} bugs found.<br>`+(hits.size===bugs.length?bugs.map(n=>why[n]).join('<br>'):'Dashed outlines show bugs you missed. Run the code below: the error message is a clue.'));
+  };
+  makeRunner($(fixHost),{start:src,expect,key,onRun:(r,ok)=>ok&&doneId&&markDone(doneId)});
+}
+
+/* ================= Exam-question engine ================= */
+const after=c=>c.split('// Your code below')[1]??c;
+const TL=r=>r.out.split('\n').filter(l=>l.startsWith('#T|')).map(l=>l.slice(3));
+const ML=r=>r.out.split('\n').filter(l=>!l.startsWith('#T|')&&!l.startsWith('> ')&&l.trim());
+const lastMsg=r=>{const m=ML(r);return m[m.length-1]||'';};
+const hasNum=(l,n)=>new RegExp('(^|[^\\d.])'+String(n).replace('.','\\.')+'(?![\\d])').test(l);
+const numsIn=lines=>{const a=[];lines.forEach(l=>(l.match(/-?\d+(\.\d+)?/g)||[]).forEach(x=>a.push(+x)));return a;};
+const inOrder=(lines,nums)=>{let k=0;for(const x of numsIn(lines)){if(k<nums.length&&x===nums[k])k++;}return k===nums.length;};
+const afterInputs=r=>{const L=r.out.split('\n');let li=-1;L.forEach((l,i)=>{if(l.startsWith('> '))li=i;});return L.slice(li+1).filter(l=>l.trim()&&!l.startsWith('#T|'));};
+const loops=c=>(after(c).match(/^\s*(FOR|WHILE|REPEAT)\b/gim)||[]).length;
+const adj=(a,op)=>new RegExp(a+'\\[\\s*(\\w+)\\s*\\]\\s*'+op+'\\s*'+a+'\\[\\s*\\1\\s*\\+\\s*1\\s*\\]|'+a+'\\[\\s*(\\w+)\\s*\\+\\s*1\\s*\\]\\s*'+(op==='>'?'<':'>')+'\\s*'+a+'\\[\\s*\\2\\s*\\]');
+const tempSwap=a=>new RegExp('(\\w+)\\s*(←|<-)\\s*'+a+'\\[\\s*\\w+\\s*(\\+\\s*1\\s*)?\\][\\s\\S]*?'+a+'\\[[^\\]]+\\]\\s*(←|<-)\\s*\\1\\b');
+const flagInside=c=>{const a=after(c),rp=a.search(/^\s*(REPEAT|WHILE)\b/im),f=a.search(/Swap\w*\s*(←|<-)\s*FALSE/i);return rp>=0&&f>rp;};
+const passesOK=c=>(flagInside(c)&&/Swap\w*\s*(←|<-)\s*TRUE/i.test(c))||(after(c).match(/^\s*FOR\b/gim)||[]).length>=2;
+const notFound=r=>/not\s*(been\s*)?found|not in|no booking|isn'?t (in|there)|does not exist|doesn'?t exist|none/i.test(lastMsg(r));
+const foundAt=n=>r=>{const l=lastMsg(r);return hasNum(l,n)&&!/not|none/i.test(l)&&!ML(r).some(x=>/not\s*found/i.test(x));};
+const chScore=store.get('ch',{});
+/* run one examiner test: optional pre (replaces the set-up above "// Your code below"), fixed RANDOM values (rand) or a RANDOM sweep */
+function runT(code,t){
+  let src=code,P=0,M=0;
+  if(t.pre!==undefined){const k=code.indexOf('// Your code below');const body=k>=0?code.slice(k+'// Your code below'.length):code;
+    M=k>=0?code.slice(0,k).split('\n').length:1;P=t.pre.split('\n').length;src=t.pre+'\n'+body;}
+  const full=src+(t.h?'\n'+t.h:''),old=BUILTINS.RANDOM;
+  const one=rv=>{if(rv!==undefined){let i=0;BUILTINS.RANDOM=typeof rv==='number'?()=>rv:()=>rv[i++%rv.length];}
+    try{return runPseudo(full,t.in||[]);}finally{BUILTINS.RANDOM=old;}};
+  let r;
+  if(t.sweep){const vals=[];let bad=null;for(let i=0;i<=t.sweep;i++){const x=one(i/t.sweep);if(!x.ok){bad=x;break;}vals.push(...TL(x));}
+    r=bad||{ok:true,out:'',err:null,warnings:[],left:0,vals};}
+  else r=one(t.rand);
+  if(r.err&&t.pre!==undefined)r.err=r.err.replace(/Line (\d+)/g,(m,n)=>{n=+n;return n<=P?'(test set-up)':'Line '+(n-P-1+M);});
+  return r;
+}
+function examQ(host,c){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="ch${c.id}">
+  <div class="row" style="margin:0"><h3>${c.title}</h3><span class="badge">${c.marks} mark${c.marks>1?'s':''}</span></div>
+  <div class="q" style="border-color:var(--brand)">${c.q}</div>
+  <div class="${c.inputs!==undefined?'rgrid':''}"><textarea class="code" spellcheck="false" style="min-height:${c.h||230}px"></textarea>
+   ${c.inputs!==undefined?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+  <div class="row"><button class="btn ghost run">▶ Run</button><button class="btn mark">✓ Mark my answer</button><button class="btn ghost reset">Reset</button></div>
+  <pre class="out">Output appears here</pre><div class="fb"></div>
+  <b>Examiner tests</b><ul class="checks tests">${c.tests.map((t,j)=>`<li data-t="${j}">${t.d}</li>`).join('')}</ul>
+  <b>Mark points</b> <span class="small">(1 mark each, max ${c.marks})</span><ul class="checks pts">${c.points.map((p,j)=>`<li data-k="${j}">${p[0]}</li>`).join('')}</ul>
+  <div class="row"><button class="btn ghost showModel" disabled>Show model answer</button><span class="small">unlocks after you mark your answer</span></div>
+  <div class="model"><pre class="code">${esc(c.model)}</pre>${c.tip?`<div class="task">${c.tip}</div>`:''}</div></div>`);
+  const box=document.getElementById('ch'+c.id), ta=box.querySelector('textarea.code'), it=box.querySelector('textarea.inputs'),
+        out=box.querySelector('.out'), f=box.querySelector('.fb'), btn=box.querySelector('.showModel');
+  ta.value=store.get('code_'+c.id,c.start); if(it) it.value=c.inputs;
+  ta.addEventListener('keydown',tabKey); ta.addEventListener('input',()=>store.set('code_'+c.id,ta.value));
+  box.querySelector('.reset').onclick=()=>{ta.value=c.start;if(it)it.value=c.inputs;store.set('code_'+c.id,c.start);out.textContent='Output appears here';f.className='fb';box.querySelectorAll('.checks li').forEach(l=>l.className='');};
+  box.querySelector('.run').onclick=()=>{const r=runPseudo(ta.value,it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[]);
+    out.textContent=((r.out||'')+(r.err?'\nError: '+r.err:'')).trim()||'(no output — did you forget OUTPUT?)';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run. '+esc(r.err)); else f.className='fb';};
+  box.querySelector('.mark').onclick=()=>{
+    btn.disabled=false;
+    const blank=ta.value.trim()===c.start.trim();
+    const res=c.tests.map(t=>{const r=runT(ta.value,t);return {r,ok:!blank&&r.ok&&(t.h||t.sweep||r.left===0)&&t.ok(r)};});
+    const R=res.map(x=>x.ok);
+    res.forEach((x,j)=>box.querySelector(`[data-t="${j}"]`).className=x.ok?'y':'n');
+    const pts=c.points.map(p=>{try{return !blank&&!!p[1](ta.value,R,res);}catch(e){return false;}});
+    pts.forEach((y,j)=>box.querySelector(`[data-k="${j}"]`).className=y?'y':'n');
+    const sc=Math.min(c.marks,pts.filter(Boolean).length); chScore[c.id]=sc; store.set('ch',chScore);
+    const broken=res.find(x=>!x.r.ok), unused=res.some(x=>x.r.ok&&x.r.left>0);
+    fb(f,sc===c.marks?'ok':'warn',`Score: ${sc}/${c.marks}. Tests passed: ${R.filter(Boolean).length}/${R.length}.`+
+      (blank?'<br>You haven\'t written anything yet.':'')+
+      (broken&&!blank?'<br>A test did not run: '+esc(broken.r.err):'')+(unused?'<br>Some inputs were left unused: does your program ask for every input?':'')+
+      (()=>{if(blank||sc===c.marks||!c.diag)return '';try{const d=c.diag(res,R,ta.value);return d?'<br><b>Coach:</b> '+d:'';}catch(e){return '';}})());
+    c.after&&c.after();refreshMT&&refreshMT();
+  };
+  btn.onclick=()=>box.querySelector('.model').classList.toggle('show');
+}
+function written(host,{id,q,marks,minWords,points,note}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="w${id}">
+    <div class="row" style="margin:0"><h3>${q.title}</h3><span class="badge">${marks} mark${marks>1?'s':''}</span></div>
+    <div class="q" style="border-color:var(--brand)">${q.text}</div>
+    <textarea class="note" style="min-height:110px" placeholder="Write your answer as you would on paper…"></textarea>
+    <div class="row"><button class="btn reveal" disabled>Mark it with the mark scheme</button><span class="small wc"></span></div>
+    <div class="ms"><p><b>Tick each point your answer clearly makes</b> (max ${marks}):</p>${points.map(p=>`<label><input type="checkbox"> ${p}</label>`).join('')}${note?`<p class="small">${note}</p>`:''}<div class="fb"></div></div></div>`);
+  const box=document.getElementById('w'+id), ta=box.querySelector('textarea'), rv=box.querySelector('.reveal'), wc=box.querySelector('.wc'), ms=box.querySelector('.ms');
+  ta.value=store.get('w_'+id,'');
+  const upd=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n<minWords?`${n} words — write at least ${minWords} first`:`${n} words`;rv.disabled=n<minWords;};
+  ta.oninput=()=>{store.set('w_'+id,ta.value);upd();};upd();
+  rv.onclick=()=>ms.classList.add('show');
+  ms.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{const n=Math.min(marks,[...ms.querySelectorAll('input')].filter(x=>x.checked).length);
+    chScore['w'+id]=n;store.set('ch',chScore);fb(ms.querySelector('.fb'),n===marks?'ok':'warn',`You award yourself ${n}/${marks}.`);refreshMT&&refreshMT();});
+}
+let refreshMT=null;
+function markTable(sel,parts){ // parts: [[key,label,max]]
+  refreshMT=()=>{const tot=parts.reduce((s,[k])=>s+(chScore[k]||0),0),max=parts.reduce((s,p)=>s+p[2],0);
+    $(sel).innerHTML=parts.map(([k,l,m])=>{const v=chScore[k];return `<tr class="${v===undefined?'':v>=m?'full':'part'}"><td>${l}</td><td>${m}</td><td>${v??'–'}</td></tr>`;}).join('')+`<tr><td><b>Total</b></td><td><b>${max}</b></td><td><b>${tot}</b></td></tr>`;};
+  refreshMT();
+}
+function quiz(Q,host,btn,fbSel,doneId){
+  $(host).innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}</div>`).join('');
+  $(btn).onclick=()=>{let s=0,a=0;Q.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);if(c)a++;
+    document.querySelectorAll(`input[name=q${i}]`).forEach(r=>r.parentElement.className='opt'+(+r.value===q[2]?' right':(r.checked?' wrong':'')));if(c&&+c.value===q[2])s++;});
+    if(a<Q.length)return fb($(fbSel),'warn',`Answer all ${Q.length} first.`);store.set('quiz',s);fb($(fbSel),s>=Q.length-1?'ok':'warn',`${s}/${Q.length}.`);doneId&&markDone(doneId);};
+}
+function reflect(topics,summaryFn){
+  const conf=store.get('conf',{});
+  $('#lights').innerHTML=topics.map(m=>`<div class="tl"><span>${m}</span><div class="lights" data-m="${m}"><button class="r" data-v="red" aria-label="Not yet"></button><button class="a" data-v="amber" aria-label="Getting there"></button><button class="g" data-v="green" aria-label="Confident"></button></div></div>`).join('')+'<p class="small">red = not yet · amber = getting there · green = confident</p>';
+  const draw=()=>document.querySelectorAll('.lights').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',conf[g.dataset.m]===b.dataset.v)));
+  document.querySelectorAll('.lights button').forEach(b=>b.onclick=()=>{conf[b.parentElement.dataset.m]=b.dataset.v;store.set('conf',conf);draw();});draw();
+  $('#reflectNote').value=store.get('reflect','');$('#reflectNote').oninput=e=>store.set('reflect',e.target.value);
+  $('#copySummary').onclick=()=>{const txt=summaryFn()+`\nExit ticket: ${store.get('quiz','not done')}\nConfidence: ${topics.map(m=>m+'='+(conf[m]||'-')).join(', ')}\nStill tricky: ${$('#reflectNote').value||'-'}`;
+    const ok=()=>fb($('#sumFb'),'ok','Copied — paste it where your teacher asks.');
+    (navigator.clipboard?navigator.clipboard.writeText(txt).then(ok):Promise.reject()).catch(()=>fb($('#sumFb'),'warn','<pre style="white-space:pre-wrap;margin:0">'+esc(txt)+'</pre>'));};
+}
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+
+
+/* ===== Strength tracker ===== */
+const SKN={sw:'System vs application',util:'Utility software',os:'OS functions',layer:'Firmware & layers',int:'Interrupt steps',hwsw:'Hardware vs software interrupts',poll:'Why interrupts',write:'Exam writing'};
+const SKTIP={sw:'Ask: does it serve the computer (system) or the user\'s own task (application)?',util:'Utilities maintain the computer (antivirus, backup, defragmenter, cleanup). They are system software, but they are not the OS.',
+ os:'Name the function, then say HOW it works: e.g. memory management gives each program its own space in RAM.',layer:'Hardware → firmware (bootloader) → operating system → applications.',
+ int:'Generated → current state (registers, PC) saved on the stack → ISR runs → state restored and the program continues.',hwsw:'A device makes a hardware interrupt (key, mouse, printer). A program makes a software interrupt (divide by zero, two processes using the same memory).',
+ poll:'The CPU doesn\'t waste time checking devices, and urgent events are handled straight away.',write:'Be specific: "manages memory" alone is vague. Add how it works.'};
+const SKREG={wZ3a:['int',2],Z3b:['os',2],Z3c:['hwsw',2],wY1b:['layer',1],Y1c:['hwsw',2],wY2:['os',3],wX1:['sw',2],X2:['sw',4],X3:['util',1],wX4:['os',6],X5:['layer',4],X6:['hwsw',4],wX7:['int',5],wX8:['layer',3],O1:['sw',4],wO2:['os',3],wO3a:['poll',2],wO3b:['int',3],wO4:['os',3]};
+const skLog=store.get('sk',{});
+function logSk(k,s,got,max){skLog[k]=[s,got,max];store.set('sk',skLog);renderStrengths();}
+const skAnchor=k=>{const q=k.split(':')[0];const m={st:'#s1',sc:'#s3',sim:'#s4',boot:'#s2'}[q];if(m)return m;for(const pre of ['cl','mc','nq','']){if(document.getElementById(pre+q))return '#'+pre+q;}return null;};
+const skTitle=a=>{const el=document.querySelector(a);const h=el&&(el.querySelector('h3')||el.querySelector('h2'));return h?h.textContent.replace(/\d+ marks?$/,'').trim():a;};
+function skStats(){const t={};Object.keys(SKN).forEach(k=>t[k]={g:0,m:0,miss:new Set()});
+  Object.entries(skLog).forEach(([k,[s,g,m]])=>{if(!t[s])return;t[s].g+=g;t[s].m+=m;if(g<m){const a=skAnchor(k);if(a)t[s].miss.add(a);}});
+  Object.entries(SKREG).forEach(([k,[s,m]])=>{if(chScore[k]!==undefined){t[s].g+=chScore[k];t[s].m+=m;if(chScore[k]<m){const a=skAnchor(k);if(a)t[s].miss.add(a);}}});
+  Object.values(t).forEach(x=>{});
+  return Object.keys(SKN).map(k=>{const x=t[k],p=x.m?Math.round(100*x.g/x.m):null;return {k,g:x.g,m:x.m,p,miss:[...x.miss],lv:p===null?'none':p>=80?'strong':p>=50?'dev':'focus'};});}
+const SKLV={strong:'Strong',dev:'Developing',focus:'Focus',none:'Not tried'};
+function skHTML(){const st=skStats(),tried=st.filter(x=>x.m>0);
+  const strong=tried.filter(x=>x.lv==='strong').sort((a,b)=>b.p-a.p||b.m-a.m).slice(0,3);
+  const focus=tried.filter(x=>x.lv!=='strong'&&x.m>=2).sort((a,b)=>a.p-b.p||b.m-a.m).slice(0,2);
+  return (tried.length?`<div class="skcards"><div><h4>Strengths</h4>${strong.length?strong.map(x=>`<div><b>${SKN[x.k]}</b> ${x.p}%</div>`).join(''):'<span class="small">Keep going: nothing at 80%+ yet.</span>'}</div>
+   <div><h4>Focus next</h4>${focus.length?focus.map(x=>`<div><b>${SKN[x.k]}</b> ${x.p}%<div class="small">${SKTIP[x.k]}</div>${x.miss.slice(0,3).map(a=>`<div class="small">Revisit: <a href="${a}">${skTitle(a)}</a></div>`).join('')}</div>`).join(''):'<span class="small">No weak spots yet. Keep going!</span>'}</div></div>`
+   :'<p class="small">Your profile builds as you sort, match, order and mark questions.</p>')+
+   st.map(x=>`<div class="skrow lv-${x.lv}"><span>${SKN[x.k]}</span><div class="skbar"><i style="width:${x.p||0}%"></i></div><b>${x.p===null?'–':x.p+'%'}</b><em>${SKLV[x.lv]}</em></div>`).join('');}
+function renderStrengths(){const h=skHTML();['#strengthMain','#strengthDrawer'].forEach(s=>{const el=$(s);if(el)el.innerHTML=h;});
+  const n=skStats().filter(x=>x.m>0).length;const b=$('#skBtn span');if(b)b.textContent=n+'/'+Object.keys(SKN).length;}
+function skSummary(){return skStats().filter(x=>x.m>0).map(x=>`${SKN[x.k]} ${x.p}% (${SKLV[x.lv].replace(/[^\w ]/g,'').trim()})`).join('; ')||'none yet';}
+document.body.insertAdjacentHTML('beforeend','<button class="skfab" id="skBtn">My strengths<span>0/8</span></button><div class="skpanel" id="skPanel"><div class="skhead"><b>My strength profile</b><button id="skClose">Close</button></div><div id="strengthDrawer"></div></div>');
+$('#skBtn').onclick=()=>{$('#skPanel').classList.toggle('show');renderStrengths();};$('#skClose').onclick=()=>$('#skPanel').classList.remove('show');
+document.addEventListener('click',e=>{if(e.target.closest('#skPanel a'))$('#skPanel').classList.remove('show');});
+
+/* ===== 1 Starter: sort the software ===== */
+const SW=[['','Operating system','S','sw','It manages the computer itself.'],['','Antivirus','S','util','A utility: it maintains and protects the computer.'],['','Web browser','A','sw','The user uses it to view websites.'],
+ ['','Spreadsheet','A','sw','The user uses it for their own task, e.g. a budget.'],['','Disk defragmenter','S','util','A utility: it reorganises files on the disk to maintain the computer.'],['','Backup software','S','util','A utility: it protects the computer\'s data.'],
+ ['','Photo editor','A','sw','The user edits their own photos.'],['','Compression utility','S','util','A utility: it reduces file sizes to save storage.'],['','Video game','A','sw','It is for the user\'s entertainment.'],
+ ['','Café till sales program','A','sw','It does a task for the café staff.'],['','Disk cleanup','S','util','A utility: it removes unwanted files to maintain the computer.'],['','Word processor','A','sw','The user writes documents with it.']];
+const swv=store.get('swsort',{});
+$('#sortGrid').innerHTML=SW.map((c,i)=>`<div class="sc" data-i="${i}"><div class="nm">${c[1]}</div><div class="bt"><button data-v="S"> System</button><button data-v="A"> Application</button></div><div class="why"></div></div>`).join('');
+function swDraw(){let s=0,a=0,ok=0;document.querySelectorAll('.sc').forEach(el=>{const i=+el.dataset.i,v=swv[i],c=SW[i];if(!v)return;
+  const good=v===c[2];el.className='sc '+(good?'ok':'no');el.querySelector('.why').innerHTML=(good?'✓ ':'✗ ')+(c[2]==='S'?'<b>System</b>: ':'<b>Application</b>: ')+c[4];
+  if(v==='S')s++;else a++;if(good)ok++;});
+  $('#binS').textContent=s;$('#binA').textContent=a;$('#binOK').textContent=ok+'/12';
+  if(Object.keys(swv).length===12){fb($('#sortFb'),ok>=10?'ok':'warn',`${ok}/12. `+(ok===12?'Perfect sort!':'The tricky ones are usually the <b>utilities</b>: they maintain the computer, so they are system software.'));markDone('s1');}}
+document.querySelectorAll('.sc button').forEach(b=>b.onclick=()=>{const el=b.closest('.sc'),i=+el.dataset.i;if(swv[i])return;swv[i]=b.dataset.v;store.set('swsort',swv);
+  logSk('st:'+i,SW[i][3],b.dataset.v===SW[i][2]?1:0,1);swDraw();});
+swDraw();
+
+/* ===== 2 Learn: OS functions + boot ===== */
+const OSF=[['','Managing files','Organises files and folders, and controls who can open them.','You save homework into a folder; the OS stops other students opening it.'],
+ ['','Handling interrupts','Responds when a device or a program needs attention.','You press a key, and the OS deals with it straight away.'],
+ ['','Providing an interface','Gives the user a way to work with the computer, such as windows and a pointer, or typed commands.','Clicking icons on the desktop.'],
+ ['','Managing peripherals and drivers','Uses a driver so the computer can communicate with a printer, a keyboard or another device.','You plug in a new printer and it just works.'],
+ ['','Managing memory','Gives each running program its own space in RAM. When RAM is full it can move pages to secondary storage: <b>virtual memory</b>.','Twenty browser tabs open without them overwriting each other.'],
+ ['','Managing multitasking','Shares the processor so several programs can be in progress.','Music plays while you type.'],
+ ['','Providing a platform for running applications','Applications run on top of the operating system.','A game installed for Windows runs on Windows.'],
+ ['','Providing system security','Controls access to the system, for example with a login.','You must enter a password to unlock the PC.'],
+ ['','Managing user accounts','Keeps a separate account for each user, with its own files and permissions.','Two students share a PC but each sees only their own desktop.']];
+const osSeen=store.get('osSeen',{});
+$('#osGrid').innerHTML=OSF.map((f,i)=>`<div class="osf${osSeen[i]?' seen':''}" data-i="${i}">${f[1]}</div>`).join('');
+document.querySelectorAll('.osf').forEach(el=>el.onclick=()=>{const f=OSF[+el.dataset.i];osSeen[el.dataset.i]=1;store.set('osSeen',osSeen);el.classList.add('seen');
+  $('#osInfo').innerHTML=`<b>${f[1]}</b>: ${f[2]}<br><span class="small">Example: ${f[3]}</span>`;if(Object.keys(osSeen).length===9&&store.get('booted',0))markDone('s2');});
+const BOOT=[[0,'> power on: hardware receives power'],[1,'> firmware: bootloader runs from ROM'],[1,'> bootloader: loading the operating system…'],[2,'> OS: loaded into RAM, managing memory, files, devices'],[2,'> OS: providing a platform for applications'],[3,'> app: Word processor started ✓']];
+$('#bootBtn').onclick=()=>{const L=document.querySelectorAll('.lay');L.forEach(l=>l.classList.remove('on'));$('#bootLog').textContent='';$('#bootBtn').disabled=true;
+  BOOT.forEach(([k,t],i)=>setTimeout(()=>{L[k].classList.add('on');$('#bootLog').textContent+=t+'\n';if(i===BOOT.length-1){$('#bootBtn').disabled=false;$('#bootBtn').textContent='Restart';store.set('booted',1);
+    if(Object.keys(osSeen).length===9)markDone('s2');}},700*i));};
+
+/* ===== 3 Control room scenarios ===== */
+const FN=OSF.map(f=>f[1]);
+const SCN=[['A new printer is plugged into the office PC and works straight away.',3],['Two teachers share the PC. Each one sees only their own desktop and documents.',8],
+ ['RAM is full, so some pages of data are moved to the SSD to make space.',4],['A teacher must type a password before the PC unlocks.',7],
+ ['Music keeps playing while a report is being typed and a file downloads.',5],['The secretary drags a file into a folder and makes it read-only.',0],
+ ['The mouse is moved, and the pointer moves on screen immediately.',1],['A new accounting program installed on the PC runs on top of Windows.',6],['The user clicks icons and windows instead of typing commands.',2]];
+const scv=store.get('scen',{});
+$('#scenHost').innerHTML=SCN.map((s,i)=>`<div class="scen" data-i="${i}"><p>${i+1}. ${s[0]}</p><select class="cell"><option value="">— choose the OS function —</option>${FN.map((f,j)=>`<option value="${j}">${f}</option>`).join('')}</select><span class="small"></span></div>`).join('');
+document.querySelectorAll('.scen select').forEach(sel=>{const i=sel.closest('.scen').dataset.i;sel.value=scv[i]??'';sel.onchange=()=>{scv[i]=sel.value;store.set('scen',scv);};});
+$('#scenCheck').onclick=()=>{let s=0,blank=0;document.querySelectorAll('.scen').forEach(el=>{const i=+el.dataset.i,v=el.querySelector('select').value;if(v===''){blank++;return;}
+  const ok=+v===SCN[i][1];s+=ok;el.className='scen '+(ok?'ok':'no');el.querySelector('.small').innerHTML=ok?'✓ '+OSF[SCN[i][1]][2]:'✗ It is <b>'+FN[SCN[i][1]]+'</b>: '+OSF[SCN[i][1]][2];
+  logSk('sc:'+i,'os',ok?1:0,1);});
+  if(blank)return fb($('#scenFb'),'warn',`Choose a function for all ${SCN.length} events first (${blank} left).`);
+  fb($('#scenFb'),s>=7?'ok':'warn',`${s}/${SCN.length} correct.`+(s===SCN.length?' The control room is running smoothly!':' Read the feedback under each event.'));markDone('s3');};
+
+/* ===== 4 Interrupt simulator ===== */
+const EV=[['Key pressed','H','Keyboard ISR: reads the key code for "A" into the keyboard buffer'],['Mouse moved','H','Mouse ISR: updates the pointer position on screen'],['Printer out of paper','H','Printer ISR: pauses the print job and shows "Add paper"'],
+ ['Program divides by zero','S','Error ISR: stops the faulty calculation and shows an error message'],['Two processes access the same memory location','S','Memory ISR: blocks the second process from overwriting the memory']];
+const STEPS=['The interrupt signal is generated and sent to the CPU','The current state (registers and program counter) is saved on the stack','The interrupt service routine (ISR) runs','The saved state is restored and the original program continues'];
+const simDone=store.get('simDone',{});let cpu={pc:100,acc:0,run:true,ev:null,step:0,cls:null,firstTry:true,tm:null};
+function cpuTick(){if(!cpu.run)return;cpu.pc+=1;cpu.acc=(cpu.acc+7)%256;$('#rPC').textContent=cpu.pc;$('#rACC').textContent=cpu.acc;$('#progBar').style.width=((cpu.pc-100)%60)/60*100+'%';}
+cpu.tm=setInterval(cpuTick,500);
+function setCPU(state){const L=$('#led');L.className='led'+(state==='PAUSED'?' pause':state==='ISR'?' isr':'');$('#cpuState').textContent=state;}
+function drawEvts(){$('#evts').innerHTML=EV.map((e,i)=>`<button data-i="${i}" class="${simDone[i]?'done':''}" ${cpu.ev!==null?'disabled':''}>${e[0]}${simDone[i]?' ✓':''}</button>`).join('');
+  document.querySelectorAll('#evts button').forEach(b=>b.onclick=()=>startEv(+b.dataset.i));}
+function startEv(i){cpu.ev=i;cpu.step=0;cpu.firstTry=true;drawEvts();$('#simFb').className='fb';
+  $('#simStage').textContent=`${EV[i][0]}: is this a hardware or a software interrupt?`;
+  $('#simArea').innerHTML='<div class="row"><button class="btn" data-c="H">Hardware interrupt</button><button class="btn" data-c="S">Software interrupt</button></div>';
+  document.querySelectorAll('#simArea [data-c]').forEach(b=>b.onclick=()=>{const ok=b.dataset.c===EV[i][1];cpu.clsOK=ok;logSk('sim:c'+i,'hwsw',ok?1:0,1);
+    fb($('#simFb'),ok?'ok':'warn',(ok?'✓ ':'✗ ')+(EV[i][1]==='H'?'<b>Hardware</b>: a device generated it.':'<b>Software</b>: a running program generated it.'));orderStage();});}
+function orderStage(){const i=cpu.ev;$('#simStage').textContent='Now tap the CPU\'s steps in the right order.';
+  const order=[0,1,2,3].sort(()=>Math.random()-.5);
+  $('#simArea').innerHTML='<div class="stepbtns">'+order.map(k=>`<button data-k="${k}">${STEPS[k]}</button>`).join('')+'</div>';
+  document.querySelectorAll('.stepbtns button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(b.classList.contains('used'))return;
+    if(k!==cpu.step){cpu.firstTry=false;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+      fb($('#simFb'),'warn','Not yet. '+['First, something has to tell the CPU there is an event.','Before the ISR can run, the CPU must save what it was doing, or the program would be corrupted.','With the state saved, the CPU can now handle the event.','Finally the CPU picks up exactly where it left off.'][cpu.step]);return;}
+    b.classList.add('used');b.textContent=(cpu.step+1)+'. '+b.textContent;animStep(cpu.step);cpu.step++;
+    if(cpu.step===4){simDone[i]=1;store.set('simDone',simDone);logSk('sim:o'+i,'int',cpu.firstTry?1:0,1);
+      setTimeout(()=>{cpu.ev=null;drawEvts();const n=Object.keys(simDone).length;
+        fb($('#simFb'),cpu.firstTry?'ok':'warn',(cpu.firstTry?'✓ Perfect order! ':'Done. Next time, get the order right first time. ')+`The program continued from PC = ${cpu.pc}. Events handled: ${n}/5.`+(n===5?'  All interrupts handled!':''));
+        $('#simStage').textContent=n<5?'Choose another event.':'All five events handled.';if(n===5)markDone('s4');},1400);}});}
+function animStep(k){const i=cpu.ev;
+  if(k===0){setCPU('PAUSED');cpu.run=false;}
+  if(k===1){$('#stackBox').insertAdjacentHTML('beforeend',`<div>PC = ${cpu.pc}</div><div>ACC = ${cpu.acc}</div>`);}
+  if(k===2){setCPU('ISR');const ib=$('#isrBox');ib.style.display='block';ib.textContent='ISR: '+EV[i][2];}
+  if(k===3){$('#isrBox').style.display='none';const sb=$('#stackBox');sb.innerHTML='';setCPU('RUNNING');cpu.run=true;}}
+drawEvts();
+
+/* ===== 5 Exam questions ===== */
+function clsQ(host,{id,title,marks,q,items,opts,reason}){
+  const sv=store.get('cq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="cl${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${marks} marks</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${items.map((it,i)=>`<div class="clsrow"><label>${it[0]}</label><select class="cell" data-i="${i}"><option value="">— choose —</option>${opts.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>${reason?`<input class="cell" data-r="${i}" placeholder="justify briefly…" style="grid-column:1/-1">`:''}<span class="small why" data-x="${i}"></span></div>`).join('')}
+   <div class="row"><button class="btn cqchk">Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#cl'+id);
+  box.querySelectorAll('select,input').forEach(el=>{const k=el.dataset.i!==undefined?'s'+el.dataset.i:'r'+el.dataset.r;el.value=sv[k]||'';el.oninput=el.onchange=()=>{sv[k]=el.value;store.set('cq_'+id,sv);};});
+  box.querySelector('.cqchk').onclick=()=>{let s=0,blank=0;items.forEach((it,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`),v=sel.value,r=reason?box.querySelector(`input[data-r="${i}"]`).value.trim():'';
+    if(v===''){blank++;return;}const okC=+v===it[1],okR=!reason||it[2].test(r);const ok=okC&&okR;s+=ok;sel.className='cell '+(ok?'right':'wrong');
+    box.querySelector(`[data-x="${i}"]`).innerHTML=ok?'✓ '+it[3]:(!okC?'✗ It is <b>'+opts[it[1]]+'</b>. ':'✗ Right choice, but the justification needs more. ')+it[3];});
+    if(blank)return fb(box.querySelector('.fb'),'warn','Answer every part first.');
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===marks?'ok':'warn',`Score: ${s}/${marks}.`);refreshMT&&refreshMT();};
+}
+const SYSR=/computer|maintain|manag|hardware|clean|storage|disk|system|run/i,APPR=/user|task|people|staff|custom|sale|price|their|person|browse|website/i;
+/* ===== 5 Past-paper questions ===== */
+function mcQ(host,{id,title,q,opts,ans,why}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="mc${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">1 mark</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${opts.map((o,j)=>`<label class="opt"><input type="radio" name="mc${id}" value="${j}">${o}</label>`).join('')}<div class="row"><button class="btn mcchk">Mark</button></div><div class="fb"></div></div>`);
+  const box=$('#mc'+id);box.querySelector('.mcchk').onclick=()=>{const c=box.querySelector('input:checked');if(!c)return fb(box.querySelector('.fb'),'warn','Tick one box first.');
+    const ok=+c.value===ans;box.querySelectorAll('.opt').forEach((l,j)=>l.className='opt'+(j===ans?' right':(l.querySelector('input').checked?' wrong':'')));
+    chScore[id]=ok?1:0;store.set('ch',chScore);fb(box.querySelector('.fb'),ok?'ok':'bad',(ok?'Correct. ':'Not this one. ')+why);refreshMT&&refreshMT();};
+}
+function nameQ(host,{id,title,q,groups}){
+  const sv=store.get('nq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="nq${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${groups.reduce((s,g)=>s+g.n,0)} marks</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${groups.map((g,gi)=>`<p><b>${g.label}</b></p>`+Array.from({length:g.n},(_,k)=>`<div class="clsrow"><label>${k+1}</label><input class="cell" data-k="${gi}_${k}" autocomplete="off"><span class="small why" data-x="${gi}_${k}"></span></div>`).join('')).join('')}
+   <div class="row"><button class="btn nqchk">Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#nq'+id);box.querySelectorAll('input').forEach(el=>{el.value=sv[el.dataset.k]||'';el.oninput=()=>{sv[el.dataset.k]=el.value;store.set('nq_'+id,sv);};});
+  box.querySelector('.nqchk').onclick=()=>{let s=0;groups.forEach((g,gi)=>{const used=new Set();for(let k=0;k<g.n;k++){const el=box.querySelector(`[data-k="${gi}_${k}"]`),v=el.value.trim();
+      const fam=g.fams.findIndex(f=>f.test(v));const ok=v!==''&&fam>=0&&!used.has(fam);if(ok)used.add(fam);s+=ok;el.className='cell '+(ok?'right':'wrong');
+      box.querySelector(`[data-x="${gi}_${k}"]`).innerHTML=ok?'✓':(v===''?'':fam>=0?'✗ The same example as one above: give a different one.':'✗ '+g.hint);}});
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===groups.reduce((t,g)=>t+g.n,0)?'ok':'warn',`Score: ${s}/${groups.reduce((t,g)=>t+g.n,0)}.`);refreshMT&&refreshMT();};
+}
+markTable('#mt',[['wY1b','Q1(a) The robot: firmware',1],['Y1c','Q1(b) The robot: interrupts',2],['wY2','Q2 Managing memory',3],['wZ3a','Q3(a) OS role in handling interrupts',2],['Z3b','Q3(b) Two other OS functions',2],['Z3c','Q3(c) Hardware and software interrupt',2],['wX1','Q4 System vs application software',2],['X2','Q5 Tick: system or application',4],['X3','Q6 Utility software',1],['wX4','Q7 Two functions of an OS',6],
+ ['X5','Q8 Hardware, firmware, OS or application',4],['X6','Q9 Examples of interrupts',4],['wX7','Q10 How an interrupt is handled',5],['wX8','Q11 Running application software',3]]);
+written('#exam',{id:'Y1b',marks:1,minWords:6,q:{title:'Question 1 (a)',text:'<p>A robot is used to move car parts in a factory.</p><p>The robot has firmware.</p><p>State what is meant by firmware.</p>'},
+ points:['Permanent instructions / software that are programmed into / stored in the ROM','OR: instructions / software that allow the hardware to be controlled / managed','OR: instructions / software that provide the operating system with a platform to run on'],note:'Any one, for 1 mark.'});
+nameQ('#exam',{id:'Y1c',title:'Question 1 (b)',q:'<p>Interrupts are generated when the robot is operating in the factory.</p><p>Give <b>two</b> examples of interrupts that may be generated when the robot is in operation.</p>',groups:[
+ {label:'Interrupts',n:2,hint:'Think about what could need the robot\'s attention: an obstacle, an emergency stop, a low battery, an error…',
+  fams:[/user|input|button|press|key|operator|command/i,/obstacle|block|collision|collide|in the way|object|person|human|someone/i,/emergency|stop/i,/hardware (error|fault|failure)|sensor (error|fault)|motor (error|fault)|jam/i,/software (error|fault)|program (error|crash)|bug|divi\w*\s*by\s*(0|zero)/i,/battery|power/i,/overheat|heat|temperature|hot/i,/same (memory )?location|two processes|same memory/i]}]});
+written('#exam',{id:'Y2',marks:3,minWords:20,q:{title:'Question 2',text:'<p>Each employee in a finance company has a computer and an electronic account.</p><p>Each computer has an operating system. One function of the operating system is to manage memory.</p><p>Describe the role of the operating system in managing memory.</p>'},
+ points:['Makes sure memory is used efficiently','Allocates / deallocates memory to processes','Checks that the processes being actioned have enough memory available','Moves data to and from memory / between memory and storage','Makes sure that two processes do not try to access the same memory location','Creates a memory partition','Creates virtual memory','Transmits pages between RAM and virtual memory'],note:'Any three, 1 mark each.'});
+written('#exam',{id:'Z3a',marks:2,minWords:12,q:{title:'Question 3 (a)',text:'<p>A computer has an operating system. One function of the operating system is handling interrupts.</p><p>Describe the role of the operating system in handling interrupts.</p>'},
+ points:['It assigns a priority to an interrupt','It uses an interrupt handler / interrupt service routine (ISR) to process the interrupt','It maintains / organises the interrupt queue'],note:'Any two, 1 mark each.'});
+nameQ('#exam',{id:'Z3b',title:'Question 3 (b)',q:'<p>Give <b>two other</b> functions of an operating system.</p>',groups:[
+ {label:'Functions',n:2,hint:'Use the syllabus names, e.g. managing files, managing memory, providing an interface. "Handling interrupts" is already given in the question.',
+  fams:[/file/i,/interface|gui|cli|ui\b/i,/peripheral|driver|device/i,/memory|ram/i,/multitask|multi-task|processor|cpu time|schedul/i,/platform|run(ning)? (applications|apps|programs)/i,/security|secure|login|password|access/i,/user account|accounts|users/i]}]});
+nameQ('#exam',{id:'Z3c',title:'Question 3 (c)',q:'<p>Hardware and software interrupts are two types of interrupt.</p><p>(i) Give <b>one</b> example of a hardware interrupt. (ii) Give <b>one</b> example of a software interrupt.</p>',groups:[
+ {label:'(i) Hardware interrupt',n:1,hint:'From a device, e.g. a key press on a keyboard, a mouse click, printer out of ink.',fams:[/key|keyboard|mouse|click|button|printer|ink|paper|disk|usb|touch|scanner|camera|microphone|device/i]},
+ {label:'(ii) Software interrupt',n:1,hint:'From a running program, e.g. division by zero, or two processes trying to access the same memory location.',fams:[/divi\w*\s*(by)?\s*(0|zero)|zero|same memory|memory location|two processes|overflow|illegal|invalid instruction/i]}]});
+written('#exam',{id:'X1',marks:2,minWords:15,q:{title:'Question 4',text:'<p>A student uses both system software and application software on their computer.</p><p>Describe the difference between system software and application software.</p>'},
+ points:['System software provides the services that the computer requires / manages the hardware and software of the computer (1)','Application software provides the services that the user requires / allows the user to perform tasks (1)'],note:'Both sides of the difference are needed for 2 marks.'});
+clsQ('#exam',{id:'X2',title:'Question 5',marks:4,opts:['System software','Application software'],
+ q:'<p>Tick (✓) one box in each row to show whether each item of software is system software or application software.</p>',
+ items:[['Anti-virus',0,null,'A utility: it maintains the computer, so it is system software.'],['Spreadsheet',1,null,'It provides a service the user requires.'],['Operating system',0,null,'It manages the computer.'],['Web browser',1,null,'The user uses it to view websites.']]});
+mcQ('#exam',{id:'X3',title:'Question 6',q:'<p>Tick (✓) <b>one</b> box to show which is an example of utility software.</p>',opts:['Word processor','Defragmentation software','Web browser','Video game'],ans:1,
+ why:'Defragmentation software maintains the computer by reorganising files on the disk, so it is a utility.'});
+written('#exam',{id:'X4',marks:6,minWords:45,q:{title:'Question 7',text:'<p>One type of system software is the operating system.</p><p>Identify and describe <b>two</b> functions of an operating system.</p><p class="small">Per function: 1 mark to identify it and up to 2 marks to describe how it works.</p>'},
+ points:['Function 1 identified, e.g. managing memory (1)','Function 1 described: first point, e.g. allocates memory (RAM) to programs that are running (1)','Function 1 described: second point, e.g. makes sure programs do not overwrite each other\'s memory / uses virtual memory when RAM is full (1)',
+  'Function 2 identified, e.g. managing files (1)','Function 2 described: first point, e.g. organises files into folders / allows files to be created, saved, moved or deleted (1)','Function 2 described: second point, e.g. controls who can access a file / sets permissions such as read-only (1)'],
+ note:'Other functions: handling interrupts, providing an interface, managing peripherals and drivers, managing multitasking, providing a platform for running applications, providing system security, managing user accounts. Each description must say how the function works.'});
+clsQ('#exam',{id:'X5',title:'Question 8',marks:4,opts:['Hardware','Firmware','Operating system','Application software'],
+ q:'<p>Identify which term matches each description. Choose from: hardware, firmware, operating system, application software.</p>',
+ items:[['The physical components of the computer',0,null,'Hardware is the physical parts. The bootloader runs on it.'],['Software stored in ROM that loads the operating system when the computer starts (the bootloader)',1,null,'The bootloader is firmware.'],
+  ['Manages the computer and provides a platform on which applications run',2,null,'The operating system.'],['Allows the user to complete a task, such as writing a letter',3,null,'Application software provides the services the user requires.']]});
+nameQ('#exam',{id:'X6',title:'Question 9',q:'<p>Interrupts can be generated by hardware or by software.</p><p>Give <b>two</b> examples of hardware interrupts and <b>two</b> examples of software interrupts.</p>',groups:[
+ {label:'Hardware interrupts',n:2,hint:'A hardware interrupt comes from a device, e.g. pressing a key or moving the mouse.',fams:[/key|keyboard/i,/mouse|click/i,/print|paper|ink/i,/disk|drive|usb|plug|device (is )?(connected|removed)/i,/touch|screen/i,/scan|camera|webcam|microphone/i,/timer|clock/i]},
+ {label:'Software interrupts',n:2,hint:'A software interrupt comes from a running program, e.g. division by zero, or two processes trying to access the same memory location.',fams:[/divi\w*\s*(by)?\s*(0|zero)|zero/i,/same memory|memory location|two processes|access.*memory/i,/overflow/i,/invalid|illegal|unknown instruction/i,/request|system call|input from (a )?program/i]}]});
+written('#exam',{id:'X7',marks:5,minWords:40,q:{title:'Question 10',text:'<p>A computer uses interrupts.</p><p>Explain how an interrupt is generated and handled by the computer.</p>'},
+ points:['An interrupt is generated by hardware (e.g. a key press) or software (e.g. division by zero) (1)','The interrupt signal is sent to the processor (1)','The processor finishes its current fetch–execute cycle / checks for interrupts, and the priority of the interrupt is checked (1)',
+  'The current state of the processor / contents of the registers are saved (on the stack) (1)','The interrupt service routine (ISR) / handler is run to deal with the interrupt (1)','The saved state is restored and the original program continues (1)'],note:'One mark per point, max 5.'});
+written('#exam',{id:'X8',marks:3,minWords:25,q:{title:'Question 11',text:'<p>Describe how hardware, firmware and an operating system are required to run application software.</p>'},
+ points:['The hardware runs the firmware / bootloader when the computer is switched on (1)','The firmware (bootloader) loads / starts the operating system (1)','The operating system provides the platform / services on which the application software runs (1)'],note:'One mark per point.'});
+
+/* ===== 6 More practice (applied questions) ===== */
+{const r0=refreshMT;markTable('#mt2',[['O1','P1 The café till: classify and justify',4],['wO2','P2 Memory management',3],['wO3a','P3(a) Why use interrupts?',2],['wO3b','P3(b) Steps for an interrupt',3],['wO4','P4 Other OS functions',3]]);const r2=refreshMT;refreshMT=()=>{r0();r2();};}
+clsQ('#prac',{id:'O1',title:'P1: The café till',marks:4,reason:true,opts:['System software','Application software'],
+ q:'<p>A café uses a till PC. Classify each of the following as <b>system</b> or <b>application</b> software, and justify your answer briefly.</p><p class="small">1 mark for each correct classification with a justification.</p>',
+ items:[['(a) Café till sales program',1,APPR,'It provides a service the user (the café staff) requires: recording sales.'],['(b) Operating system on the till PC',0,SYSR,'It manages the computer and provides a platform for the till program.'],
+  ['(c) Disk cleanup utility',0,SYSR,'A utility that maintains the computer by removing unwanted files.'],['(d) Web browser used to check supplier prices',1,APPR,'The user uses it for their own task: looking up prices.']]});
+written('#prac',{id:'O2',marks:3,minWords:25,q:{title:'P2: Memory management',text:'<p>Each harbour office PC runs an operating system. One role of the OS is managing memory.</p><p>Describe <b>three</b> ways the OS manages memory.</p>'},
+ points:['Allocates (gives) each running program its own space in RAM (1)','Makes sure programs do not overwrite each other\'s memory / keeps them separate (1)','Frees / de-allocates memory when a program closes (1)','Uses virtual memory: moves pages to secondary storage when RAM is full (1)','Moves data between RAM and secondary storage as it is needed (1)'],note:'One mark per point, max 3. "Stores data" on its own is too vague.'});
+written('#prac',{id:'O3a',marks:2,minWords:15,q:{title:'P3 (a): Why use interrupts?',text:'<p>A library printer sends an interrupt when the paper runs out.</p><p>Give <b>two</b> advantages of interrupts compared with the CPU constantly polling devices.</p>'},
+ points:['The CPU does not waste time (processing cycles) checking devices that do not need attention (1)','Urgent events are dealt with immediately / straight away (1)','The CPU can carry on with other useful work until a device needs it (1)'],note:'Max 2.'});
+written('#prac',{id:'O3b',marks:3,minWords:20,q:{title:'P3 (b): Steps for an interrupt',text:'<p>Outline <b>three</b> steps the CPU takes when the printer interrupt occurs.</p>'},
+ points:['The current state / contents of the registers / program counter are saved (on the stack) (1)','The interrupt service routine (ISR) / handler is run (to deal with the printer) (1)','The saved state is restored and the original program continues / resumes (1)','(Also: the CPU checks for / identifies the interrupt and its priority) (1)'],note:'Max 3. The order matters: save → ISR → restore.'});
+written('#prac',{id:'O4',marks:3,minWords:25,q:{title:'P4: Other OS functions',text:'<p>Apart from memory management, describe <b>three</b> other functions of an operating system that help a sports club reception PC.</p>'},
+ points:['File management: organises files and folders and controls access to them (1)','Peripheral management: uses drivers to communicate with devices such as the printer / card reader (1)','Provides a user interface, e.g. windows and a pointer (1)','Security: controls access, e.g. a login / password (1)','User accounts: a separate account for each member of staff (1)','Multitasking / interrupts / a platform for applications, with a description (1)'],note:'One mark per function, max 3. Each must be <b>described</b>, not just named.'});
+/* ===== 6 Exit ===== */
+{const rr=refreshMT;refreshMT=()=>{rr&&rr();renderStrengths();};}
+renderStrengths();
+quiz([
+ ['Which of these is <b>application</b> software?',['Operating system','Spreadsheet','Disk defragmenter','Antivirus'],1],
+ ['A disk defragmenter is…',['application software','utility software (system software)','the operating system','firmware'],1],
+ ['When an interrupt occurs, what does the CPU do first with its current work?',['Deletes it','Saves its state (registers, program counter) on the stack','Restarts the program','Sends it to the printer'],1],
+ ['A program dividing by zero causes…',['a hardware interrupt','a software interrupt','polling','virtual memory'],1],
+ ['What starts the operating system when the computer is switched on?',['The application software','The bootloader in the firmware','The user account','The ISR'],1]],'#quiz','#quizSubmit','#quizFb','s6');
+reflect(['System vs application software','Utility software','OS functions','Firmware and layers','Interrupt steps','Hardware vs software interrupts'],()=>{
+  const parts=[['wY1b',1],['Y1c',2],['wY2',3],['wZ3a',2],['Z3b',2],['Z3c',2],['wX1',2],['X2',4],['X3',1],['wX4',6],['X5',4],['X6',4],['wX7',5],['wX8',3]],prac=[['O1',4],['wO2',3],['wO3a',2],['wO3b',3],['wO4',3]];
+  return `Software & Interrupts (0478 Paper 1) – lesson summary\nStarter sort: ${Object.keys(swv).filter(i=>swv[i]===SW[i][2]).length}/12\nInterrupt simulator: ${Object.keys(simDone).length}/5 events handled\nPast-paper questions: ${parts.map(([k,m])=>k.replace('w','')+' '+(chScore[k]??'-')+'/'+m).join(', ')} (total ${parts.reduce((s,[k])=>s+(chScore[k]||0),0)}/41)\nMore practice: ${prac.map(([k,m])=>k.replace('w','')+' '+(chScore[k]??'-')+'/'+m).join(', ')} (total ${prac.reduce((s,[k])=>s+(chScore[k]||0),0)}/15)\nStrengths: ${skSummary()}`;});
+</script>
+</body>
+</html>
