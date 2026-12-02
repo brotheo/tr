@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Guide: Phishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise marking guide for a teacher.
+   IDEA: the student worksheet's metro route, now with the answers at each station.
+   PICTURE: the phishing email with numbered warning-sign pins.
+   COLOUR and TYPE: ocean palette (coral, ocean blue, teal, sea green, navy); Figtree.
+   LAYOUT: title + marks summary, annotated email, mark scheme by challenge, final rubric, activities. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1620);--ink:light-dark(#0d2233,#e8f2f6);--mute:light-dark(#4f6676,#93acbb);
+--card:light-dark(#eaf5f6,#0f2331);--line:light-dark(#cfe2e6,#22394a);
+--red:#f0533e;--blue:#1667d9;--amber:#0e9f9a;--green:#1f8a5c;--black:light-dark(#0d2233,#e8f2f6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+h1{font-weight:800;font-size:clamp(32px,5.4vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0;text-wrap:balance}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);margin:0 0 16px}
+.meta b{color:var(--ink);font-weight:600}
+.badge{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;border:2px solid var(--c,var(--line))}
+.nav a:hover{background:var(--card)}
+.sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
+.sum div{background:var(--card);border-radius:12px;padding:12px;border-top:6px solid var(--c)}
+.sum b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1}
+.sum small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+@media(max-width:760px){.sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.alt{background:var(--card)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:18px;align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* email */
+.mail{background:var(--bg);border-radius:14px;border:2px solid var(--line);box-shadow:0 14px 34px -18px rgba(0,0,0,.45);overflow:hidden}
+.mail-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:light-dark(#dceef1,#142c3d);border-bottom:2px solid var(--line)}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.mail-top b{display:block;line-height:1.2}.mail-top small{color:var(--mute)}
+.mail-body{padding:16px 18px}
+.subj{font-weight:800;font-size:19px;margin:10px 0 12px;line-height:1.25}
+.hl{background:color-mix(in srgb,var(--red) 16%,transparent);border-bottom:2px solid var(--red);padding:0 2px;border-radius:3px}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:800;vertical-align:2px;margin-left:4px;font-style:normal}
+.vbtn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:10px 18px;border-radius:10px}
+.signs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.signs li{display:flex;gap:12px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.signs li .pin{flex:none;width:28px;height:28px;font-size:14px;margin:0}
+.signs b{display:block}
+/* mark scheme */
+.ch{border-top:12px solid var(--c)}
+.ch header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.dot{width:48px;height:48px;border-radius:50%;border:8px solid var(--c);display:grid;place-items:center;font-weight:800;flex:none}
+.ch header p{margin:2px 0 0;color:var(--mute)}
+.q{border:2px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.qh{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.qh b.n{flex:none;width:32px;height:32px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:15px}
+.qh span{font-weight:700;font-size:17px;line-height:1.4;flex:1}
+.qh em{flex:none;font-style:normal;font-weight:700;font-size:14px;background:var(--card);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.model{background:var(--card);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}
+.award{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.award li{display:flex;gap:10px}
+.award li i{flex:none;font-style:normal;font-weight:800;color:var(--c);min-width:58px;white-space:nowrap}
+.acc{margin:10px 0 0;color:var(--mute);font-size:15px}
+.acc b{color:var(--ink)}
+/* tables */
+table{border-collapse:collapse;width:100%}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+td.r,th.r{text-align:right;white-space:nowrap}
+.box{border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.tips li{margin-bottom:6px}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+footer{color:var(--mute);font-size:14px;padding:20px max(5vw,16px) 28px;text-align:center}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--mute)}}
+@media print{.nav,button{display:none}.band{padding:16px 0}.q{break-inside:avoid}body{font-size:12px}}
+</style>
+</head>
+<body>
+
+<section class="band">
+ <div class="wrap">
+  <span class="badge">Teacher only: do not share with students</span>
+  <h1>Teacher Guide: The Phishing Email Trap</h1>
+  <div class="meta"><span>Topic: <b>Phishing, email scams and online safety</b></span><span>Class: <b>M.6 / Grade 12</b></span><span>Total: <b>30 marks</b></span></div>
+  <p style="max-width:70ch"><b>Learning objective:</b> students recognise phishing attempts, understand how stolen credentials can compromise accounts, and know how to respond safely.</p>
+  <div class="sum" id="sum"></div>
+  <nav class="nav" id="nav"></nav>
+  <p style="margin:18px 0 0"><button id="print">Print this guide</button></p>
+ </div>
+</section>
+
+<section class="band alt" id="signs">
+ <div class="wrap">
+  <h2>The email’s warning signs</h2>
+  <p style="margin-top:10px;max-width:70ch">Use this for Q2 and the highlighting activity. Students who find five or more signs have understood the email well.</p>
+  <div class="grid2">
+   <div class="mail">
+    <div class="mail-top"><div class="ava">IT</div><div><b>School IT Support <i class="pin">1</i></b><small>to me · 7:42 AM</small></div></div>
+    <div class="mail-body">
+     <div class="subj"><span class="hl">Urgent! Your School Account Will Be Suspended</span><i class="pin">2</i></div>
+     <p><span class="hl">Dear Student,</span><i class="pin">3</i></p>
+     <p><span class="hl">We detected a problem with your school email account.</span><i class="pin">4</i></p>
+     <p>Your account will be <span class="hl">suspended today</span><i class="pin">5</i> unless you verify your information.</p>
+     <p>Please click the link below to confirm your account.</p>
+     <p><span class="vbtn">Verify Your School Account</span><i class="pin">6</i></p>
+     <p style="margin:0"><span class="hl">Thank you,<br>School IT Department</span><i class="pin">7</i></p>
+    </div>
+   </div>
+   <ul class="signs" id="signlist"></ul>
+  </div>
+ </div>
+</section>
+
+<div id="scheme"></div>
+
+<section class="band ch" id="final" style="--c:var(--black)">
+ <div class="wrap">
+  <header><div class="dot">★</div><div><h2>Final challenge: anti-phishing protection plan</h2><p>4 marks · 1 mark for each part of the plan</p></div></header>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Part</th><th>Award 1 mark if the student…</th><th class="r">Mark</th></tr></thead>
+   <tbody id="rubric"></tbody>
+  </table></div>
+  <div class="box">
+   <h3>Model plan (full marks)</h3>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Part</th><th>Sample answer</th></tr></thead>
+    <tbody id="sample"></tbody>
+   </table></div>
+  </div>
+  <p class="acc" style="margin-top:14px"><b>If a student writes several problems:</b> mark the best complete one out of 4. Don’t add marks across problems.</p>
+ </div>
+</section>
+
+<section class="band alt" id="activity">
+ <div class="wrap">
+  <h2>Classroom activity and checking work</h2>
+  <div class="grid2">
+   <div>
+    <h3>1. Spot the warning signs (10 min)</h3>
+    <ul class="tips">
+     <li>Show the fake email on the board or have students look at it on their worksheet.</li>
+     <li>In pairs, students highlight every warning sign they can find.</li>
+     <li>Reveal the seven numbered signs above. Ask which one fooled students most often.</li>
+    </ul>
+    <h3 style="margin-top:18px">2. Anti-phishing awareness poster (homework or 20 min)</h3>
+    <ul class="tips">
+     <li>A clear title aimed at other students</li>
+     <li>At least three warning signs of phishing</li>
+     <li>What to do: don’t click, check the sender, report to IT</li>
+     <li>One tip on protecting accounts, such as MFA or never sharing a password</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Checking the student PDFs</h3>
+    <ul class="tips">
+     <li>Each PDF has the student’s name, class and the time they saved it.</li>
+     <li><b>Blocked copy/paste attempts</b> appears at the top and in your marking box. 0 is shown in green. Any other number means the student tried to paste or insert large text, so look at those answers more closely.</li>
+     <li>Write a mark on each “Teacher mark” line, fill in the section totals in the box at the end, then add up the total out of 30.</li>
+     <li>An answer that’s an exact copy of a classmate’s or reads like AI text: ask the student to explain it in their own words.</li>
+    </ul>
+    <h3 style="margin-top:18px">Assessment structure</h3>
+    <table><tbody id="marks"></tbody></table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>Developed by Teacher Theo</footer>
+
+<script>
+{
+const ch=[
+ {id:"c1",c:"red",title:"Identify the problem",marks:8},
+ {id:"c2",c:"blue",title:"Investigate the incident",marks:6},
+ {id:"c3",c:"amber",title:"Design a solution",marks:8},
+ {id:"c4",c:"green",title:"Think like a cybersecurity expert",marks:4}
+];
+// [chapter index, question, marks, model answer, award rows [marks,text], also accept]
+const Q=[
+ [0,"What is phishing?",2,"Phishing is a cyber attack in which criminals send fake messages (usually emails) pretending to come from a trusted organisation, to trick people into giving away passwords or personal information, clicking harmful links or downloading malware.",
+  [["1 mark","Fake email or message pretending to be from a trusted person or organisation"],["1 mark","Aim: to steal passwords, personal or financial information, or install malware"]],"“A scam email that tricks you into giving your password.” Award 1 mark only if the trick or the fake sender is missing."],
+ [0,"Identify three warning signs that suggest this email may be a scam.",2,"Urgent, threatening subject line; generic greeting “Dear Student”; account “will be suspended today” (pressure); vague “problem detected” with no details; asks you to click a link and verify your account; only a display name with no official school email address; generic sign-off with no name or contact details.",
+  [["2 marks","Three valid warning signs"],["1 mark","One or two valid warning signs"]],"Any sign from the warning-signs list above. “Real IT staff never ask for your password by email” also counts."],
+ [0,"Why might students believe that this email is genuine?",2,"It uses the school’s name and claims to come from the IT department, which students expect to hear from. It looks official and professional. The urgent threat of losing their account makes students panic and act quickly without checking.",
+  [["1 mark","It looks real or official: school name, IT department, familiar layout or logo"],["1 mark","Urgency or fear pushes students to act without thinking"]],"Students trust the school; they are busy and read emails quickly; they don’t know how to check a sender’s address."],
+ [0,"What is the main security risk if students enter their passwords on the fake website?",2,"The attacker steals their login details and can log into the real school account. They can read private emails and files, steal personal information, and use the account to send scams to other students. If the password is reused elsewhere, those accounts are at risk too.",
+  [["1 mark","Credentials are stolen by the attacker"],["1 mark","A clear consequence: account taken over, data stolen, impersonation or scams sent, other accounts compromised"]],"Identity theft; the attacker locks the student out by changing the password."],
+ [1,"What should students do if they have already entered their passwords?",2,"Change the password immediately by going to the real school login page, not through the link. Report it to the IT department straight away. Turn on MFA, change the password on any other account that uses the same one, and check for messages they didn’t send.",
+  [["1 mark","Change the password immediately (on the real site)"],["1 mark","Report to IT or a teacher, or another good follow-up: enable MFA, change reused passwords, sign out of all devices, check activity"]],"Contact IT to lock the account. Do not award a mark for “delete the email” alone."],
+ [1,"How could the IT department identify which student accounts were accessed?",2,"Check the sign-in and audit logs for unusual logins: unknown locations or countries, new devices, unusual IP addresses or strange times. Check email logs to see who received or clicked the phishing link, and look for accounts suddenly sending many messages or changing settings.",
+  [["1 mark","Use sign-in, activity or audit logs"],["1 mark","What to look for: unusual location, IP address, device, time, mass emails or setting changes"]],"Ask students who clicked; use security alerts from Google Workspace or Microsoft 365."],
+ [1,"Why should the school investigate the messages sent from compromised accounts?",2,"The attacker is using the stolen accounts to scam other people, asking for money or personal information, and to spread the phishing email further. Investigating lets the school warn the people who received them, delete the messages, stop more victims, and understand how big the attack is.",
+  [["1 mark","Compromised accounts are being used to scam or phish other people"],["1 mark","Investigating helps: warn or protect recipients, stop the spread, measure the damage, gather evidence"]],"Parents may also be targeted; the school’s reputation is at risk."],
+ [2,"Suggest three ways students can protect themselves from phishing emails.",2,"Check the sender’s real email address; don’t click links in unexpected emails and go to the official website yourself; never share passwords by email; turn on MFA; use strong, unique passwords; report suspicious emails to IT.",
+  [["2 marks","Three valid ways"],["1 mark","One or two valid ways"]],"Hover over links to see the real address; use a password manager; be suspicious of urgent messages; keep software updated."],
+ [2,"How can MFA help protect student email accounts?",2,"MFA asks for a second proof of identity, such as a code from an authenticator app, a text message or a security key, as well as the password. Even if a student gives their password to a phishing site, the attacker can’t log in without the second factor.",
+  [["1 mark","Explains MFA: a second factor such as a code or app approval"],["1 mark","A stolen password alone is not enough to log in"]],"“It adds an extra layer of security” gets 1 mark only, unless the student explains why."],
+ [2,"Why should students check the sender's email address before trusting a message?",2,"The display name, like “School IT Support”, can be set to anything and is easy to fake. The actual email address may show a fake or misspelled domain, or a free email service, instead of the school’s official domain.",
+  [["1 mark","Display names can be faked easily"],["1 mark","The real address can reveal a fake, misspelled or unofficial domain"]],"A real example of a fake domain, like a lookalike of the school’s address."],
+ [2,"What should students do when they receive an email asking them to click a link and provide their password?",2,"Do not click the link or enter a password. Check independently by going to the official school website or contacting the IT department through a known channel. Report the email to IT, or use “Report phishing”, then delete it.",
+  [["1 mark","Don’t click the link or give the password"],["1 mark","Verify through an official channel, or report it to IT"]],"Forward it to IT; tell a teacher."],
+ [3,"Should students trust an email simply because it uses the school's logo and name? Explain your answer.",1,"No. Logos and names are easy to copy from the school website. Students should check the sender’s address and the links, and confirm with IT if unsure.",
+  [["1 mark","No, with a reason: logos and names can be copied or faked"]],"No mark for “No” without a reason."],
+ [3,"What responsibilities belong to the school IT department, and what responsibilities belong to students?",2,"IT department: email filtering to block phishing, requiring MFA, monitoring logs and alerts, setting password policies, security awareness training, responding to incidents. Students: keep passwords private and strong, check emails before clicking, use MFA, report suspicious messages, follow school IT rules.",
+  [["1 mark","At least one valid IT responsibility"],["1 mark","At least one valid student responsibility"]],"Any sensible split. Both sides must be covered for 2 marks."],
+ [3,"If you were the school's cybersecurity officer, what would be your first priority after discovering the phishing attack?",1,"Contain the attack: reset passwords and lock the compromised accounts, block the fake website and remove the phishing email from all inboxes, so no more students are affected.",
+  [["1 mark","A containment action with a short reason"]],"Warn all students immediately; enforce MFA right away. Investigating first gets the mark only if containment is also mentioned."]
+];
+const signs=[["Display name only","Only “School IT Support” is shown. There’s no official school email address to check."],["Urgent, scary subject","“Urgent!” and “Suspended” are designed to make you panic."],["Generic greeting","“Dear Student” instead of your name. The real IT department knows who you are."],["Vague problem","“A problem” with no details about what is wrong."],["Threat and deadline","“Suspended today” pushes you to act before you think."],["Link asking you to verify","A button to “verify” your account leads to a fake login page that steals your password."],["Generic sign-off","No staff name, phone number or office: nothing you can check."]];
+const rubric=[["The security problem","Clearly states a phishing-related problem from the case, e.g. students giving passwords to fake login pages"],["The proposed solution","Gives a solution that fits the problem, e.g. require MFA and run phishing awareness training"],["Technology or feature","Names a suitable technology or feature, e.g. MFA app, email spam/phishing filter, phishing simulation, password manager"],["How it protects","Explains how it protects students and the school, linked to the problem"]];
+const sample=[["The security problem","Students entered their school passwords on a fake login page, so attackers took over their accounts."],["The proposed solution","Make MFA compulsory for every student account and run phishing awareness lessons each term."],["Technology or feature","Multi-factor authentication (Google Authenticator or Microsoft Authenticator) plus email phishing filters (Google Workspace or Microsoft Defender for Office 365)."],["How it protects","Even if a password is stolen, attackers can’t log in without the second code. Filters stop most phishing emails reaching inboxes, and trained students spot and report the rest."]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const pl=n=>n===1?"1 mark":n+" marks";
+
+document.getElementById("sum").innerHTML=ch.map((c,i)=>`<div style="--c:var(--${c.c})"><b>${c.marks}</b><small>Challenge ${i+1}</small></div>`).join("")+`<div style="--c:var(--black)"><b>4</b><small>Final plan</small></div><div style="--c:var(--black)"><b>30</b><small>Total</small></div>`;
+document.getElementById("nav").innerHTML=`<a href="#signs">Warning signs</a>`+ch.map((c,i)=>`<a href="#${c.id}" style="--c:var(--${c.c})">Challenge ${i+1}</a>`).join("")+`<a href="#final">Final plan</a><a href="#activity">Activity</a>`;
+document.getElementById("signlist").innerHTML=signs.map((s,i)=>`<li><i class="pin">${i+1}</i><span><b>${s[0]}</b>${s[1]}</span></li>`).join("");
+
+let n=0;
+document.getElementById("scheme").innerHTML=ch.map((c,ci)=>{
+ const qs=Q.filter(q=>q[0]===ci);
+ return `<section class="band ch" id="${c.id}" style="--c:var(--${c.c})"><div class="wrap">
+ <header><div class="dot">${ci+1}</div><div><h2>Challenge ${ci+1}: ${c.title}</h2><p>${c.marks} marks</p></div></header>
+ ${qs.map(q=>{n++;return `<div class="q"><div class="qh"><b class="n">${n}</b><span>${esc(q[1])}</span><em>${pl(q[2])}</em></div>
+  <div class="model"><p class="lbl">Model answer</p><p style="margin:0">${esc(q[3])}</p></div>
+  <p class="lbl">Award</p><ul class="award">${q[4].map(a=>`<li><i>${a[0]}</i><span>${esc(a[1])}</span></li>`).join("")}</ul>
+  <p class="acc"><b>Also accept / note:</b> ${esc(q[5])}</p></div>`}).join("")}
+ </div></section>`}).join("");
+
+document.getElementById("rubric").innerHTML=rubric.map(r=>`<tr><td data-l="Part"><b>${r[0]}</b></td><td data-l="Award 1 mark if">${esc(r[1])}</td><td data-l="Mark" class="r">1</td></tr>`).join("");
+document.getElementById("sample").innerHTML=sample.map(r=>`<tr><td data-l="Part"><b>${r[0]}</b></td><td data-l="Sample">${esc(r[1])}</td></tr>`).join("");
+document.getElementById("marks").innerHTML=ch.map((c,i)=>`<tr><td>Challenge ${i+1}: ${c.title}</td><td class="r">${c.marks}</td></tr>`).join("")+`<tr><td>Final challenge</td><td class="r">4</td></tr><tr><td><b>Total</b></td><td class="r"><b>30</b></td></tr>`;
+
+document.getElementById("print").addEventListener("click",()=>{try{window.print()}catch(e){}});
+}
+</script>
+</body>
+</html>
