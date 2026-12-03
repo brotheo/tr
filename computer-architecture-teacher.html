@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Architecture – Teacher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;--brand:#0f766e;--brand-soft:#e6f5f3;
+  --ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;--warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;--brand:#2dd4bf;--brand-soft:#11302c;
+  --ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;--warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;--brand:#2dd4bf;--brand-soft:#11302c;
+  --ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;--warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#0f766e,#155e75);color:#fff;padding:26px 16px 20px;position:relative}
+.hero h1{margin:6px 0 4px;font-size:clamp(22px,4vw,32px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.9}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.lock{background:#fde68a;color:#713f12}
+.hbtns{position:absolute;top:14px;right:16px;display:flex;gap:6px}
+.hbtns button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.timerbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.timerbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px}
+.clock{font:700 26px "JetBrains Mono",monospace;min-width:92px}
+.phase-now{font-weight:700}
+.phase-left{color:var(--muted);font-size:13px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:8px 13px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.track{display:flex;width:100%;height:10px;border-radius:99px;overflow:hidden;background:var(--chip)}
+.track div{height:100%;border-right:2px solid var(--card);cursor:pointer;opacity:.35}
+.track div.past{opacity:.7}.track div.now{opacity:1}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0}
+section.card.now{border:2px solid var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+h2{margin:0 0 10px;font-size:21px;letter-spacing:-.01em}
+h3{margin:18px 0 6px;font-size:16px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sec-head h2{margin:0}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid2 table{display:block;overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:780px){.grid2,.grid3{grid-template-columns:1fr}}
+.box{border-radius:12px;padding:12px 14px;background:var(--chip)}
+.box h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.box ul{margin:0;padding-left:18px}
+.say{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0}
+.say::before{content:"Say: ";font-weight:700;color:var(--brand)}
+.watch{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;margin:10px 0}
+.watch::before{content:"Watch for: ";font-weight:700;color:var(--warn)}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:780px){.diff{grid-template-columns:1fr}}
+.diff div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.diff b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+pre.code{font:13.5px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;margin:6px 0;overflow:auto;white-space:pre}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.alert{background:var(--bad-soft);border:1px solid var(--bad);color:var(--ink);border-radius:10px;padding:12px 14px;margin:12px 0}
+.alert b{color:var(--bad)}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.ans{color:var(--ok);font-weight:700}
+@media print{
+  .timerbar,.hbtns{display:none}
+  body{background:#fff;color:#000}
+  section.card{break-inside:avoid;border:1px solid #ccc}
+  details{border:0;padding:0}
+}
+.card>table{display:block;overflow-x:auto}.card{min-width:0}.xq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.xq h3{margin:0 0 6px}.badge{background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}.xq pre{max-width:100%}.xq table{display:block;overflow-x:auto}
+.credit{text-align:center;padding:22px 16px 90px;color:var(--muted);font:500 13px "JetBrains Mono",ui-monospace,monospace;border-top:1px dashed var(--line);margin-top:10px}
+.credit b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#fde047) 60%,transparent) 60%)}
+.hero .by{display:inline-block;margin-top:10px;font:600 13px "JetBrains Mono",ui-monospace,monospace;opacity:.85}
+/* ===== Circuit Board theme ===== */
+:root{--bg:#f1f5f2;--card:#ffffff;--ink:#1f1b16;--muted:#6b6457;--line:#d5e0d9;--brand:#047857;--brand-soft:#dcf3ea;--ok:#15803d;--ok-soft:#e6f5e9;--bad:#dc2626;--bad-soft:#fdecec;--warn:#b45309;--warn-soft:#fdf0d9;--code-bg:#15171c;--code-ink:#ebe7dc;--chip:#e6efe9;--hl:#fbbf24;--shadow:#1f1b1622;--grid:#1f1b160d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a120e;--card:#121c17;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#34d399;--brand-soft:#0f2e24;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}}
+:root[data-theme="dark"]{--bg:#0a120e;--card:#121c17;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#34d399;--brand-soft:#0f2e24;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}
+body{background:var(--bg) radial-gradient(var(--grid) 1.2px,transparent 1.3px) 0 0/22px 22px}
+header.hero{background:#062018 !important;color:#e9e6dc;border-bottom:4px solid var(--hl);overflow:hidden}
+header.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#34d39922 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#34d39914 1px,transparent 1px) 0 0/22px 100%;pointer-events:none}
+header.hero::after{content:none;position:absolute;right:22px;bottom:-14px;font-size:96px;opacity:.13;transform:rotate(-18deg);pointer-events:none}
+.hero h1{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.hero h1::after{content:"_";color:var(--hl);animation:blink 1s steps(1) infinite;margin-left:4px}
+@keyframes blink{50%{opacity:0}}
+.hero .tag{background:transparent;border:1px solid #34d39988;color:#a7f3d0;font-family:"JetBrains Mono",monospace;border-radius:4px}
+.hero .tag::before{content:"// ";opacity:.6}
+.theme-toggle,.hbtns button{background:#ffffff14 !important;border:1px solid #ffffff2a !important;border-radius:6px !important}
+nav.steps{background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.steps a{border-radius:6px 6px 0 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--chip);border:1px solid var(--line);border-bottom:0}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow)}
+:root[data-theme="dark"] section.card{border-color:var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.card{border-color:var(--line)}}
+.sec-head h2::before{content:"// ";color:var(--brand);font-family:"JetBrains Mono",monospace;font-weight:500}
+.num{background:var(--hl);color:#1f1b16;border-radius:4px;font-family:"JetBrains Mono",monospace;transform:rotate(-4deg);box-shadow:2px 2px 0 var(--shadow)}
+.time{border-radius:4px;font-family:"JetBrains Mono",monospace;font-weight:600}
+.lead b,.q.intro b{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--hl) 55%,transparent) 62%)}
+.btn{border-radius:6px;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.ghost{border:1px solid var(--line)}
+.chal{border-radius:6px;border:1px solid var(--line);border-top:5px solid var(--brand);background:var(--card)}
+.task{border-radius:4px}
+.fb{border-radius:4px}
+.badge{border-radius:4px;font-family:"JetBrains Mono",monospace}
+.marktable table{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hbtns"><button id="printBtn">Print</button><button id="themeBtn">Theme</button></div>
+  <div class="wrap" style="padding-bottom:0">
+    <span class="tag lock">Teacher only</span><span class="tag">IGCSE 0478 · Paper 1</span><span class="tag">60 min</span><span class="tag">3.1 Computer architecture</span>
+    <h1>Teacher Guide: Computer Architecture</h1>
+    <p>Paper 1 theory: an exam-trap starter, an interactive Von Neumann diagram, a "Be the CPU" fetch–decode–execute simulator with a bus monitor and two programs, an upgrade advisor and an embedded sort, and twelve exam questions (42 marks), with a strength tracker for every student.</p>
+  </div>
+  <div class="by">Developed by Teacher Theo</div>
+</header>
+
+<div class="timerbar"><div class="wrap">
+  <span class="clock" id="clock">60:00</span>
+  <div style="flex:1;min-width:200px">
+    <div><span class="phase-now" id="phaseNow">Ready</span> <span class="phase-left" id="phaseLeft"></span></div>
+    <div class="track" id="track" style="margin-top:6px"></div>
+  </div>
+  <button class="btn" id="startBtn">Start</button>
+  <button class="btn ghost" id="resetBtn">Reset</button>
+</div></div>
+
+<main class="wrap">
+<section class="card" id="overview">
+  <h2>Lesson overview</h2>
+  <div class="grid3">
+    <div class="box"><h4>Learning objectives</h4><ul><li>Describe the purpose of the CPU and the Von Neumann architecture (CU, ALU, registers, buses, RAM)</li><li>Describe the fetch–decode–execute cycle using register and bus names</li><li>Explain how cores, cache and clock speed affect performance</li><li>Describe an instruction set and embedded systems</li></ul></div>
+    <div class="box"><h4>Success criteria</h4><ul><li>I can state what each of PC, MAR, MDR, CIR and ACC stores</li><li>I can describe the fetch stage in order with register names</li><li>I can say what each bus carries</li><li>I can give embedded and general purpose examples</li></ul></div>
+    <div class="box"><h4>Prior knowledge</h4><ul><li>Input, process, output</li><li>RAM and secondary storage</li><li>Binary and machine code (basic)</li></ul><h4 style="margin-top:10px">Keywords</h4>CPU, microprocessor, Von Neumann, ALU, CU, PC, MAR, MDR, CIR, ACC, address bus, data bus, control bus, core, cache, clock, instruction set, embedded system</div>
+  </div>
+  <h3>Lesson flow at a glance</h3>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Phase</th><th>Activity type</th><th>Grouping</th></tr></thead><tbody id="flowTable"></tbody></table></div>
+  <h3>Before the lesson</h3>
+  <ul><li>This is a <b>Paper 1</b> theory lesson. Every activity is tap, run, sort or write. There's no programming.</li>
+  <li>Auto-marked: starter, Be the CPU, upgrade advisor, embedded sort, and exam Q1, Q2, Q4, Q6, Q7(b), Q10, Q11 and Q12. The exam section has 42 marks, so set any unfinished questions as homework. Written answers (Q3, Q5, Q7(a), Q8, Q9) are self-marked against mark points, so spot-check a few.</li>
+  <li>The exam questions are written in Cambridge Paper 1 style (tables, gap-fills, describe and explain). Paste in real past-paper questions and they can be added with the official mark scheme.</li>
+  <li><b>Strength tracker</b> (button at the bottom right) covers 8 skills: Von Neumann &amp; components, registers, buses, fetch–decode–execute, cores/cache/clock, instruction set, embedded systems and exam writing. It's included in the copied lesson summary.</li></ul>
+</section>
+
+<section class="card phase" id="p1">
+  <div class="sec-head"><div class="num">1</div><h2>Starter: True or false?</h2><span class="time">0–5 min</span></div>
+  <table><tbody>
+  <tr><td>1 PC holds the address of the next instruction</td><td class="ans">True</td></tr>
+  <tr><td>2 PC holds the instruction currently being executed</td><td class="ans">False: that is the CIR</td></tr>
+  <tr><td>3 MAR holds the address to be read from / written to</td><td class="ans">True</td></tr>
+  <tr><td>4 MDR holds a memory address</td><td class="ans">False: data or an instruction</td></tr>
+  <tr><td>5 Data bus carries addresses</td><td class="ans">False: the address bus does</td></tr>
+  <tr><td>6 Control bus carries signals such as read and write</td><td class="ans">True</td></tr>
+  <tr><td>7 CU carries out calculations</td><td class="ans">False: the ALU does</td></tr>
+  <tr><td>8 ACC stores the result of a calculation</td><td class="ans">True</td></tr>
+  <tr><td>9 Von Neumann: instructions and data stored together in RAM</td><td class="ans">True</td></tr>
+  <tr><td>10 A washing machine's microprocessor is general purpose</td><td class="ans">False: embedded</td></tr></tbody></table>
+  <div class="say">Which statements caught the most people? Statements 2, 4 and 5 are the classic exam traps.</div>
+</section>
+
+<section class="card phase" id="p2">
+  <div class="sec-head"><div class="num">2</div><h2>Von Neumann architecture</h2><span class="time">5–12 min</span></div>
+  <p>A Von Neumann computer stores instructions and data together in RAM, and the CPU fetches them from that memory. Students tap all 12 parts of the interactive diagram: CU, ALU, PC, MAR, MDR, CIR, ACC, cache, the address, data and control buses, and RAM. Register and bus tables follow, then a <b>memory hook</b> (PC → MAR → address bus → RAM → data bus → MDR → CIR; PC + 1 · CU decodes · ALU/ACC executes) and <b>examiner tips</b>.</p>
+  <div class="say">Point to the diagram: the MAR is next to the address bus and the MDR is next to the data bus. Address with address, data with data.</div>
+</section>
+
+<section class="card phase" id="p3">
+  <div class="sec-head"><div class="num">3</div><h2>Activity A: Be the CPU</h2><span class="time">12–24 min</span></div>
+  <p>The program in RAM: <code>100 LDA 200</code> · <code>101 ADD 201</code> · <code>102 STO 202</code> · <code>103 END</code>, with data <code>200 = 7</code>, <code>201 = 5</code>, <code>202 = 0</code>. For each instruction, students tap the next step from a shuffled list that includes three traps ("The PC is copied into the MDR", "The ALU decodes the instruction", "The MDR sends the address to RAM"). Registers, buses and RAM update live; a <b>bus monitor</b> shows exactly what is on the address, data and control buses; and a cycle log records every step.</p>
+  <ul><li><b>Watch one cycle first</b> auto-plays instruction 1 with narration, then resets the program for the student to run.</li><li><b>Predict first:</b> students predict the value the program will store, and are told at the end whether they were right.</li><li><b>Program B</b> (<code>LDA 201 · ADD 200 · STO 200</code>, with 200 = 6 and 201 = 9) is a second run for fast finishers: it stores <span class="ans">15</span> at address 200.</li></ul>
+  <table><thead><tr><th>#</th><th>Step</th><th>Effect (instruction 1)</th></tr></thead><tbody>
+  <tr><td>1</td><td>The PC holds the address of the next instruction</td><td>PC = 100</td></tr>
+  <tr><td>2</td><td>The address is copied into the MAR and sent along the address bus</td><td>MAR = 100</td></tr>
+  <tr><td>3</td><td>The control bus sends a read signal</td><td>READ</td></tr>
+  <tr><td>4</td><td>The instruction is sent along the data bus and stored in the MDR</td><td>MDR = LDA 200</td></tr>
+  <tr><td>5</td><td>The instruction is copied from the MDR into the CIR</td><td>CIR = LDA 200</td></tr>
+  <tr><td>6</td><td>The PC is incremented</td><td>PC = 101</td></tr>
+  <tr><td>7</td><td>The CU decodes the instruction in the CIR</td><td>load the value at 200 into the ACC</td></tr>
+  <tr><td>8</td><td>Execute</td><td>ACC = 7</td></tr></tbody></table>
+  <p>Instruction 2 (ADD 201): the ALU adds 5, so <span class="ans">ACC = 12</span>. Instruction 3 (STO 202): the MAR and MDR write back with a WRITE signal, so <span class="ans">RAM[202] = 12</span>. The tracker records whether each cycle was right first time.</p>
+  <div class="diff"><div><b>Support</b>Run instruction 1 together on the board, then let pairs do instructions 2 and 3.</div><div><b>Stretch</b>"Which steps would change if the instruction were STO? Which buses carry what during the write?"</div></div>
+</section>
+
+<section class="card phase" id="p4">
+  <div class="sec-head"><div class="num">4</div><h2>Activity B: Faster CPUs and embedded systems</h2><span class="time">24–31 min</span></div>
+  <p><b>Performance sliders</b>: cores (1–8), cache (1–32 MB) and clock (1.0–5.0 GHz) change a relative performance meter and show the effect of each: more cores process more instructions at the same time, a larger cache means the CPU waits less often for RAM, and a faster clock runs more cycles each second. Then the <b>upgrade advisor</b> (auto-marked): video editor using several cores → <span class="ans">more cores</span> · CPU keeps waiting for data from RAM → <span class="ans">bigger cache</span> · single-core program needs each instruction faster → <span class="ans">faster clock</span> · 4 → 8 cores makes every app twice as fast? <span class="ans">No</span>: only programs written to use several cores benefit. Then the <b>instruction set</b> definition.</p>
+  <p><b>Embedded or general purpose:</b> washing machine, car engine management, security alarm, vending machine, smart lighting and microwave are <span class="ans">embedded</span>; laptop and desktop PC are <span class="ans">general purpose</span>.</p>
+</section>
+
+<section class="card phase" id="p5">
+  <div class="sec-head"><div class="num">5</div><h2>Exam questions [42]</h2><span class="time">31–55 min</span></div>
+  <div class="xq"><h3>Q1 Purpose of registers <span class="badge">4</span></h3><p>(a) PC: the address of the next instruction · (b) MAR: the address of the memory location to read from / write to · (c) MDR: the data or instruction transferred to / from memory · (d) ACC: the result of a calculation from the ALU. The CIR definition is a distractor.</p></div>
+  <div class="xq"><h3>Q2 Complete the table <span class="badge">5</span></h3><p>CIR: the instruction being decoded and executed · <span class="ans">Core</span>: a processing unit that can fetch, decode and execute · <span class="ans">Instruction set</span>: the complete list of commands · Cache: a small, fast store for frequently used instructions and data · Accumulator: stores the result of a calculation.</p></div>
+  <div class="xq"><h3>Q3 The fetch stage <span class="badge">4</span></h3><p>The PC holds the address of the next instruction · the address is copied to the MAR (then sent along the address bus) · the instruction is transferred from memory into the MDR · the instruction is copied from the MDR to the CIR and / or the PC is incremented.</p><div class="watch">No register names = no marks.</div></div>
+  <div class="xq"><h3>Q4 Buses <span class="badge">3</span></h3><p>(a) <span class="ans">address bus</span> · (b) <span class="ans">data bus</span> · (c) any control signal, e.g. <span class="ans">read / write</span> (also clock, interrupt, reset).</p></div>
+  <div class="xq"><h3>Q5 Cores, cache and clock <span class="badge">3</span></h3><p>More cores: more instructions processed at the same time · larger cache: more frequently used data stored, so the CPU waits less for RAM · faster clock: more cycles / instructions each second.</p></div>
+  <div class="xq"><h3>Q6 Decoding <span class="badge">1</span></h3><p><span class="ans">Control unit (CU)</span></p></div>
+  <div class="xq"><h3>Q7 Embedded systems <span class="badge">1 + 2</span></h3><p>(a) A computer system / microprocessor that performs a dedicated function (inside a larger device). (b) Any two, e.g. microwave, car engine management, security alarm, vending machine, lighting system, central heating. Two of the same kind score once.</p></div>
+  <div class="xq"><h3>Q8 Instruction set <span class="badge">2</span></h3><p>The list of all the commands a CPU can process (1) · these commands are machine code / a program must use commands from this list (1).</p></div>
+  <div class="xq"><h3>Q9 Why the program must be in RAM <span class="badge">2</span></h3><p>The CPU can only fetch instructions directly from RAM / main memory (1) · RAM is much faster to access than secondary storage (1).</p></div>
+  <div class="xq"><h3>Q10 Complete the sentences <span class="badge">6</span></h3><p><span class="ans">PC</span> → <span class="ans">MAR</span> → <span class="ans">address bus</span> → <span class="ans">data bus</span> → <span class="ans">MDR</span> → decoded by the <span class="ans">CU</span>.</p></div>
+  <div class="xq"><h3>Q11 Identify components A–E <span class="badge">5</span></h3><p>A <span class="ans">control unit</span> · B <span class="ans">ALU</span> · C <span class="ans">address bus</span> (one direction, CPU → RAM) · D <span class="ans">data bus</span> (both directions) · E <span class="ans">RAM</span>.</p></div>
+  <div class="xq"><h3>Q12 Order the fetch stage <span class="badge">4</span></h3><p>1 PC holds the address of the next instruction · 2 address copied into the MAR · 3 address sent on the address bus and read signal on the control bus · 4 instruction sent along the data bus into the MDR · 5 copied from the MDR into the CIR · 6 PC incremented.</p><p class="phase-left">Auto-marked: all 6 correct = 4 marks, otherwise (number in the right place − 2). One swapped pair gives 2/4.</p></div>
+  <div class="diff"><div><b>Support</b>Q1, Q2, Q4, Q6, Q10, Q11 and Q12 first (auto-marked). Keep the section 2 tables open for Q3.</div><div><b>Stretch</b>Write Q3 as a numbered sequence from memory, then extend it to decode and execute (CU, ALU, ACC).</div></div>
+</section>
+
+<section class="card phase" id="p6">
+  <div class="sec-head"><div class="num">6</div><h2>Exit ticket and reflect</h2><span class="time">55–60 min</span></div>
+  <table><tbody><tr><td>1 What the PC holds</td><td class="ans">The address of the next instruction</td></tr><tr><td>2 Bus carrying a read signal</td><td class="ans">Control bus</td></tr><tr><td>3 Where the instruction goes from RAM</td><td class="ans">MDR</td></tr>
+  <tr><td>4 More instructions at the same time</td><td class="ans">More cores</td></tr><tr><td>5 Embedded system</td><td class="ans">A vending machine</td></tr></tbody></table>
+  <p>The Exit section shows each student's strength profile. The copied summary includes the starter score, perfect FDE cycles, exam marks (out of 42) and strengths.</p>
+</section>
+
+<section class="card" id="extra">
+  <h2>Common misconceptions</h2>
+  <table><tbody>
+  <tr><td>The PC holds the current instruction</td><td>It holds the address of the <b>next</b> instruction. The current one is in the CIR.</td></tr>
+  <tr><td>Swapping MAR and MDR</td><td>MAR = <b>address</b>; MDR = <b>data</b>. They pair with the address bus and data bus.</td></tr>
+  <tr><td>The CU calculates</td><td>The ALU calculates; the CU decodes and controls.</td></tr>
+  <tr><td>"The CPU fetches the instruction"</td><td>No marks without register names: PC → MAR → MDR → CIR.</td></tr>
+  <tr><td>Only clock speed affects performance</td><td>Cores and cache matter too. Give more than one factor when asked.</td></tr></tbody></table>
+  <h2 style="margin-top:20px">Homework (15 min)</h2>
+  <p>1. Draw and label the Von Neumann model from memory (CU, ALU, 5 registers, 3 buses, RAM). 2. Describe the whole fetch–decode–execute cycle in 6 numbered steps [6]. 3. A phone has 8 cores. Explain why it may not run every program 8 times faster [2].</p>
+</section>
+</main>
+
+
+<footer class="credit">Developed by <b>Teacher Theo</b> · IGCSE Computer Science 0478</footer>
+<script>
+const phases=[{id:'p1',name:'Starter: True or false?',m:5,type:'Misconception check',grp:'Individual',c:'#0ea5e9'},
+{id:'p2',name:'Von Neumann architecture',m:7,type:'Explore diagram',grp:'Whole class',c:'#6366f1'},
+{id:'p3',name:'A: Be the CPU',m:12,type:'FDE simulation',grp:'Pairs',c:'#8b5cf6'},
+{id:'p4',name:'B: Performance + embedded',m:7,type:'Sliders + sort',grp:'Pairs',c:'#a855f7'},
+{id:'p5',name:'Exam questions',m:24,type:'Paper 1 practice',grp:'Individual, exam conditions',c:'#f97316'},
+{id:'p6',name:'Exit + reflect',m:5,type:'Assessment',grp:'Individual',c:'#22c55e'}];
+const TOTAL=60*60;
+let starts=[],acc=0;phases.forEach(p=>{starts.push(acc);acc+=p.m*60;});
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+document.getElementById('flowTable').innerHTML=phases.map((p,i)=>`<tr><td>${starts[i]/60}–${(starts[i]+p.m*60)/60} min</td><td><a href="#${p.id}">${p.name}</a></td><td>${p.type}</td><td>${p.grp}</td></tr>`).join('');
+const track=document.getElementById('track');
+track.innerHTML=phases.map((p,i)=>`<div title="${p.name} (${p.m} min)" style="width:${p.m/60*100}%;background:${p.c}" data-i="${i}"></div>`).join('');
+let elapsed=0,running=false,timer=null,last=null,lastPhase=-1;
+try{const s=JSON.parse(localStorage.getItem('ca0478_teacher_timer')||'null');if(s)elapsed=s.e;}catch(e){}
+function save(){try{localStorage.setItem('ca0478_teacher_timer',JSON.stringify({e:elapsed}));}catch(e){}}
+function current(){for(let i=phases.length-1;i>=0;i--) if(elapsed>=starts[i]) return i; return 0;}
+function render(){
+  document.getElementById('clock').textContent=fmt(TOTAL-elapsed);
+  const i=current(),p=phases[i];
+  if(elapsed>=TOTAL){document.getElementById('phaseNow').textContent='Lesson complete';document.getElementById('phaseLeft').textContent='';}
+  else{document.getElementById('phaseNow').textContent=(i+1)+'. '+p.name;
+    document.getElementById('phaseLeft').textContent='· '+fmt(starts[i]+p.m*60-elapsed)+' left in this phase';}
+  [...track.children].forEach((d,k)=>d.className=k<i?'past':k===i&&elapsed>0?'now':'');
+  document.querySelectorAll('section.phase').forEach(s=>s.classList.toggle('now',elapsed>0&&s.id===p.id&&elapsed<TOTAL));
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(a.currentTime+.25);}catch(e){}}
+function tick(){const now=Date.now();elapsed+=(now-last)/1000;last=now;
+  if(elapsed>=TOTAL){elapsed=TOTAL;stop();}
+  const i=current(); if(i!==lastPhase&&running){lastPhase=i;beep();}
+  render();save();}
+function start(){running=true;last=Date.now();lastPhase=current();timer=setInterval(tick,250);document.getElementById('startBtn').textContent='Pause';}
+function stop(){running=false;clearInterval(timer);document.getElementById('startBtn').textContent='Start';}
+document.getElementById('startBtn').onclick=()=>running?stop():start();
+document.getElementById('resetBtn').onclick=()=>{stop();elapsed=0;save();render();};
+track.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;elapsed=starts[+i];lastPhase=+i;save();render();
+  document.getElementById(phases[+i].id).scrollIntoView({behavior:'smooth',block:'start'});};
+document.getElementById('printBtn').onclick=()=>{document.querySelectorAll('details').forEach(d=>d.open=true);print();};
+document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+render();
+</script>
+</body>
+</html>

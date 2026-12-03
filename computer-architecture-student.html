@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Architecture – Student</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#ffffff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;
+  --brand:#2563eb;--brand-soft:#eaf1ff;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;
+  --warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#047857,#062018);color:#fff;padding:28px 16px 22px;position:relative}
+header.hero .wrap{padding-bottom:0}
+.hero h1{margin:6px 0 4px;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.92}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.theme-toggle{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav.steps a{flex:none;text-decoration:none;color:var(--muted);background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+nav.steps a.done::before{content:"✓ "}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 22px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.lead{color:var(--muted);margin:4px 0 16px}
+.task{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:12px 0}
+.task b{color:var(--brand)}
+pre.code,textarea.code{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;margin:0;overflow:auto;white-space:pre;tab-size:3}
+textarea.code{width:100%;min-height:240px;border:2px solid transparent;resize:vertical;outline:none}
+textarea.code:focus{border-color:var(--brand)}
+textarea.inputs{width:100%;min-height:120px;font:14px/1.6 "JetBrains Mono",monospace;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.rgrid{display:grid;grid-template-columns:1fr 200px;gap:12px}
+@media (max-width:760px){.rgrid{grid-template-columns:1fr}}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.out{font:14px/1.5 "JetBrains Mono",monospace;background:var(--chip);border-radius:10px;padding:12px;min-height:56px;white-space:pre-wrap;margin:0}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:500;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.warn{background:var(--warn-soft);color:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left}
+th{background:var(--chip);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+input.cell{width:100%;min-width:56px;font:15px "JetBrains Mono",monospace;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input.cell.right{background:var(--ok-soft);border-color:var(--ok)}
+input.cell.wrong{background:var(--bad-soft);border-color:var(--bad)}
+select{font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.scen{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+@media (max-width:560px){.scen{grid-template-columns:1fr}}
+.scen.right{border-color:var(--ok);background:var(--ok-soft)}
+.scen.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.rltp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.letter{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);cursor:pointer;transition:transform .15s}
+.letter:hover{transform:translateY(-2px)}
+.letter .big{font-size:30px;font-weight:800;color:var(--brand);line-height:1}
+.letter .nm{font-weight:700;margin-top:4px}
+.letter .ex{font-size:13px;color:var(--muted);margin-top:4px;display:none}
+.letter.open .ex{display:block}
+.vv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media (max-width:640px){.vv{grid-template-columns:1fr}}
+.vv div{border-radius:12px;padding:12px 14px}
+.vv .a{background:var(--brand-soft)}.vv .b{background:var(--warn-soft)}
+.vv h4{margin:0 0 6px}
+.vv ul{margin:0;padding-left:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.isbn{display:grid;grid-template-columns:repeat(9,minmax(46px,1fr)) ;gap:6px;overflow-x:auto}
+.chal{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.chal h3{margin:0 0 4px}
+.badge{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--muted)}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{padding:3px 0}
+.checks li::before{content:"○ ";color:var(--muted)}
+.checks li.y::before{content:"✓ ";color:var(--ok);font-weight:800}
+.checks li.n::before{content:"✗ ";color:var(--bad);font-weight:800}
+.model{display:none;margin-top:10px}
+.model.show{display:block}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-right:8px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.tl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:6px}
+.lights button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;opacity:.35}
+.lights button.on{opacity:1;border-color:var(--ink)}
+.lights .r{background:#ef4444}.lights .a{background:#f59e0b}.lights .g{background:#22c55e}
+textarea.note{width:100%;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.ms{display:none;margin-top:10px}
+.ms.show{display:block}
+.ms label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.ms input{margin-right:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rule{background:var(--warn-soft);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.rule b{color:var(--warn)}
+.grid2>*{min-width:0}
+table.grid2d{width:auto;min-width:100%}
+table.grid2d td{text-align:center;font:600 18px "JetBrains Mono",monospace;min-width:64px;height:52px;position:relative;transition:background .15s}
+table.grid2d th{text-align:center;text-transform:none;letter-spacing:0;font-size:13px}
+table.grid2d td.pick{cursor:pointer}
+table.grid2d td.pick:hover{background:var(--brand-soft)}
+table.grid2d td.hit{background:var(--ok-soft);color:var(--ok)}
+table.grid2d td.miss{background:var(--bad-soft);color:var(--bad)}
+table.grid2d td.seen{background:var(--brand-soft)}
+table.grid2d td.now{background:var(--brand);color:#fff}
+table.grid2d td[data-n]::after{content:attr(data-n);position:absolute;top:3px;right:5px;font:600 10px Inter,sans-serif;opacity:.7}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.card2{font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--brand-soft);color:var(--ink);height:78px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card2 .pos{font-size:11px;color:var(--muted)}
+.card2 .v{font:700 22px "JetBrains Mono",monospace}
+.card2.up{background:var(--card)}
+.card2.hit{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding:10px;background:var(--chip);border-radius:12px;margin-bottom:10px}
+.bar{flex:1;background:var(--brand);border-radius:8px 8px 4px 4px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;color:#fff;font:700 15px "JetBrains Mono",monospace;padding-top:4px;position:relative;transition:height .25s}
+.bar small{position:absolute;bottom:-18px;color:var(--muted);font:600 11px Inter,sans-serif}
+.bar.cmp{background:#f59e0b}.bar.swap{background:#ef4444}.bar.final{background:var(--ok)}
+.bars{margin-bottom:26px}
+.bugcode{font:14px/1.5 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.bl{display:flex;color:var(--code-ink);cursor:pointer;padding:1px 12px;white-space:pre}
+.bl:hover{background:rgba(255,255,255,.06)}
+.bl .ln{width:28px;color:#64748b;flex:none}
+.bl.sel{background:rgba(250,204,21,.22)}
+.bl.hit{background:rgba(74,222,128,.25)}
+.bl.miss{background:rgba(251,146,60,.28)}
+.bl.missed{outline:2px dashed #4ade80;outline-offset:-2px}
+@media (max-width:560px){.cards{grid-template-columns:repeat(5,1fr);gap:5px}.card2{height:64px}.card2 .v{font-size:17px}}
+.vv>*{min-width:0}
+.vv pre.code{font-size:12.5px}
+.stepcode{font:14px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.sl{display:flex;color:var(--code-ink);padding:1px 12px;white-space:pre;border-left:4px solid transparent}
+.sl .ln{width:26px;color:#64748b;flex:none}
+.sl.sub{background:rgba(99,102,241,.10)}
+.sl.on{background:rgba(250,204,21,.28);border-left-color:#facc15}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0 16px}
+.howto div{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.howto span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:12px;margin-right:6px}
+details.qblock{border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0}
+details.qblock+details.qblock{border-color:var(--warn)}
+details.qblock>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+details.qblock>summary::-webkit-details-marker{display:none}
+details.qblock>summary::before{content:"▸";font-size:18px;color:var(--muted);transition:transform .15s}
+details.qblock[open]>summary::before{transform:rotate(90deg)}
+.qtitle{font-weight:800;font-size:18px;flex:1;min-width:200px}
+.badge.big{font-size:15px;padding:4px 10px;background:var(--brand);color:#fff}
+table.dt td,table.dt th{padding:6px 8px;font-size:14px}
+.marktable{background:var(--chip);border-radius:12px;padding:10px 12px;margin:12px 0}
+.marktable table{margin-top:6px}
+.marktable td,.marktable th{padding:5px 8px;font-size:14px;background:var(--card)}
+.marktable tr.full td{background:var(--ok-soft)}
+.marktable tr.part td{background:var(--warn-soft)}
+.marktable tfoot td{font-weight:800}
+.parthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.skill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--brand-soft);color:var(--brand)}
+.skill.w{background:var(--warn-soft);color:var(--warn)}
+.todo1{font-size:14px;color:var(--muted);margin:0}
+.todo1 b{color:var(--ink)}
+table.arr th,table.arr td{text-align:center;font-family:"JetBrains Mono",monospace;padding:6px 8px}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.cmpc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.credit{text-align:center;padding:22px 16px 90px;color:var(--muted);font:500 13px "JetBrains Mono",ui-monospace,monospace;border-top:1px dashed var(--line);margin-top:10px}
+.credit b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#fde047) 60%,transparent) 60%)}
+.hero .by{display:inline-block;margin-top:10px;font:600 13px "JetBrains Mono",ui-monospace,monospace;opacity:.85}
+</style>
+</head>
+<body>
+<style>
+/* ===== Circuit Board theme ===== */
+:root{--bg:#f1f5f2;--card:#ffffff;--ink:#1f1b16;--muted:#6b6457;--line:#d5e0d9;--brand:#047857;--brand-soft:#dcf3ea;--ok:#15803d;--ok-soft:#e6f5e9;--bad:#dc2626;--bad-soft:#fdecec;--warn:#b45309;--warn-soft:#fdf0d9;--code-bg:#15171c;--code-ink:#ebe7dc;--chip:#e6efe9;--hl:#fbbf24;--shadow:#1f1b1622;--grid:#1f1b160d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a120e;--card:#121c17;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#34d399;--brand-soft:#0f2e24;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}}
+:root[data-theme="dark"]{--bg:#0a120e;--card:#121c17;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#34d399;--brand-soft:#0f2e24;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}
+body{background:var(--bg) radial-gradient(var(--grid) 1.2px,transparent 1.3px) 0 0/22px 22px}
+header.hero{background:#062018 !important;color:#e9e6dc;border-bottom:4px solid var(--hl);overflow:hidden}
+header.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#34d39922 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#34d39914 1px,transparent 1px) 0 0/22px 100%;pointer-events:none}
+header.hero::after{content:none;position:absolute;right:22px;bottom:-14px;font-size:96px;opacity:.13;transform:rotate(-18deg);pointer-events:none}
+.hero h1{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.hero h1::after{content:"_";color:var(--hl);animation:blink 1s steps(1) infinite;margin-left:4px}
+@keyframes blink{50%{opacity:0}}
+.hero .tag{background:transparent;border:1px solid #34d39988;color:#a7f3d0;font-family:"JetBrains Mono",monospace;border-radius:4px}
+.hero .tag::before{content:"// ";opacity:.6}
+.theme-toggle,.hbtns button{background:#ffffff14 !important;border:1px solid #ffffff2a !important;border-radius:6px !important}
+nav.steps{background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.steps a{border-radius:6px 6px 0 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--chip);border:1px solid var(--line);border-bottom:0}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow)}
+:root[data-theme="dark"] section.card{border-color:var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.card{border-color:var(--line)}}
+.sec-head h2::before{content:"// ";color:var(--brand);font-family:"JetBrains Mono",monospace;font-weight:500}
+.num{background:var(--hl);color:#1f1b16;border-radius:4px;font-family:"JetBrains Mono",monospace;transform:rotate(-4deg);box-shadow:2px 2px 0 var(--shadow)}
+.time{border-radius:4px;font-family:"JetBrains Mono",monospace;font-weight:600}
+.lead b,.q.intro b{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--hl) 55%,transparent) 62%)}
+.btn{border-radius:6px;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.ghost{border:1px solid var(--line)}
+.chal{border-radius:6px;border:1px solid var(--line);border-top:5px solid var(--brand);background:var(--card)}
+.task{border-radius:4px}
+.fb{border-radius:4px}
+.badge{border-radius:4px;font-family:"JetBrains Mono",monospace}
+.marktable table{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+
+/* ===== Strength tracker ===== */
+.skfab{position:fixed;right:16px;bottom:16px;z-index:20;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 14px;font:700 14px "JetBrains Mono",monospace;box-shadow:4px 4px 0 var(--hl);cursor:pointer}
+.skfab span{background:var(--hl);color:#1f1b16;border-radius:4px;padding:0 6px;margin-left:6px}
+.skpanel{position:fixed;right:16px;bottom:70px;z-index:21;width:min(400px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);padding:14px;display:none}
+.skpanel.show{display:block}
+.skhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.skhead button{border:0;background:var(--chip);color:var(--ink);border-radius:4px;cursor:pointer;padding:4px 8px}
+.skrow{display:grid;grid-template-columns:150px 1fr 46px 82px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.skbar{height:12px;background:var(--chip);border-radius:3px;overflow:hidden}
+.skbar i{display:block;height:100%;background:var(--muted);transition:width .5s}
+.skrow b{font-family:"JetBrains Mono",monospace;font-size:13px;text-align:right}
+.skrow em{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:2px 6px;text-align:center}
+.lv-strong .skbar i{background:var(--ok)}.lv-strong em{background:var(--ok-soft);color:var(--ok)}
+.lv-dev .skbar i{background:var(--warn)}.lv-dev em{background:var(--warn-soft);color:var(--warn)}
+.lv-focus .skbar i{background:var(--bad)}.lv-focus em{background:var(--bad-soft);color:var(--bad)}
+.lv-none{opacity:.55}.lv-none em{background:var(--chip)}
+.skcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.skcards>div{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.skcards h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.skcards a{color:var(--brand)}
+@media (max-width:560px){.skrow{grid-template-columns:1fr 46px 82px}.skrow .skbar{grid-column:1/-1;order:5}.skcards{grid-template-columns:1fr}}
+/* ===== Bug triage starter ===== */
+.trihud{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.trihud span{background:var(--ink);color:var(--bg);border-radius:4px;padding:5px 10px;font:700 13px "JetBrains Mono",monospace}
+.trihud span.hot{background:var(--hl);color:#1f1b16}
+.tricase{font-weight:700;font-size:17px;margin:4px 0 8px}
+.tricase small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.tristep{font:600 13px "JetBrains Mono",monospace;color:var(--brand);margin:10px 0 6px}
+.tritypes{display:flex;flex-wrap:wrap;gap:6px}
+.tritypes button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;padding:7px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.tritypes button:disabled{opacity:.4;cursor:default}
+.tritypes button.right{background:var(--ok-soft);border-color:var(--ok)}.tritypes button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.trires{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.trires div{border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center}
+.trires b{display:block;font:800 24px "JetBrains Mono",monospace}
+#triCode .bl.dim{opacity:.55;cursor:default}
+
+.tfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:12px 0}
+.tf{border:1.5px solid var(--line);border-radius:6px;padding:10px;background:var(--card)}
+.tf p{margin:0 0 8px;font-weight:600;font-size:14.5px}
+.tf .bt{display:flex;gap:6px}.tf .bt button{flex:1;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;padding:6px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.tf.ok{border-color:var(--ok);background:var(--ok-soft)}.tf.no{border-color:var(--bad);background:var(--bad-soft)}
+.tf .why{display:none;font-size:13px;margin-top:6px}.tf.ok .why,.tf.no .why{display:block}.tf.ok .bt,.tf.no .bt{display:none}
+.tally{display:flex;gap:10px;flex-wrap:wrap}.tally div{border:2px dashed var(--line);border-radius:6px;padding:6px 12px;font:700 13px "JetBrains Mono",monospace}
+.arch{display:grid;grid-template-columns:1.25fr 56px 1fr;gap:0;align-items:stretch;margin:12px 0}
+@media (max-width:700px){.arch{grid-template-columns:1fr}.busv{flex-direction:row !important;min-height:0 !important;padding:6px 0}.busv div{writing-mode:horizontal-tb !important;flex:1}}
+.cpubox,.rambox{border:2px solid var(--ink);border-radius:8px;padding:10px;background:var(--card);box-shadow:5px 5px 0 var(--shadow)}
+.cpubox h4,.rambox h4{margin:0 0 8px;font:700 14px "JetBrains Mono",monospace;display:flex;justify-content:space-between}
+.unitrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.unit,.reg{border:1.5px solid var(--line);border-radius:5px;padding:6px 8px;cursor:pointer;background:var(--chip);transition:all .25s;font:700 13px "JetBrains Mono",monospace}
+.reg{display:flex;justify-content:space-between;align-items:center}
+.reg b{font-weight:600;color:var(--brand);font-size:12.5px;min-height:1em}
+.regs5{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.unit.hot,.reg.hot,.cell.hot,.bus.hot{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 30%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--hl) 45%,transparent)}
+.unit.seen,.reg.seen{border-color:var(--brand)}
+.busv{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 6px;min-height:200px}
+.bus{border:1.5px solid var(--line);border-radius:5px;padding:6px 2px;text-align:center;font:700 11px "JetBrains Mono",monospace;cursor:pointer;background:var(--chip);transition:all .25s}
+.busv .bus{writing-mode:vertical-rl;transform:rotate(180deg)}
+@media (max-width:700px){.busv .bus{writing-mode:horizontal-tb;transform:none}}
+.ramtbl{width:100%;border-collapse:collapse;font:13px "JetBrains Mono",monospace}
+.ramtbl td{border:1px solid var(--line);padding:4px 8px}.ramtbl td:first-child{color:var(--muted);width:60px}
+.ramtbl tr.hot td{background:color-mix(in srgb,var(--hl) 30%,var(--card))}
+.archinfo{border-left:4px solid var(--brand);background:var(--chip);border-radius:4px;padding:10px 14px;min-height:50px;margin-top:8px}
+.simctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.simctl .pill{background:var(--ink);color:var(--bg);border-radius:4px;padding:5px 10px;font:700 13px "JetBrains Mono",monospace}
+.stepbtns{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.stepbtns button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.stepbtns button.shake{animation:shake .35s;border-color:var(--bad)}
+.steplog{font:13px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:#a7f3d0;border-radius:6px;padding:10px 12px;min-height:60px;white-space:pre-wrap;max-height:220px;overflow:auto}
+.perf{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+@media (max-width:640px){.perf{grid-template-columns:1fr}}
+.perf label{display:flex;justify-content:space-between;font-weight:600;margin:8px 0 2px}
+.perf input[type=range]{width:100%}
+.meter{height:22px;background:var(--chip);border-radius:4px;overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.embgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:12px 0}
+.clsrow{display:grid;grid-template-columns:1fr 230px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.clsrow .why{grid-column:1/-1}.clsrow select,.clsrow input{width:100%;min-width:0}
+@media (max-width:560px){.clsrow{grid-template-columns:1fr}}
+.busmon{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.busmon div{border:1.5px solid var(--line);border-radius:5px;padding:6px 8px;font:600 12.5px "JetBrains Mono",monospace;background:var(--card)}
+.busmon div.flash{animation:flash 1s}@keyframes flash{0%{background:color-mix(in srgb,var(--hl) 60%,var(--card))}100%{background:var(--card)}}
+@media (max-width:560px){.busmon{grid-template-columns:1fr}}
+.hook{border:1.5px dashed var(--brand);border-radius:6px;padding:10px 14px;margin:12px 0;font:13.5px/1.7 "JetBrains Mono",monospace}
+.examtip{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:4px;padding:10px 14px;margin:12px 0}.examtip ul{margin:4px 0 0;padding-left:18px}
+.figvn{display:grid;grid-template-columns:1.2fr .9fr 1fr;gap:10px;align-items:center;margin-top:8px}
+@media (max-width:560px){.figvn{grid-template-columns:1fr}}
+.fcpu,.fram{border:2px solid var(--ink);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.flbl{font:700 13px "JetBrains Mono",monospace}.fbx{border:1.5px solid var(--line);border-radius:4px;padding:8px;text-align:center;font:800 18px "JetBrains Mono",monospace;background:var(--chip)}.fbx.sm{font:600 11.5px "JetBrains Mono",monospace}
+.fram .flbl{font-size:22px;text-align:center}.fbus{display:flex;flex-direction:column;gap:6px}.fbus div{border:1.5px solid var(--line);border-radius:4px;padding:6px;text-align:center;font:700 14px "JetBrains Mono",monospace}.fbus span{color:var(--brand)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<header class="hero">
+  <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">Theme</button>
+  <div class="wrap">
+    <span class="tag">IGCSE 0478 · Paper 1</span><span class="tag">60 minutes</span><span class="tag">3.1 Computer architecture</span>
+    <h1>One Heartbeat of the CPU</h1>
+    <p>The CPU processes the instructions and data that are input into the computer, so that a result can be output. Today you'll explore the Von Neumann architecture, <b>be the CPU</b> by running a real program through the fetch–decode–execute cycle, test what makes a CPU faster, and answer exam questions. My strengths tracks what you know best.</p>
+  </div>
+  <div class="by">Developed by Teacher Theo</div>
+</header>
+<nav class="steps"><div class="wrap" id="stepNav"></div></nav>
+<main class="wrap">
+
+<section class="card" id="s1" data-title="Starter">
+  <div class="sec-head"><div class="num">1</div><h2>Starter: True or false?</h2><span class="time">5 min</span></div>
+  <p class="lead">Ten statements about the CPU. Some of them are the <b>traps examiners see every year</b>. Decide whether each one is true or false.</p>
+  <div class="tally"><div>Answered <span id="tfN">0/10</span></div><div>Correct <span id="tfOK">0</span></div></div>
+  <div class="tfgrid" id="tfGrid"></div>
+  <div class="fb" id="tfFb"></div>
+</section>
+
+<section class="card" id="s2" data-title="Learn">
+  <div class="sec-head"><div class="num">2</div><h2>Von Neumann architecture</h2><span class="time">7 min</span></div>
+  <p class="lead">A Von Neumann computer stores <b>instructions and data together in RAM</b>. The CPU fetches them from that memory. A microprocessor is a type of integrated circuit on a single chip. Tap every part of the diagram: the units, the registers, the buses and RAM.</p>
+  <div id="archLearn"></div>
+  <div class="archinfo" id="learnInfo">Tap a part of the diagram.</div>
+  <div class="twocol" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px">
+   <div><h3>Registers store one value each</h3><div class="scroll"><table><thead><tr><th>Register</th><th>What is stored</th></tr></thead><tbody>
+    <tr><td>Program counter (PC)</td><td>The address of the <b>next</b> instruction</td></tr><tr><td>Memory address register (MAR)</td><td>The address that is about to be used in RAM</td></tr>
+    <tr><td>Memory data register (MDR)</td><td>The data or instruction just read from RAM, or about to be written</td></tr><tr><td>Current instruction register (CIR)</td><td>The instruction being decoded and executed</td></tr>
+    <tr><td>Accumulator (ACC)</td><td>The result of a calculation</td></tr></tbody></table></div></div>
+   <div><h3>Buses</h3><div class="scroll"><table><thead><tr><th>Bus</th><th>What it transmits</th></tr></thead><tbody>
+    <tr><td>Address bus</td><td>The address of the location in RAM</td></tr><tr><td>Data bus</td><td>The data or the instruction</td></tr><tr><td>Control bus</td><td>Signals, such as a read signal or a write signal</td></tr></tbody></table></div>
+    <div class="task"><b>Trap:</b> the PC holds the address of the <b>next</b> instruction, not the current one. The MAR holds an <b>address</b>; the MDR holds <b>data</b>.</div></div>
+  </div>
+  <div class="hook"><b>Memory hook</b><div><b>Fetch:</b> PC → MAR → (address bus) → RAM → (data bus) → MDR → CIR; PC + 1</div><div><b>Decode:</b> CU reads the CIR</div><div><b>Execute:</b> ALU / ACC (and maybe a write back to RAM)</div></div>
+  <div class="examtip"><b>Examiner tips</b><ul><li>"The CPU fetches the instruction" scores nothing: name the registers (PC, MAR, MDR, CIR) and the buses.</li><li>Don't swap the MAR (address) and the MDR (data).</li><li>For multi-mark fetch questions, write a numbered sequence.</li><li>For performance questions, give more than one factor: cores, cache and clock speed.</li></ul></div>
+  <div>
+  </div>
+</section>
+
+<section class="card" id="s3" data-title="Be the CPU">
+  <div class="sec-head"><div class="num">3</div><h2>Activity A: Be the CPU</h2><span class="time">12 min</span></div>
+  <p class="lead">A short program is stored in RAM at addresses 100–103. Run it through the <b>fetch–decode–execute cycle</b> one step at a time: tap the step that happens next. Watch the registers, the buses and RAM change. Three of the options are traps! Stuck? Press <b>Watch one cycle first</b>. When Program A is done, try Program B.</p>
+  <div class="simctl"><select class="cell" id="simProg" style="width:auto"><option value="A">Program A</option><option value="B">Program B</option></select><span class="pill" id="simInstr">Instruction 1 of 3</span><span class="pill" id="simStage">FETCH</span><button class="btn ghost" id="simWatch">Watch one cycle first</button><button class="btn ghost" id="simReset">Restart program</button></div>
+  <div class="task" id="predQ"></div>
+  <div id="archSim"></div>
+  <div class="busmon"><div>Address bus: <b id="bmA">–</b></div><div>Data bus: <b id="bmD">–</b></div><div>Control bus: <b id="bmC">–</b></div></div>
+  <div class="twocol" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+   <div><div class="small"><b>What happens next?</b></div><div class="stepbtns" id="simSteps"></div><div class="fb" id="simFb"></div></div>
+   <div><div class="small"><b>Cycle log</b></div><div class="steplog" id="simLog"></div></div>
+  </div>
+</section>
+
+<section class="card" id="s4" data-title="Performance">
+  <div class="sec-head"><div class="num">4</div><h2>Activity B: Faster CPUs and embedded systems</h2><span class="time">7 min</span></div>
+  <h3>Part 1: What makes a CPU faster?</h3>
+  <p>Three features change how many instructions a CPU can process. Move the sliders and read the effect.</p>
+  <div class="perf"><div>
+    <label>Cores <span id="pvCores">2</span></label><input type="range" id="pCores" min="1" max="8" value="2">
+    <label>Cache <span id="pvCache">4 MB</span></label><input type="range" id="pCache" min="1" max="6" value="3">
+    <label>Clock speed <span id="pvClock">2.0 GHz</span></label><input type="range" id="pClock" min="10" max="50" value="20">
+   </div><div><div class="small">Instructions processed (relative)</div><div class="meter"><i id="pMeter"></i></div><div class="archinfo" id="pInfo"></div></div></div>
+  <h3>Upgrade advisor</h3><p>Which upgrade would help most in each case?</p><div class="tfgrid" id="upgHost"></div><div class="fb" id="upgFb"></div>
+  <div class="task">An <b>instruction set</b> is the list of all the commands that a CPU can process. Those commands are machine code, so a program has to use commands from that list.</div>
+  <h3>Part 2: Embedded or general purpose?</h3>
+  <p>An <b>embedded system</b> performs a dedicated function. A <b>general purpose computer</b> performs many different functions.</p>
+  <div class="tfgrid" id="embGrid"></div><div class="fb" id="embFb"></div>
+</section>
+
+<section class="card" id="s5" data-title="Exam Qs">
+  <div class="sec-head"><div class="num">5</div><h2>Exam questions</h2><span class="time">24 min · 42 marks</span></div>
+  <p class="lead">IGCSE Paper 1 style. Tables, gap-fills and short answers are auto-marked. For written answers, write first, then tick only the mark points you really included. Use the <b>register names</b>: answers that say "the CPU fetches it" score nothing.</p>
+  <div class="marktable"><b>Your marks</b><table><thead><tr><th>Question</th><th>Max</th><th>You</th></tr></thead><tbody id="mt"></tbody></table></div>
+  <div id="exam"></div>
+</section>
+
+<section class="card" id="s6" data-title="Exit">
+  <div class="sec-head"><div class="num">6</div><h2>Exit ticket and reflect</h2><span class="time">5 min</span></div>
+  <div id="quiz"></div><div class="row"><button class="btn" id="quizSubmit">Check my answers</button></div><div class="fb" id="quizFb"></div>
+  <h3>Your strength profile</h3><p class="small">Built from everything you answered, ran and marked today.</p><div id="strengthMain"></div>
+  <h3>How confident are you?</h3><div id="lights"></div>
+  <p style="margin-top:12px"><b>One thing I still find tricky:</b></p><textarea class="note" id="reflectNote" placeholder="e.g. the difference between the MAR and the MDR…"></textarea>
+  <div class="row"><button class="btn" id="copySummary">Copy my lesson summary for my teacher</button></div><div class="fb" id="sumFb"></div>
+</section>
+</main>
+<footer class="credit">Developed by <b>Teacher Theo</b> · IGCSE Computer Science 0478</footer>
+<script>
+/* ================= Cambridge 0478 pseudocode interpreter (with subroutines + test inputs) ================= */
+const BUILTINS = {
+  ROUND:(x,n)=>{n=n||0;const f=Math.pow(10,n);return Math.round(x*f)/f;},
+  LENGTH:s=>String(s).length, UCASE:s=>String(s).toUpperCase(), LCASE:s=>String(s).toLowerCase(),
+  SUBSTRING:(s,a,l)=>String(s).substr(a-1,l), INT:x=>Math.trunc(x), RANDOM:()=>Math.random(),
+  DIV:(a,b)=>{__num('DIV',a,b);return Math.trunc(a/b);}, MOD:(a,b)=>{__num('MOD',a,b);return a%b;},
+  __str:(n,v)=>{if(typeof v==='number')throw new Error('Type error: '+n+' is declared as STRING but was given the number '+v+'. Should it be INTEGER or REAL?');return v;},
+  __int:(n,v)=>{if(typeof v==='number'&&Number.isNaN(v))throw new Error(n+' was given no value: a variable in the calculation has no value yet (was it INPUT?).');
+    if(typeof v==='number'&&!Number.isInteger(v))throw new Error('Type error: '+n+' is declared as INTEGER but was given '+(+v.toFixed(4))+'. Should it be REAL?');return v;}
+};
+function __num(f,a,b){[a,b].forEach(x=>{if(typeof x==='string')throw new Error('Type error: '+f+' needs numbers, but was given the STRING "'+x+'". Check the variable is declared as INTEGER.');});}
+function transpile(src){
+  const vars=new Set(), types={}, body=[], warnings=[], localsOf={};
+  const lines=src.replace(/\r/g,'').split('\n');
+  // pre-scan for subroutine names
+  const procs=new Set(), funcs=new Set();
+  lines.forEach(l=>{const t=l.replace(/\/\/.*$/,'').trim();let m;
+    if(m=t.match(/^PROCEDURE\s+(\w+)/i)) procs.add(m[1]);
+    if(m=t.match(/^FUNCTION\s+(\w+)/i)) funcs.add(m[1]);});
+  let cur=null;   // current subroutine {name,kind,local:Set,line}
+  const caseStack=[], forStack=[];
+  const isLocal=v=>cur&&cur.local.has(v);
+  const addVar=v=>{ if(!isLocal(v)) vars.add(v); };
+  lines.forEach((raw,n)=>{
+    const strs=[];
+    let line=raw.replace(/"[^"]*"|'[^']*'/g,m=>{strs.push(m);return '§'+(strs.length-1)+'§';});
+    line=line.replace(/\/\/.*$/,'').trim();
+    if(!line) return;
+    const L='Line '+(n+1)+': ';
+    if(/^(try|except)\b/.test(line)) throw new Error(L+'try/except is Python. In 0478, check each character with SUBSTRING instead.');
+    if(/\.\s*(strip|isdigit|isnumeric|isalpha|upper|lower|append)\s*\(/.test(line)) throw new Error(L+'that is a Python method. Use 0478 functions: LENGTH, SUBSTRING, UCASE, LCASE.');
+    if(/^def\s+\w+/.test(line)) throw new Error(L+'"def" is Python. In 0478 write PROCEDURE Name(...) … ENDPROCEDURE, or FUNCTION Name(...) RETURNS type … ENDFUNCTION.');
+    if(/^(for|if|while|elif|else)\b.*:\s*$/.test(line) || /^print\s*\(/.test(line))
+      throw new Error(L+'this looks like Python. Write it in 0478 pseudocode (e.g. FOR … NEXT, IF … THEN … ENDIF, OUTPUT).');
+    if(/==/.test(line)) warnings.push(L+'Paper 2 uses = for comparison, not ==.');
+    const restore=s=>s.replace(/§(\d+)§/g,(_,i)=>strs[+i]);
+    const idx=s=>s.replace(/\[([^\[\]]+?),([^\[\]]+?)\]/g,'[$1][$2]');
+    const E=e=>{
+      procs.forEach(p=>{ if(new RegExp('\\b'+p+'\\b').test(e)) throw new Error(L+p+' is a PROCEDURE, so it does not return a value. Run it on its own line with CALL '+p+'(…). Only a FUNCTION can be used in an expression.'); });
+      if(/\bCALL\b/i.test(e)) throw new Error(L+'CALL can only start a line, to run a procedure. To use a function\'s value write e.g. Result ← Name(…).');
+      e=idx(e);
+      e=e.replace(/&/g,' +""+ ');
+      e=e.replace(/<>/g,' != ').replace(/([^<>!=])=(?!=)/g,'$1 == ');
+      e=e.replace(/\bAND\b/g,' && ').replace(/\bOR\b/g,' || ').replace(/\bNOT\b/g,' !')
+         .replace(/\bTRUE\b/g,'true').replace(/\bFALSE\b/g,'false');
+      const term='([\\w.]+(?:\\[[^\\]]*\\])*|\\([^()]*\\))';
+      e=e.replace(new RegExp(term+'\\s+DIV\\s+'+term,'g'),'DIV($1,$2)')
+         .replace(new RegExp(term+'\\s+MOD\\s+'+term,'g'),'MOD($1,$2)');
+      return e;
+    };
+    const params=(ps,kind,name)=>{
+      ps=(ps||'').trim(); if(!ps) return [];
+      return ps.split(',').map(p=>{p=p.trim().replace(/^(BYVAL|BYREF)\s+/i,'');
+        const mm=p.match(/^(\w+)\s*:\s*(\w+)$/);
+        if(!mm){ if(/^\w+$/.test(p)){ warnings.push(L+'parameter "'+p+'" has no data type. Cambridge expects e.g. '+p+' : STRING.'); return [p,'']; }
+          throw new Error(L+'I can\'t read the parameter "'+p+'". Write it as Name : TYPE, e.g. Age : INTEGER.'); }
+        return [mm[1],mm[2].toUpperCase()];});
+    };
+    let pre='';
+    if(caseStack.length&&!/^(ENDCASE\b|CASE\s+OF\b|DECLARE\b|CONSTANT\b)/i.test(line)){
+      const cm=line.match(/^(OTHERWISE|[^:←]+?)\s*:\s*(.*)$/i);
+      if(cm){ const v=caseStack[caseStack.length-1].v;
+        if(/^OTHERWISE$/i.test(cm[1].trim())){ if(caseStack[caseStack.length-1].other) throw new Error(L+'a CASE can only have one OTHERWISE.'); caseStack[caseStack.length-1].other=true; pre='}else{'; }
+        else { if(caseStack[caseStack.length-1].other) throw new Error(L+'OTHERWISE must be the last option in a CASE.');
+          pre='}else if('+cm[1].split(',').map(x=>{const r=x.trim().match(/^(.+?)\s+TO\s+(.+)$/i);return r?`(${v}>=(${E(r[1])})&&${v}<=(${E(r[2])}))`:`${v}==(${E(x.trim())})`;}).join('||')+'){'; }
+        line=cm[2].trim();
+        if(!line){ body.push(restore(pre)); return; } }
+      else if(!caseStack[caseStack.length-1].seen) throw new Error(L+'inside CASE OF, each option must start with a value and a colon, e.g.  1 : OUTPUT "Monday"');
+      caseStack[caseStack.length-1].seen=true;
+    }
+    let m, js;
+    if(m=line.match(/^CASE\s+OF\s+(.+)$/i)){ const v='__c'+n; vars.add(v); caseStack.push({v,other:false,seen:false}); js=v+'=('+E(m[1])+');if(false){'; }
+    else if(/^ENDCASE$/i.test(line)){ if(!caseStack.length) throw new Error(L+'ENDCASE without a matching CASE OF.'); caseStack.pop(); js='}'; }
+    else if(/^CASE\b/i.test(line)) throw new Error(L+'write it as CASE OF Variable (Cambridge 0478 needs the word OF).');
+    else if(m=line.match(/^PROCEDURE\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new PROCEDURE starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      if(/RETURNS/i.test(m[3])) throw new Error(L+'a PROCEDURE does not return a value, so it has no RETURNS. Use FUNCTION '+m[1]+'(…) RETURNS type if it must give back a value.');
+      const ps=params(m[2],'PROCEDURE',m[1]);
+      cur={name:m[1],kind:'PROCEDURE',local:new Set(ps.map(p=>p[0])),line:n+1}; localsOf[m[1]]=cur.local;
+      ps.forEach(p=>types[m[1]+'.'+p[0]]=p[1]);
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('CALL ${m[1]} must give ${ps.length} argument${ps.length===1?'':'s'} (the procedure has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(m=line.match(/^FUNCTION\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new FUNCTION starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      const rt=(m[3].match(/^RETURNS\s+(\w+)$/i)||[])[1];
+      if(!rt) throw new Error(L+'a FUNCTION header must state the type it returns, e.g. FUNCTION '+m[1]+'(…) RETURNS INTEGER.');
+      const ps=params(m[2],'FUNCTION',m[1]);
+      cur={name:m[1],kind:'FUNCTION',local:new Set(ps.map(p=>p[0])),line:n+1,rt:rt.toUpperCase()}; localsOf[m[1]]=cur.local;
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('${m[1]} must be given ${ps.length} argument${ps.length===1?'':'s'} (the function has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(/^ENDPROCEDURE$/i.test(line)){ if(!cur||cur.kind!=='PROCEDURE') throw new Error(L+'ENDPROCEDURE without a matching PROCEDURE'+(cur?' (you are inside FUNCTION '+cur.name+': use ENDFUNCTION)':'')+'.'); cur=null; js='}'; }
+    else if(/^ENDFUNCTION$/i.test(line)){ if(!cur||cur.kind!=='FUNCTION') throw new Error(L+'ENDFUNCTION without a matching FUNCTION'+(cur?' (you are inside PROCEDURE '+cur.name+': use ENDPROCEDURE)':'')+'.');
+      js=`throw new Error('FUNCTION ${cur.name} reached ENDFUNCTION without a RETURN. A function must RETURN a value.');}`; cur=null; }
+    else if(m=line.match(/^RETURN\b\s*(.*)$/i)){
+      if(!cur) throw new Error(L+'RETURN can only be used inside a FUNCTION.');
+      if(cur.kind==='PROCEDURE') throw new Error(L+'RETURN is used inside PROCEDURE '+cur.name+'. Procedures don\'t return values. Use OUTPUT, or make it a FUNCTION … RETURNS type.');
+      if(!m[1]) throw new Error(L+'RETURN needs a value, e.g. RETURN Total.');
+      js='return ('+E(m[1])+');';
+    }
+    else if(m=line.match(/^CALL\s+(\w+)\s*(?:\((.*)\))?\s*$/i)){
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION, so don\'t use CALL. Use its value: Result ← '+m[1]+'(…), or OUTPUT '+m[1]+'(…).');
+      if(!procs.has(m[1])) throw new Error(L+'there is no PROCEDURE called '+m[1]+' (check the spelling and capital letters).');
+      js=m[1]+'('+(m[2]?E(m[2]):'')+');';
+    }
+    else if(m=line.match(/^DECLARE\s+(.+?)\s*:\s*(.+)$/i)){
+      const isArr=/^ARRAY/i.test(m[2]); const dims=(m[2].match(/\[(.*?)\]/)||['',''])[1];
+      const ty=(m[2].match(/(INTEGER|REAL|STRING|CHAR|BOOLEAN|DATE)\s*$/i)||['',''])[1].toUpperCase();
+      const bnds=isArr?dims.split(',').map(d=>d.split(':').map(x=>'('+E(x.trim())+')')):null;
+      js=m[1].split(',').map(s=>s.trim()).map(nm=>{types[nm]=ty;
+        const init=isArr?'__arr("'+nm+'",['+bnds[0].join(',')+']'+(bnds[1]?',['+bnds[1].join(',')+']':'')+')':'undefined';
+        if(cur){cur.local.add(nm);return 'var '+nm+'='+init+';';}
+        vars.add(nm);return nm+'='+init+';';}).join('');
+    } else if(m=line.match(/^CONSTANT\s+(\w+)\s*(?:←|<-|=)\s*(.+)$/i)){ addVar(m[1]); js=m[1]+'='+E(m[2])+';'; }
+    else if(m=line.match(/^FOR\s+(\w+)\s*(?:←|<-)\s*(.+?)\s+TO\s+(.+?)(?:\s+STEP\s+(.+))?$/i)){
+      const v=m[1]; if(types[v]&&!/^(INTEGER|REAL)$/.test(types[v])) throw new Error(L+'Type error: '+v+' is declared as '+types[v]+' but is used as a FOR loop counter. It should be INTEGER.'); forStack.push(v); addVar(v); vars.add('__s'+n); vars.add('__e'+n);
+      js=`for(${v}=(${E(m[2])}),__s${n}=(${m[4]?E(m[4]):1}),__e${n}=(${E(m[3])});__s${n}>0?${v}<=__e${n}:${v}>=__e${n};${v}+=__s${n}){__g();`;
+    }
+    else if(/^NEXT\b/i.test(line)){ const nv=(line.match(/^NEXT\s+(\w+)/i)||[])[1], top=forStack.pop(); if(nv&&top&&nv!==top) throw new Error(L+'NEXT '+nv+' does not match the FOR loop variable '+top+'. It should be NEXT '+top+'.'); js='}'; }
+    else if(m=line.match(/^IF\s+(.+?)(?:\s+THEN)?$/i)) js='if('+E(m[1])+'){';
+    else if(/^THEN$/i.test(line)) js='';
+    else if(/^ELSE$/i.test(line)) js='}else{';
+    else if(/^ENDIF$/i.test(line)) js='}';
+    else if(m=line.match(/^WHILE\s+(.+?)(?:\s+DO)?$/i)) js='while('+E(m[1])+'){__g();';
+    else if(/^ENDWHILE$/i.test(line)) js='}';
+    else if(/^REPEAT$/i.test(line)) js='do{__g();';
+    else if(m=line.match(/^UNTIL\s+(.+)$/i)) js='}while(!('+E(m[1])+'));';
+    else if(m=line.match(/^(?:OUTPUT|PRINT)\s+(.+)$/i)) js='__out('+E(m[1])+');';
+    else if(m=line.match(/^INPUT\s+(.+)$/i)){ const t=idx(m[1].trim()); const base=t.split('[')[0]; if(/^\w+$/.test(t)) addVar(t);
+      js=t+'=__in("'+t+'","'+(types[base]||'')+'");'; }
+    else if(m=line.match(/^(.+?)\s*(?:←|<-)\s*(.+)$/)){ const t=idx(m[1].trim()); let pre='';
+      if(procs.has(t)||funcs.has(t)) throw new Error(L+t+' is a subroutine name, so it can\'t be assigned a value'+(funcs.has(t)?'. Inside a function use RETURN to give back a value.':'.'));
+      if(/^\w+$/.test(t)) addVar(t);
+      else { const b=(t.match(/^(\w+)\[/)||[])[1]; if(b&&!vars.has(b)&&!isLocal(b)){ vars.add(b); pre='if(typeof '+b+'!=="object"||'+b+'===null)'+b+'={};'; } }
+      js=pre+t+'='+((/^\w+$/.test(t)&&types[t]==='INTEGER')?'__int("'+t+'",'+E(m[2])+')':(/^\w+$/.test(t)&&types[t]==='STRING')?'__str("'+t+'",'+E(m[2])+')':E(m[2]))+';'; }
+    else if(m=line.match(/^(\w+)\s*\(.*\)$/)){
+      const shown=restore(line);
+      if(procs.has(m[1])) throw new Error(L+'to run the procedure '+m[1]+' write CALL '+shown+'.');
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION. Its returned value must be used, e.g. Result ← '+shown+' or OUTPUT '+shown+'.');
+      throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    }
+    else throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    body.push(restore(pre+js));
+  });
+  if(caseStack.length) throw new Error('A CASE OF has no ENDCASE.');
+  if(cur) throw new Error(cur.kind+' '+cur.name+' (line '+cur.line+') has no END'+cur.kind+'.');
+  return {code:(vars.size?'var '+[...vars].join(',')+';':'')+body.join('\n'), warnings, localsOf, procs, funcs};
+}
+function runPseudo(src, inputs){
+  const out=[], queue=(inputs||[]).slice(); let t;
+  try{ t=transpile(src); }catch(e){ return {ok:false,out:'',err:e.message,warnings:[],left:queue.length}; }
+  const fmt=v=>v===true?'TRUE':v===false?'FALSE':v===undefined?'(no value)':String(v);
+  const __out=(...a)=>out.push(a.map(fmt).join(''));
+  const __in=(name,type)=>{
+    if(!queue.length) throw new Error('INPUT '+name+' ran but there are no more test inputs — add another line to the Test inputs box.');
+    const v=queue.shift(); out.push('> '+(v===''?'(blank)':v));
+    if(type==='INTEGER'){ if(!/^\s*-?\d+\s*$/.test(v)) throw new Error('Type error: "'+v+'" is not an INTEGER.'); return parseInt(v,10); }
+    if(type==='REAL'){ if(v.trim()===''||isNaN(v)) throw new Error('Type error: "'+v+'" is not a REAL number.'); return Number(v); }
+    if(type==='STRING'||type==='CHAR') return v;
+    return (v.trim()!==''&&!isNaN(v))?Number(v):v;
+  };
+  const __arr=(name,b1,b2)=>{
+    const chk=(k,b,label)=>{if(typeof k==='string'&&/^-?\d+(\.\d+)?$/.test(k)){const n=+k;if(n<b[0]||n>b[1]||n%1!==0)throw new Error('Index '+n+' is outside the bounds of '+label+' ['+b[0]+':'+b[1]+'].');}};
+    const mk=(b,inner,label)=>new Proxy({},{get(o,k){chk(k,b,label);if(inner&&typeof k==='string'&&!(k in o)&&/^-?\d/.test(k))o[k]=inner(+k);return o[k];},set(o,k,v){chk(k,b,label);o[k]=v;return true;}});
+    return b2?mk(b1,r=>mk(b2,null,name+'['+r+', …]'),name):mk(b1,null,name);};
+  const __arr2=()=>new Proxy({},{get:(o,k)=>(k in o)?o[k]:(o[k]={})});
+  let c=0; const __g=()=>{ if(++c>200000) throw new Error('Your loop ran more than 200,000 times — check the loop condition.'); };
+  try{
+    const names=Object.keys(BUILTINS);
+    new Function('__out','__in','__arr2','__arr','__g',...names,t.code)(__out,__in,__arr2,__arr,__g,...names.map(k=>BUILTINS[k]));
+  }catch(e){
+    let msg=e.message;
+    if(e instanceof SyntaxError) msg='Structure error — check every FOR has a NEXT, every IF has an ENDIF, every REPEAT has an UNTIL, every WHILE has an ENDWHILE, and every PROCEDURE/FUNCTION has its END, and every CASE OF has its ENDCASE.';
+    else if(e instanceof RangeError) msg='The program called a subroutine over and over without stopping. Does a subroutine CALL itself?';
+    else if(e instanceof TypeError&&/undefined|null/.test(msg)) msg='An array was used before it was declared, or an index is outside its bounds.';
+    else if(e instanceof ReferenceError){ const v=e.message.replace(' is not defined','');
+      const owner=Object.keys(t.localsOf).find(k=>t.localsOf[k].has(v));
+      msg=owner?`${v} is a LOCAL variable of ${owner}: it only exists inside that subroutine, so it can't be used here. Return it from a FUNCTION, or make it a global variable.`
+               :'A variable or function is used before it exists: '+v+' (check spelling and capital letters).'; }
+    return {ok:false,out:out.join('\n'),err:msg,warnings:t.warnings,left:queue.length};
+  }
+  const o=out.join('\n');
+  if(/NaN|\(no value\)/.test(o)) t.warnings.push('A variable was used before it was given a value — did you forget to initialise it?');
+  return {ok:true,out:o,err:null,warnings:t.warnings,left:queue.length};
+}
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function fb(el,type,html){el.className='fb show '+type; el.innerHTML=html;}
+const store={get(k,d){try{const v=localStorage.getItem('ca0478_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+             set(k,v){try{localStorage.setItem('ca0478_'+k,JSON.stringify(v));}catch(e){}}};
+const norm=s=>String(s).trim().split('\n').map(x=>x.trim()).join('\n');
+function tabKey(e){
+  if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;
+    t.value=t.value.slice(0,s)+'   '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+3;}
+}
+function makeRunner(host,{start,expect,onRun,key,inputs}){
+  const hasIn=inputs!==undefined;
+  host.innerHTML=`<div class="${hasIn?'rgrid':''}"><textarea class="code" spellcheck="false"></textarea>
+    ${hasIn?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+    <div class="row"><button class="btn run">▶ Run</button><button class="btn ghost reset">Reset</button>
+    ${expect!==undefined?`<span class="small">Expected output: <code>${esc(expect).replace(/\n/g,' ↵ ')}</code></span>`:''}</div>
+    <pre class="out">Output appears here</pre><div class="fb"></div>`;
+  const ta=host.querySelector('textarea.code'), it=host.querySelector('textarea.inputs'), out=host.querySelector('.out'), f=host.querySelector('.fb');
+  ta.value=key?store.get('code_'+key,start):start;
+  if(it) it.value=inputs;
+  ta.addEventListener('keydown',tabKey);
+  ta.addEventListener('input',()=>key&&store.set('code_'+key,ta.value));
+  host.querySelector('.reset').onclick=()=>{ta.value=start;if(it)it.value=inputs;key&&store.set('code_'+key,start);out.textContent='Output appears here';f.className='fb';};
+  host.querySelector('.run').onclick=()=>{
+    const ins=it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[];
+    const r=runPseudo(ta.value,ins);
+    out.textContent=((r.out||'')+(r.err?'\nError: '+r.err:'')).trim() || '(no output — did you forget OUTPUT?)';
+    const correct=r.ok && expect!==undefined && norm(r.out.split('\n').filter(l=>!l.startsWith('> ')).join('\n'))===norm(expect);
+    const w=r.warnings.length?'<br>'+r.warnings.map(esc).join('<br>'):'';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run, so it would score 0. '+esc(r.err)+w);
+    else if(expect===undefined) w?fb(f,'warn',w.slice(4)):(f.className='fb');
+    else if(correct) fb(f,'ok','✓ Runs and gives the correct output.'+w);
+    else fb(f,'warn','Runs, but the output doesn\'t match the expected output yet.'+w);
+    onRun&&onRun(r,correct,ta.value,ins);
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ================= Progress nav ================= */
+const sections=[...document.querySelectorAll('section.card')];
+const done=store.get('done',{});
+function drawNav(){$('#stepNav').innerHTML=sections.map((s,i)=>`<a href="#${s.id}" class="${done[s.id]?'done':''}">${i+1}. ${s.dataset.title}</a>`).join('');}
+function markDone(id){done[id]=true;store.set('done',done);drawNav();}
+drawNav();
+
+/* ================= Widgets ================= */
+function tabbed(tabsSel,hostSel,examples,onAll){
+  const ran=new Set();
+  const show=name=>{document.querySelectorAll(tabsSel+' button').forEach(b=>b.classList.toggle('on',b.textContent===name));
+    makeRunner($(hostSel),{start:examples[name].code,inputs:examples[name].inputs,onRun:()=>{ran.add(name);if(ran.size>=Object.keys(examples).length&&onAll)onAll();}});};
+  $(tabsSel).innerHTML=Object.keys(examples).map(k=>`<button>${k}</button>`).join('');
+  document.querySelectorAll(tabsSel+' button').forEach(b=>b.onclick=()=>show(b.textContent));
+  show(Object.keys(examples)[0]);
+}
+/* trace table with typed cells: rows = [[...answers]], headers */
+function traceTable(host,{headers,rows,key,extra}){
+  const sv=store.get('tr_'+key,{});
+  $(host).innerHTML=`<div class="scroll"><table><thead><tr><th>Pass</th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr><td>${ri+1}</td>${r.map((_,ci)=>`<td><input class="cell tc" data-k="${ri}_${ci}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`+
+    (extra||[]).map((e,i)=>`<div class="row"><label>${e[0]} <input class="cell tcx" data-x="${i}" style="width:${e[2]||120}px"></label></div>`).join('');
+  const all=[...document.querySelectorAll(host+' input')];
+  all.forEach(el=>{const k=el.dataset.k??('x'+el.dataset.x);el.value=sv[k]||'';el.oninput=()=>{sv[k]=el.value;store.set('tr_'+key,sv);};});
+  const nz=v=>String(v).trim().replace(/^["']|["']$/g,'').toLowerCase().replace(/\s+/g,' ');
+  return {check(){let ok=0,tot=0;
+    document.querySelectorAll(host+' input.tc').forEach(el=>{const [r,c]=el.dataset.k.split('_').map(Number);tot++;const y=nz(el.value)===nz(rows[r][c]);ok+=y;el.className='cell tc '+(y?'right':'wrong');});
+    document.querySelectorAll(host+' input.tcx').forEach(el=>{const e=extra[+el.dataset.x];tot++;const y=[].concat(e[1]).some(a=>nz(el.value)===nz(a));ok+=y;el.className='cell tcx '+(y?'right':'wrong');});
+    return {ok,tot};}};
+}
+function bugHunt({host,src,bugs,alias,why,fixHost,expect,key,doneId}){
+  const sel=new Set();alias=alias||{};
+  $(host).innerHTML=`<div class="bugcode">${src.split('\n').map((l,i)=>`<div class="bl" data-n="${i+1}"><span class="ln">${i+1}</span>${esc(l)}</div>`).join('')}</div>
+    <div class="row"><button class="btn bchk">Check my ${bugs.length} lines</button><span class="small bcnt">0 selected</span></div><div class="fb" data-bfb></div>`;
+  const box=$(host);
+  box.querySelectorAll('.bl').forEach(el=>el.onclick=()=>{const n=+el.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);el.className='bl'+(sel.has(n)?' sel':'');box.querySelector('.bcnt').textContent=sel.size+' selected';});
+  box.querySelector('.bchk').onclick=()=>{
+    if(sel.size!==bugs.length) return fb(box.querySelector('[data-bfb]'),'warn',`Select exactly ${bugs.length} lines.`);
+    const canon=n=>alias[n]||n, hits=new Set([...sel].map(canon).filter(n=>bugs.includes(n)));
+    const isBug=n=>bugs.includes(canon(n));
+    box.querySelectorAll('.bl').forEach(el=>{const n=+el.dataset.n;el.className='bl'+(sel.has(n)?(isBug(n)?' hit':' miss'):(isBug(n)&&!hits.has(canon(n))?' missed':''));});
+    fb(box.querySelector('[data-bfb]'),hits.size===bugs.length?'ok':'warn',`${hits.size}/${bugs.length} bugs found.<br>`+(hits.size===bugs.length?bugs.map(n=>why[n]).join('<br>'):'Dashed outlines show bugs you missed. Run the code below: the error message is a clue.'));
+  };
+  makeRunner($(fixHost),{start:src,expect,key,onRun:(r,ok)=>ok&&doneId&&markDone(doneId)});
+}
+
+/* ================= Exam-question engine ================= */
+const after=c=>c.split('// Your code below')[1]??c;
+const TL=r=>r.out.split('\n').filter(l=>l.startsWith('#T|')).map(l=>l.slice(3));
+const ML=r=>r.out.split('\n').filter(l=>!l.startsWith('#T|')&&!l.startsWith('> ')&&l.trim());
+const lastMsg=r=>{const m=ML(r);return m[m.length-1]||'';};
+const hasNum=(l,n)=>new RegExp('(^|[^\\d.])'+String(n).replace('.','\\.')+'(?![\\d])').test(l);
+const numsIn=lines=>{const a=[];lines.forEach(l=>(l.match(/-?\d+(\.\d+)?/g)||[]).forEach(x=>a.push(+x)));return a;};
+const inOrder=(lines,nums)=>{let k=0;for(const x of numsIn(lines)){if(k<nums.length&&x===nums[k])k++;}return k===nums.length;};
+const afterInputs=r=>{const L=r.out.split('\n');let li=-1;L.forEach((l,i)=>{if(l.startsWith('> '))li=i;});return L.slice(li+1).filter(l=>l.trim()&&!l.startsWith('#T|'));};
+const loops=c=>(after(c).match(/^\s*(FOR|WHILE|REPEAT)\b/gim)||[]).length;
+const adj=(a,op)=>new RegExp(a+'\\[\\s*(\\w+)\\s*\\]\\s*'+op+'\\s*'+a+'\\[\\s*\\1\\s*\\+\\s*1\\s*\\]|'+a+'\\[\\s*(\\w+)\\s*\\+\\s*1\\s*\\]\\s*'+(op==='>'?'<':'>')+'\\s*'+a+'\\[\\s*\\2\\s*\\]');
+const tempSwap=a=>new RegExp('(\\w+)\\s*(←|<-)\\s*'+a+'\\[\\s*\\w+\\s*(\\+\\s*1\\s*)?\\][\\s\\S]*?'+a+'\\[[^\\]]+\\]\\s*(←|<-)\\s*\\1\\b');
+const flagInside=c=>{const a=after(c),rp=a.search(/^\s*(REPEAT|WHILE)\b/im),f=a.search(/Swap\w*\s*(←|<-)\s*FALSE/i);return rp>=0&&f>rp;};
+const passesOK=c=>(flagInside(c)&&/Swap\w*\s*(←|<-)\s*TRUE/i.test(c))||(after(c).match(/^\s*FOR\b/gim)||[]).length>=2;
+const notFound=r=>/not\s*(been\s*)?found|not in|no booking|isn'?t (in|there)|does not exist|doesn'?t exist|none/i.test(lastMsg(r));
+const foundAt=n=>r=>{const l=lastMsg(r);return hasNum(l,n)&&!/not|none/i.test(l)&&!ML(r).some(x=>/not\s*found/i.test(x));};
+const chScore=store.get('ch',{});
+/* run one examiner test: optional pre (replaces the set-up above "// Your code below"), fixed RANDOM values (rand) or a RANDOM sweep */
+function runT(code,t){
+  let src=code,P=0,M=0;
+  if(t.pre!==undefined){const k=code.indexOf('// Your code below');const body=k>=0?code.slice(k+'// Your code below'.length):code;
+    M=k>=0?code.slice(0,k).split('\n').length:1;P=t.pre.split('\n').length;src=t.pre+'\n'+body;}
+  const full=src+(t.h?'\n'+t.h:''),old=BUILTINS.RANDOM;
+  const one=rv=>{if(rv!==undefined){let i=0;BUILTINS.RANDOM=typeof rv==='number'?()=>rv:()=>rv[i++%rv.length];}
+    try{return runPseudo(full,t.in||[]);}finally{BUILTINS.RANDOM=old;}};
+  let r;
+  if(t.sweep){const vals=[];let bad=null;for(let i=0;i<=t.sweep;i++){const x=one(i/t.sweep);if(!x.ok){bad=x;break;}vals.push(...TL(x));}
+    r=bad||{ok:true,out:'',err:null,warnings:[],left:0,vals};}
+  else r=one(t.rand);
+  if(r.err&&t.pre!==undefined)r.err=r.err.replace(/Line (\d+)/g,(m,n)=>{n=+n;return n<=P?'(test set-up)':'Line '+(n-P-1+M);});
+  return r;
+}
+function examQ(host,c){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="ch${c.id}">
+  <div class="row" style="margin:0"><h3>${c.title}</h3><span class="badge">${c.marks} mark${c.marks>1?'s':''}</span></div>
+  <div class="q" style="border-color:var(--brand)">${c.q}</div>
+  <div class="${c.inputs!==undefined?'rgrid':''}"><textarea class="code" spellcheck="false" style="min-height:${c.h||230}px"></textarea>
+   ${c.inputs!==undefined?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+  <div class="row"><button class="btn ghost run">▶ Run</button><button class="btn mark">✓ Mark my answer</button><button class="btn ghost reset">Reset</button></div>
+  <pre class="out">Output appears here</pre><div class="fb"></div>
+  <b>Examiner tests</b><ul class="checks tests">${c.tests.map((t,j)=>`<li data-t="${j}">${t.d}</li>`).join('')}</ul>
+  <b>Mark points</b> <span class="small">(1 mark each, max ${c.marks})</span><ul class="checks pts">${c.points.map((p,j)=>`<li data-k="${j}">${p[0]}</li>`).join('')}</ul>
+  <div class="row"><button class="btn ghost showModel" disabled>Show model answer</button><span class="small">unlocks after you mark your answer</span></div>
+  <div class="model"><pre class="code">${esc(c.model)}</pre>${c.tip?`<div class="task">${c.tip}</div>`:''}</div></div>`);
+  const box=document.getElementById('ch'+c.id), ta=box.querySelector('textarea.code'), it=box.querySelector('textarea.inputs'),
+        out=box.querySelector('.out'), f=box.querySelector('.fb'), btn=box.querySelector('.showModel');
+  ta.value=store.get('code_'+c.id,c.start); if(it) it.value=c.inputs;
+  ta.addEventListener('keydown',tabKey); ta.addEventListener('input',()=>store.set('code_'+c.id,ta.value));
+  box.querySelector('.reset').onclick=()=>{ta.value=c.start;if(it)it.value=c.inputs;store.set('code_'+c.id,c.start);out.textContent='Output appears here';f.className='fb';box.querySelectorAll('.checks li').forEach(l=>l.className='');};
+  box.querySelector('.run').onclick=()=>{const r=runPseudo(ta.value,it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[]);
+    out.textContent=((r.out||'')+(r.err?'\nError: '+r.err:'')).trim()||'(no output — did you forget OUTPUT?)';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run. '+esc(r.err)); else f.className='fb';};
+  box.querySelector('.mark').onclick=()=>{
+    btn.disabled=false;
+    const blank=ta.value.trim()===c.start.trim();
+    const res=c.tests.map(t=>{const r=runT(ta.value,t);return {r,ok:!blank&&r.ok&&(t.h||t.sweep||r.left===0)&&t.ok(r)};});
+    const R=res.map(x=>x.ok);
+    res.forEach((x,j)=>box.querySelector(`[data-t="${j}"]`).className=x.ok?'y':'n');
+    const pts=c.points.map(p=>{try{return !blank&&!!p[1](ta.value,R,res);}catch(e){return false;}});
+    pts.forEach((y,j)=>box.querySelector(`[data-k="${j}"]`).className=y?'y':'n');
+    const sc=Math.min(c.marks,pts.filter(Boolean).length); chScore[c.id]=sc; store.set('ch',chScore);
+    const broken=res.find(x=>!x.r.ok), unused=res.some(x=>x.r.ok&&x.r.left>0);
+    fb(f,sc===c.marks?'ok':'warn',`Score: ${sc}/${c.marks}. Tests passed: ${R.filter(Boolean).length}/${R.length}.`+
+      (blank?'<br>You haven\'t written anything yet.':'')+
+      (broken&&!blank?'<br>A test did not run: '+esc(broken.r.err):'')+(unused?'<br>Some inputs were left unused: does your program ask for every input?':'')+
+      (()=>{if(blank||sc===c.marks||!c.diag)return '';try{const d=c.diag(res,R,ta.value);return d?'<br><b>Coach:</b> '+d:'';}catch(e){return '';}})());
+    c.after&&c.after();refreshMT&&refreshMT();
+  };
+  btn.onclick=()=>box.querySelector('.model').classList.toggle('show');
+}
+function written(host,{id,q,marks,minWords,points,note}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="w${id}">
+    <div class="row" style="margin:0"><h3>${q.title}</h3><span class="badge">${marks} mark${marks>1?'s':''}</span></div>
+    <div class="q" style="border-color:var(--brand)">${q.text}</div>
+    <textarea class="note" style="min-height:110px" placeholder="Write your answer as you would on paper…"></textarea>
+    <div class="row"><button class="btn reveal" disabled>Mark it with the mark scheme</button><span class="small wc"></span></div>
+    <div class="ms"><p><b>Tick each point your answer clearly makes</b> (max ${marks}):</p>${points.map(p=>`<label><input type="checkbox"> ${p}</label>`).join('')}${note?`<p class="small">${note}</p>`:''}<div class="fb"></div></div></div>`);
+  const box=document.getElementById('w'+id), ta=box.querySelector('textarea'), rv=box.querySelector('.reveal'), wc=box.querySelector('.wc'), ms=box.querySelector('.ms');
+  ta.value=store.get('w_'+id,'');
+  const upd=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n<minWords?`${n} words — write at least ${minWords} first`:`${n} words`;rv.disabled=n<minWords;};
+  ta.oninput=()=>{store.set('w_'+id,ta.value);upd();};upd();
+  rv.onclick=()=>ms.classList.add('show');
+  ms.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{const n=Math.min(marks,[...ms.querySelectorAll('input')].filter(x=>x.checked).length);
+    chScore['w'+id]=n;store.set('ch',chScore);fb(ms.querySelector('.fb'),n===marks?'ok':'warn',`You award yourself ${n}/${marks}.`);refreshMT&&refreshMT();});
+}
+let refreshMT=null;
+function markTable(sel,parts){ // parts: [[key,label,max]]
+  refreshMT=()=>{const tot=parts.reduce((s,[k])=>s+(chScore[k]||0),0),max=parts.reduce((s,p)=>s+p[2],0);
+    $(sel).innerHTML=parts.map(([k,l,m])=>{const v=chScore[k];return `<tr class="${v===undefined?'':v>=m?'full':'part'}"><td>${l}</td><td>${m}</td><td>${v??'–'}</td></tr>`;}).join('')+`<tr><td><b>Total</b></td><td><b>${max}</b></td><td><b>${tot}</b></td></tr>`;};
+  refreshMT();
+}
+function quiz(Q,host,btn,fbSel,doneId){
+  $(host).innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}</div>`).join('');
+  $(btn).onclick=()=>{let s=0,a=0;Q.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);if(c)a++;
+    document.querySelectorAll(`input[name=q${i}]`).forEach(r=>r.parentElement.className='opt'+(+r.value===q[2]?' right':(r.checked?' wrong':'')));if(c&&+c.value===q[2])s++;});
+    if(a<Q.length)return fb($(fbSel),'warn',`Answer all ${Q.length} first.`);store.set('quiz',s);fb($(fbSel),s>=Q.length-1?'ok':'warn',`${s}/${Q.length}.`);doneId&&markDone(doneId);};
+}
+function reflect(topics,summaryFn){
+  const conf=store.get('conf',{});
+  $('#lights').innerHTML=topics.map(m=>`<div class="tl"><span>${m}</span><div class="lights" data-m="${m}"><button class="r" data-v="red" aria-label="Not yet"></button><button class="a" data-v="amber" aria-label="Getting there"></button><button class="g" data-v="green" aria-label="Confident"></button></div></div>`).join('')+'<p class="small">red = not yet · amber = getting there · green = confident</p>';
+  const draw=()=>document.querySelectorAll('.lights').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',conf[g.dataset.m]===b.dataset.v)));
+  document.querySelectorAll('.lights button').forEach(b=>b.onclick=()=>{conf[b.parentElement.dataset.m]=b.dataset.v;store.set('conf',conf);draw();});draw();
+  $('#reflectNote').value=store.get('reflect','');$('#reflectNote').oninput=e=>store.set('reflect',e.target.value);
+  $('#copySummary').onclick=()=>{const txt=summaryFn()+`\nExit ticket: ${store.get('quiz','not done')}\nConfidence: ${topics.map(m=>m+'='+(conf[m]||'-')).join(', ')}\nStill tricky: ${$('#reflectNote').value||'-'}`;
+    const ok=()=>fb($('#sumFb'),'ok','Copied — paste it where your teacher asks.');
+    (navigator.clipboard?navigator.clipboard.writeText(txt).then(ok):Promise.reject()).catch(()=>fb($('#sumFb'),'warn','<pre style="white-space:pre-wrap;margin:0">'+esc(txt)+'</pre>'));};
+}
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+
+
+/* ===== Strength tracker config ===== */
+const SKN={vn:'Von Neumann & components',reg:'Registers',bus:'Buses',fde:'Fetch–decode–execute',perf:'Cores, cache & clock',iset:'Instruction set',emb:'Embedded systems',write:'Exam writing'};
+const SKTIP={vn:'Instructions and data are stored together in RAM. The CU controls the cycle; the ALU does arithmetic and logic.',reg:'PC = address of the NEXT instruction. MAR = an address. MDR = data or an instruction. CIR = the current instruction. ACC = a result.',
+ bus:'Address bus: addresses. Data bus: data and instructions. Control bus: signals such as read and write.',fde:'PC → MAR (address bus) → read signal (control bus) → MDR (data bus) → CIR, PC + 1 → CU decodes → ALU/ACC execute.',
+ perf:'More cores: more instructions at the same time. Bigger cache: waits less often for RAM. Faster clock: more cycles each second.',iset:'The list of all the commands (machine code) a CPU can process.',
+ emb:'Embedded = one dedicated function (washing machine, car, alarm). General purpose = many functions (PC, laptop).',write:'Name the register or bus in every sentence.'};
+const SKA={st:'#s1',sim:'#s3',emb:'#s4',upg:'#s4',ln:'#s2',X12:'#ordX12'};
+const SKREG={X11:['vn',5],X12:['fde',4],X1:['reg',4],X2:['vn',5],wX3:['fde',4],X4:['bus',3],wX5:['perf',3],X6:['vn',1],wX7a:['emb',1],X7b:['emb',2],wX8:['iset',2],wX9:['vn',2],X10:['fde',6]};
+const skLog=store.get('sk',{});
+function logSk(k,s,got,max){skLog[k]=[s,got,max];store.set('sk',skLog);renderStrengths();}
+const skAnchor=k=>{const q=k.split(':')[0];const m=(typeof SKA!=='undefined'?SKA:{})[q];if(m)return m;for(const pre of ['cl','mc','nq','']){if(document.getElementById(pre+q))return '#'+pre+q;}return null;};
+const skTitle=a=>{const el=document.querySelector(a);const h=el&&(el.querySelector('h3')||el.querySelector('h2'));return h?h.textContent.replace(/\d+ marks?$/,'').trim():a;};
+function skStats(){const t={};Object.keys(SKN).forEach(k=>t[k]={g:0,m:0,miss:new Set()});
+  Object.entries(skLog).forEach(([k,[s,g,m]])=>{if(!t[s])return;t[s].g+=g;t[s].m+=m;if(g<m){const a=skAnchor(k);if(a)t[s].miss.add(a);}});
+  Object.entries(SKREG).forEach(([k,[s,m]])=>{if(chScore[k]!==undefined){t[s].g+=chScore[k];t[s].m+=m;if(chScore[k]<m){const a=skAnchor(k);if(a)t[s].miss.add(a);}}});
+  Object.values(t).forEach(x=>{});
+  return Object.keys(SKN).map(k=>{const x=t[k],p=x.m?Math.round(100*x.g/x.m):null;return {k,g:x.g,m:x.m,p,miss:[...x.miss],lv:p===null?'none':p>=80?'strong':p>=50?'dev':'focus'};});}
+const SKLV={strong:'Strong',dev:'Developing',focus:'Focus',none:'Not tried'};
+function skHTML(){const st=skStats(),tried=st.filter(x=>x.m>0);
+  const strong=tried.filter(x=>x.lv==='strong').sort((a,b)=>b.p-a.p||b.m-a.m).slice(0,3);
+  const focus=tried.filter(x=>x.lv!=='strong'&&x.m>=2).sort((a,b)=>a.p-b.p||b.m-a.m).slice(0,2);
+  return (tried.length?`<div class="skcards"><div><h4>Strengths</h4>${strong.length?strong.map(x=>`<div><b>${SKN[x.k]}</b> ${x.p}%</div>`).join(''):'<span class="small">Keep going: nothing at 80%+ yet.</span>'}</div>
+   <div><h4>Focus next</h4>${focus.length?focus.map(x=>`<div><b>${SKN[x.k]}</b> ${x.p}%<div class="small">${SKTIP[x.k]}</div>${x.miss.slice(0,3).map(a=>`<div class="small">Revisit: <a href="${a}">${skTitle(a)}</a></div>`).join('')}</div>`).join(''):'<span class="small">No weak spots yet. Keep going!</span>'}</div></div>`
+   :'<p class="small">Your profile builds as you sort, match, order and mark questions.</p>')+
+   st.map(x=>`<div class="skrow lv-${x.lv}"><span>${SKN[x.k]}</span><div class="skbar"><i style="width:${x.p||0}%"></i></div><b>${x.p===null?'–':x.p+'%'}</b><em>${SKLV[x.lv]}</em></div>`).join('');}
+function renderStrengths(){const h=skHTML();['#strengthMain','#strengthDrawer'].forEach(s=>{const el=$(s);if(el)el.innerHTML=h;});
+  const n=skStats().filter(x=>x.m>0).length;const b=$('#skBtn span');if(b)b.textContent=n+'/'+Object.keys(SKN).length;}
+function skSummary(){return skStats().filter(x=>x.m>0).map(x=>`${SKN[x.k]} ${x.p}% (${SKLV[x.lv].replace(/[^\w ]/g,'').trim()})`).join('; ')||'none yet';}
+document.body.insertAdjacentHTML('beforeend','<button class="skfab" id="skBtn">My strengths<span>0/'+Object.keys(SKN).length+'</span></button><div class="skpanel" id="skPanel"><div class="skhead"><b>My strength profile</b><button id="skClose">Close</button></div><div id="strengthDrawer"></div></div>');
+$('#skBtn').onclick=()=>{$('#skPanel').classList.toggle('show');renderStrengths();};$('#skClose').onclick=()=>$('#skPanel').classList.remove('show');
+document.addEventListener('click',e=>{if(e.target.closest('#skPanel a'))$('#skPanel').classList.remove('show');});
+
+
+function clsQ(host,{id,title,marks,q,items,opts,reason}){
+  const sv=store.get('cq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="cl${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${marks} marks</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${items.map((it,i)=>`<div class="clsrow"><label>${it[0]}</label><select class="cell" data-i="${i}"><option value="">— choose —</option>${opts.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>${reason?`<input class="cell" data-r="${i}" placeholder="justify briefly…" style="grid-column:1/-1">`:''}<span class="small why" data-x="${i}"></span></div>`).join('')}
+   <div class="row"><button class="btn cqchk">Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#cl'+id);
+  box.querySelectorAll('select,input').forEach(el=>{const k=el.dataset.i!==undefined?'s'+el.dataset.i:'r'+el.dataset.r;el.value=sv[k]||'';el.oninput=el.onchange=()=>{sv[k]=el.value;store.set('cq_'+id,sv);};});
+  box.querySelector('.cqchk').onclick=()=>{let s=0,blank=0;items.forEach((it,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`),v=sel.value,r=reason?box.querySelector(`input[data-r="${i}"]`).value.trim():'';
+    if(v===''){blank++;return;}const okC=+v===it[1],okR=!reason||it[2].test(r);const ok=okC&&okR;s+=ok;sel.className='cell '+(ok?'right':'wrong');
+    box.querySelector(`[data-x="${i}"]`).innerHTML=ok?'✓ '+it[3]:(!okC?'✗ It is <b>'+opts[it[1]]+'</b>. ':'✗ Right choice, but the justification needs more. ')+it[3];});
+    if(blank)return fb(box.querySelector('.fb'),'warn','Answer every part first.');
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===marks?'ok':'warn',`Score: ${s}/${marks}.`);refreshMT&&refreshMT();};
+}
+function mcQ(host,{id,title,q,opts,ans,why}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="mc${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">1 mark</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${opts.map((o,j)=>`<label class="opt"><input type="radio" name="mc${id}" value="${j}">${o}</label>`).join('')}<div class="row"><button class="btn mcchk">Mark</button></div><div class="fb"></div></div>`);
+  const box=$('#mc'+id);box.querySelector('.mcchk').onclick=()=>{const c=box.querySelector('input:checked');if(!c)return fb(box.querySelector('.fb'),'warn','Tick one box first.');
+    const ok=+c.value===ans;box.querySelectorAll('.opt').forEach((l,j)=>l.className='opt'+(j===ans?' right':(l.querySelector('input').checked?' wrong':'')));
+    chScore[id]=ok?1:0;store.set('ch',chScore);fb(box.querySelector('.fb'),ok?'ok':'bad',(ok?'Correct. ':'Not this one. ')+why);refreshMT&&refreshMT();};
+}
+function nameQ(host,{id,title,q,groups}){
+  const sv=store.get('nq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="nq${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${groups.reduce((s,g)=>s+g.n,0)} marks</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${groups.map((g,gi)=>`<p><b>${g.label}</b></p>`+Array.from({length:g.n},(_,k)=>`<div class="clsrow"><label>${k+1}</label><input class="cell" data-k="${gi}_${k}" autocomplete="off"><span class="small why" data-x="${gi}_${k}"></span></div>`).join('')).join('')}
+   <div class="row"><button class="btn nqchk">Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#nq'+id);box.querySelectorAll('input').forEach(el=>{el.value=sv[el.dataset.k]||'';el.oninput=()=>{sv[el.dataset.k]=el.value;store.set('nq_'+id,sv);};});
+  box.querySelector('.nqchk').onclick=()=>{let s=0;groups.forEach((g,gi)=>{const used=new Set();for(let k=0;k<g.n;k++){const el=box.querySelector(`[data-k="${gi}_${k}"]`),v=el.value.trim();
+      const fam=g.fams.findIndex(f=>f.test(v));const ok=v!==''&&fam>=0&&!used.has(fam);if(ok)used.add(fam);s+=ok;el.className='cell '+(ok?'right':'wrong');
+      box.querySelector(`[data-x="${gi}_${k}"]`).innerHTML=ok?'✓':(v===''?'':fam>=0?'✗ The same example as one above: give a different one.':'✗ '+g.hint);}});
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===groups.reduce((t,g)=>t+g.n,0)?'ok':'warn',`Score: ${s}/${groups.reduce((t,g)=>t+g.n,0)}.`);refreshMT&&refreshMT();};
+}
+
+
+/* ===== 1 Starter ===== */
+const TF=[['The PC holds the address of the next instruction.',1,'reg','True. That is why it is incremented during the fetch.'],
+ ['The PC holds the instruction that is currently being executed.',0,'reg','False. The current instruction is in the CIR. The PC holds the address of the next one.'],
+ ['The MAR holds the address of the memory location to be read from or written to.',1,'reg','True.'],
+ ['The MDR holds a memory address.',0,'reg','False. The MDR holds data or an instruction. The MAR holds the address.'],
+ ['The data bus carries memory addresses to RAM.',0,'bus','False. Addresses travel on the address bus. The data bus carries data and instructions.'],
+ ['The control bus carries signals such as read and write.',1,'bus','True.'],
+ ['The control unit carries out calculations.',0,'vn','False. The ALU carries out arithmetic and logic. The CU controls the fetch, decode and execute steps.'],
+ ['The accumulator stores the result of a calculation.',1,'reg','True.'],
+ ['In a Von Neumann computer, instructions and data are stored together in RAM.',1,'vn','True. This is the key idea of Von Neumann architecture.'],
+ ['The microprocessor in a washing machine is a general purpose computer.',0,'emb','False. It performs one dedicated function, so it is an embedded system.']];
+const tfv=store.get('tf',{});
+$('#tfGrid').innerHTML=TF.map((t,i)=>`<div class="tf" data-i="${i}"><p>${i+1}. ${t[0]}</p><div class="bt"><button data-v="1">True</button><button data-v="0">False</button></div><div class="why"></div></div>`).join('');
+function tfDraw(){let n=0,ok=0;document.querySelectorAll('#tfGrid .tf').forEach(el=>{const i=+el.dataset.i,v=tfv[i];if(v===undefined)return;n++;const good=v===TF[i][1];ok+=good;
+  el.className='tf '+(good?'ok':'no');el.querySelector('.why').innerHTML=(good?'✓ ':'✗ ')+TF[i][3];});
+  $('#tfN').textContent=n+'/10';$('#tfOK').textContent=ok;
+  if(n===10){fb($('#tfFb'),ok>=8?'ok':'warn',`${ok}/10. `+(ok===10?'No traps caught you!':'Remember the traps you fell into: they are the ones examiners use.'));markDone('s1');}}
+document.querySelectorAll('#tfGrid button').forEach(b=>b.onclick=()=>{const el=b.closest('.tf'),i=+el.dataset.i;if(tfv[i]!==undefined)return;tfv[i]=+b.dataset.v;store.set('tf',tfv);
+  logSk('st:'+i,TF[i][2],tfv[i]===TF[i][1]?1:0,1);tfDraw();});
+tfDraw();
+
+/* ===== Architecture diagram ===== */
+const PARTS={CU:'Control unit (CU): controls the fetch, decode and execute steps. It decodes the instruction in the CIR and sends control signals.',ALU:'Arithmetic logic unit (ALU): carries out arithmetic (e.g. ADD) and logic operations (e.g. comparisons).',
+ PC:'Program counter (PC): holds the address of the next instruction. It is incremented during the fetch.',MAR:'Memory address register (MAR): holds the address that is about to be used in RAM (read from or written to).',
+ MDR:'Memory data register (MDR): holds the data or instruction just read from RAM, or about to be written to RAM.',CIR:'Current instruction register (CIR): holds the instruction that is being decoded and executed.',
+ ACC:'Accumulator (ACC): holds the result of a calculation from the ALU.',Cache:'Cache: a small, fast store in the CPU for instructions and data that are used often, so the CPU waits less often for RAM.',
+ ABUS:'Address bus: carries the address of the location in RAM.',DBUS:'Data bus: carries the data or the instruction between RAM and the CPU.',CBUS:'Control bus: carries signals, such as a read signal or a write signal.',
+ RAM:'RAM: holds the instructions and the data that will be fetched. In Von Neumann architecture they are stored together.'};
+function makeArch(host,pre){$(host).innerHTML=`<div class="arch">
+  <div class="cpubox"><h4><span>CPU</span><span class="small" id="${pre}cpuMsg"></span></h4>
+   <div class="unitrow"><div class="unit" data-p="CU" id="${pre}CU">CU</div><div class="unit" data-p="ALU" id="${pre}ALU">ALU</div></div>
+   <div class="regs5">${['PC','MAR','MDR','CIR','ACC'].map(r=>`<div class="reg" data-p="${r}" id="${pre}${r}">${r}<b id="${pre}v${r}"></b></div>`).join('')}<div class="unit" data-p="Cache" id="${pre}Cache">Cache</div></div></div>
+  <div class="busv"><div class="bus" data-p="ABUS" id="${pre}ABUS">Address bus</div><div class="bus" data-p="DBUS" id="${pre}DBUS">Data bus</div><div class="bus" data-p="CBUS" id="${pre}CBUS">Control bus</div></div>
+  <div class="rambox" data-p="RAM"><h4><span>RAM</span><span class="small">address · contents</span></h4><table class="ramtbl" id="${pre}ram"></table></div></div>`;}
+const RAM0={100:'LDA 200',101:'ADD 201',102:'STO 202',103:'END',200:'7',201:'5',202:'0'};
+function drawRam(pre,ram,hot){$('#'+pre+'ram').innerHTML=Object.keys(ram).map(a=>`<tr class="${+a===hot?'hot':''}" data-a="${a}"><td>${a}</td><td>${ram[a]}</td></tr>`).join('');}
+makeArch('#archLearn','L');drawRam('L',RAM0,null);
+const lnSeen=store.get('lnSeen',{});
+document.querySelectorAll('#archLearn [data-p]').forEach(el=>el.onclick=e=>{e.stopPropagation();const p=el.dataset.p;lnSeen[p]=1;store.set('lnSeen',lnSeen);
+  document.querySelectorAll('#archLearn .hot').forEach(x=>x.classList.remove('hot'));el.classList.add('hot','seen');$('#learnInfo').innerHTML=PARTS[p]+`<div class="small">Explored ${Object.keys(lnSeen).length}/${Object.keys(PARTS).length}</div>`;
+  if(Object.keys(lnSeen).length===Object.keys(PARTS).length)markDone('s2');});
+
+/* ===== 3 Be the CPU ===== */
+makeArch('#archSim','S');
+const PROGS={A:{name:'Program A',ram:{100:'LDA 200',101:'ADD 201',102:'STO 202',103:'END',200:'7',201:'5',202:'0'}},
+ B:{name:'Program B',ram:{100:'LDA 201',101:'ADD 200',102:'STO 200',103:'END',200:'6',201:'9',202:'0'}}};
+const OPN={LDA:'load the value stored at address @ into the ACC',ADD:'add the value stored at address @ to the ACC',STO:'store the value in the ACC at address @'};
+const dec=ins=>{const [op,a]=ins.split(' ');return `${ins} means: ${OPN[op].replace('@',a)}.`;};
+const exe=ins=>{if(!ins)return 'Execute: the instruction is carried out';const [op,a]=ins.split(' ');
+  return op==='LDA'?`Execute: the value at address ${a} is fetched and loaded into the ACC`:op==='ADD'?`Execute: the ALU adds the value at address ${a} to the ACC, and the result is stored in the ACC`:`Execute: the value in the ACC is written back to RAM at address ${a}, using the MAR and MDR`;};
+const FET=['The PC holds the address of the next instruction','The address is copied into the MAR and sent along the address bus','The control bus sends a read signal to RAM','The instruction is sent along the data bus and stored in the MDR','The instruction is copied from the MDR into the CIR','The PC is incremented so it holds the address of the following instruction','The CU decodes the instruction in the CIR'];
+const TRAPS=[['The PC is copied into the MDR','Trap! The address goes from the PC into the MAR (an address register), not the MDR.'],['The ALU decodes the instruction','Trap! The CU decodes the instruction. The ALU does the arithmetic and logic.'],['The MDR sends the address to RAM','Trap! Addresses come from the MAR and travel on the address bus. The MDR holds data.']];
+const HINT=['First: where is the address of the next instruction held?','The address has to be sent to RAM. Which register holds an address?','RAM needs to know whether to read or write.','RAM sends the instruction back. Which bus, and which register receives it?','The instruction moves to the register that holds the current instruction.','Before decoding, the PC is made ready for the next instruction.','Now the instruction has to be understood. Which unit does that?','Finally the instruction is carried out.'];
+let sim,prog='A',demoT=null;const simBest=store.get('simBest',{});
+function busShow(a,d,c){[['ABUS',a,'bmA'],['DBUS',d,'bmD'],['CBUS',c,'bmC']].forEach(([id,v,el])=>{const e=$('#'+el);if(v!==undefined){e.textContent=v;e.parentElement.classList.remove('flash');void e.offsetWidth;e.parentElement.classList.add('flash');}});}
+function simInit(){clearTimeout(demoT);const P=PROGS[prog];sim={ram:{...P.ram},pc:100,mar:'',mdr:'',cir:'',acc:'',i:0,step:0,first:true,demo:false};
+  ['PC','MAR','MDR','CIR','ACC'].forEach(r=>$('#Sv'+r).textContent='');$('#SvPC').textContent=100;['bmA','bmD','bmC'].forEach(i=>$('#'+i).textContent='–');
+  $('#simLog').textContent=`> ${P.name} loaded at address 100. PC = 100\n`;document.querySelectorAll('#archSim .hot').forEach(x=>x.classList.remove('hot'));
+  $('#predQ').innerHTML=`Before you start: predict the value that ${P.name} will store in RAM. Read the program in RAM first. <input class="cell" id="predIn" style="width:80px" inputmode="numeric" value="${store.get('pred'+prog,'')}">`;
+  $('#predIn').oninput=e=>store.set('pred'+prog,e.target.value);$('#simFb').className='fb';simRender();}
+function hot(ids){document.querySelectorAll('#archSim .hot').forEach(x=>x.classList.remove('hot'));ids.forEach(id=>{const el=$('#S'+id);if(el)el.classList.add('hot');});}
+function setReg(r,v){sim[r.toLowerCase()]=v;$('#Sv'+r).textContent=v;}
+function simRender(){
+  if(sim.i>=3){$('#simInstr').textContent='Program finished';$('#simStage').textContent='DONE';$('#simSteps').innerHTML='';drawRam('S',sim.ram,sim.lastStore);return;}
+  $('#simInstr').textContent=`Instruction ${sim.i+1} of 3`;$('#simStage').textContent=sim.step<6?'FETCH':sim.step===6?'DECODE':'EXECUTE';
+  let opts=FET.map((t,k)=>({t,k})).filter(o=>o.k>=sim.step);opts.push({t:exe(sim.cir),k:7});
+  opts=opts.concat(TRAPS.map((t,k)=>({t:t[0],k:'T'+k})));opts.sort(()=>Math.random()-.5);
+  $('#simSteps').innerHTML=opts.map(o=>`<button data-k="${o.k}" ${sim.demo?'disabled':''}>${o.t}</button>`).join('');
+  document.querySelectorAll('#simSteps button').forEach(b=>b.onclick=()=>simPick(b));
+  drawRam('S',sim.ram,sim.step>=2&&sim.step<=4?+sim.mar:null);}
+function simPick(b){const k=b.dataset.k;
+  if(String(k)!==String(sim.step<7?sim.step:7)){sim.first=false;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    fb($('#simFb'),'warn',k[0]==='T'?TRAPS[+k[1]][1]:'Not yet. '+HINT[sim.step]);return;}
+  const L=$('#simLog');let msg='';
+  switch(sim.step){
+   case 0:hot(['PC']);msg=`PC = ${sim.pc}`;break;
+   case 1:setReg('MAR',sim.pc);hot(['MAR','ABUS']);busShow(String(sim.pc));drawRam('S',sim.ram,sim.pc);msg=`MAR ← ${sim.pc}; address ${sim.pc} sent on the address bus`;break;
+   case 2:hot(['CBUS']);busShow(undefined,undefined,'READ');msg='Control bus: READ signal';break;
+   case 3:setReg('MDR',sim.ram[sim.pc]);hot(['MDR','DBUS']);busShow(undefined,sim.ram[sim.pc]);msg=`MDR ← "${sim.ram[sim.pc]}" (via the data bus)`;break;
+   case 4:setReg('CIR',sim.mdr);hot(['CIR']);msg=`CIR ← "${sim.mdr}"`;break;
+   case 5:setReg('PC',sim.pc+1);hot(['PC']);msg=`PC ← ${sim.pc}`;break;
+   case 6:hot(['CU','CIR']);msg='CU decodes: '+dec(sim.cir);break;
+   case 7:{const ins=sim.cir,a=+ins.split(' ')[1];
+     if(ins.startsWith('LDA')){setReg('MAR',a);setReg('MDR',sim.ram[a]);setReg('ACC',+sim.ram[a]);hot(['MAR','MDR','ACC','ABUS','DBUS']);busShow(String(a),sim.ram[a],'READ');msg=`MAR ← ${a}; MDR ← ${sim.ram[a]}; ACC ← ${sim.acc}`;}
+     else if(ins.startsWith('ADD')){setReg('MAR',a);setReg('MDR',sim.ram[a]);setReg('ACC',+sim.acc+ +sim.ram[a]);hot(['MAR','MDR','ALU','ACC','ABUS','DBUS']);busShow(String(a),sim.ram[a],'READ');msg=`MAR ← ${a}; MDR ← ${sim.ram[a]}; ALU: ACC ← ${sim.acc}`;}
+     else{setReg('MAR',a);setReg('MDR',sim.acc);sim.ram[a]=String(sim.acc);sim.lastStore=a;hot(['MAR','MDR','ABUS','DBUS','CBUS']);busShow(String(a),String(sim.acc),'WRITE');drawRam('S',sim.ram,a);msg=`MAR ← ${a}; MDR ← ${sim.acc}; control bus: WRITE; RAM[${a}] ← ${sim.acc}`;}}}
+  L.textContent+=`> ${msg}\n`;L.scrollTop=L.scrollHeight;if(!sim.demo)$('#simFb').className='fb';else fb($('#simFb'),'info','<b>Watching:</b> '+(sim.step<7?FET[sim.step]:exe(sim.cir)));
+  if(sim.step<7){sim.step++;simRender();return;}
+  if(!sim.demo){logSk('sim:'+prog+sim.i,'fde',sim.first?1:0,1);simBest[prog+sim.i]=Math.max(simBest[prog+sim.i]||0,sim.first?1:0);store.set('simBest',simBest);}
+  const last=sim.i===2;let extra='';
+  if(last&&!sim.demo){const pv=($('#predIn')||{}).value,val=sim.ram[sim.lastStore];extra=pv===''||pv===undefined?'':(+pv===+val?` Your prediction (${pv}) was right!`:` You predicted ${pv}. Trace the ACC: that's why we run the cycle.`);}
+  if(!sim.demo)fb($('#simFb'),sim.first?'ok':'warn',(sim.first?'✓ Perfect cycle! ':'Cycle complete. ')+`Instruction "${sim.cir}" done.`+(last?` <b>Program finished: RAM[${sim.lastStore}] = ${sim.ram[sim.lastStore]}</b>.${extra}`:' The next cycle starts with the PC.'));
+  L.textContent+=`--- end of cycle ${sim.i+1} ---\n`;sim.i++;sim.step=0;sim.first=true;
+  if(sim.i>=3&&!sim.demo&&Object.keys(simBest).length)markDone('s3');
+  if(sim.demo){sim.demo=false;$('#simSteps').innerHTML='';demoT=setTimeout(()=>{simInit();fb($('#simFb'),'ok','That was one full cycle. The program has been reset: now run it yourself, starting with instruction 1.');$('#simWatch').disabled=false;},1800);return;}
+  simRender();}
+$('#simReset').onclick=()=>simInit();
+$('#simProg').onchange=e=>{prog=e.target.value;simInit();};
+$('#simWatch').onclick=()=>{simInit();sim.demo=true;$('#simWatch').disabled=true;simRender();
+  const tick=()=>{if(!sim.demo)return;const want=String(sim.step<7?sim.step:7);const b=document.querySelector(`#simSteps [data-k="${want}"]`);if(b)simPick(b);if(sim.demo)demoT=setTimeout(tick,1300);};demoT=setTimeout(tick,600);};
+simInit();
+
+/* ===== 4 Performance + embedded ===== */
+const CACHE=[1,2,4,8,16,32];
+function perf(){const c=+$('#pCores').value,ca=CACHE[+$('#pCache').value-1],cl=+$('#pClock').value/10;
+  $('#pvCores').textContent=c;$('#pvCache').textContent=ca+' MB';$('#pvClock').textContent=cl.toFixed(1)+' GHz';
+  const score=cl*(1+0.12*Math.log2(ca))*Math.pow(c,0.8);const max=5*(1+0.12*5)*Math.pow(8,0.8);$('#pMeter').style.width=Math.round(score/max*100)+'%';
+  $('#pInfo').innerHTML=`<b>Cores ${c}</b>: up to ${c} instruction${c>1?'s':''} processed at the same time.<br><b>Cache ${ca} MB</b>: ${ca>=8?'a large cache: the CPU rarely waits for RAM':'a small cache: the CPU waits for RAM more often'}.<br><b>Clock ${cl.toFixed(1)} GHz</b>: ${(cl*1000).toFixed(0)} million cycles each second.`;}
+['#pCores','#pCache','#pClock'].forEach(s=>$(s).oninput=perf);perf();
+const UPG=[['A video editor runs many tasks at once, and the program is written to use several cores at the same time.',0,'More cores: more instructions can be processed at the same time.'],
+ ['The CPU keeps waiting for the same instructions and data to arrive from RAM.',1,'A larger cache: frequently used instructions and data are kept in the CPU, so it waits less often for RAM.'],
+ ['An old program can only use one core. Each instruction needs to be processed faster.',2,'A faster clock: more cycles each second, so each instruction is processed sooner.'],
+ ['A phone upgrades from 4 cores to 8 cores. Will every app run twice as fast?',3,'No: a program only benefits if it is written to use several cores at the same time.']];
+const upv=store.get('upg',{});
+$('#upgHost').innerHTML=UPG.map((u,i)=>`<div class="tf" data-i="${i}"><p>${i+1}. ${u[0]}</p><div class="bt">${(i<3?['More cores','Bigger cache','Faster clock']:['Yes','No']).map((o,j)=>`<button data-v="${i<3?j:(j===1?3:9)}">${o}</button>`).join('')}</div><div class="why"></div></div>`).join('');
+function upDraw(){let n=0,ok=0;document.querySelectorAll('#upgHost .tf').forEach(el=>{const i=+el.dataset.i,v=upv[i];if(v===undefined)return;n++;const g=v===UPG[i][1];ok+=g;
+  el.className='tf '+(g?'ok':'no');el.querySelector('.why').innerHTML=(g?'✓ ':'✗ ')+UPG[i][2];});
+  if(n===UPG.length)fb($('#upgFb'),ok>=3?'ok':'warn',`${ok}/${UPG.length}. Exam tip: when asked about performance, give more than one factor.`);}
+document.querySelectorAll('#upgHost button').forEach(b=>b.onclick=()=>{const el=b.closest('.tf'),i=+el.dataset.i;if(upv[i]!==undefined)return;upv[i]=+b.dataset.v;store.set('upg',upv);
+  logSk('upg:'+i,'perf',upv[i]===UPG[i][1]?1:0,1);upDraw();});
+upDraw();
+const EMB=[['Washing machine',1],['Laptop',0],['Car engine management',1],['Security alarm system',1],['Desktop PC',0],['Vending machine',1],['Smart lighting system',1],['Microwave oven',1]];
+const ebv=store.get('emb',{});
+$('#embGrid').innerHTML=EMB.map((e,i)=>`<div class="tf" data-i="${i}"><p>${e[0]}</p><div class="bt"><button data-v="1">Embedded</button><button data-v="0">General purpose</button></div><div class="why"></div></div>`).join('');
+function embDraw(){let n=0,ok=0;document.querySelectorAll('#embGrid .tf').forEach(el=>{const i=+el.dataset.i,v=ebv[i];if(v===undefined)return;n++;const g=v===EMB[i][1];ok+=g;
+  el.className='tf '+(g?'ok':'no');el.querySelector('.why').innerHTML=(g?'✓ ':'✗ ')+(EMB[i][1]?'Embedded: it performs one dedicated function.':'General purpose: it performs many different functions.');});
+  if(n===EMB.length){fb($('#embFb'),ok>=7?'ok':'warn',`${ok}/${EMB.length}.`);markDone('s4');}}
+document.querySelectorAll('#embGrid button').forEach(b=>b.onclick=()=>{const el=b.closest('.tf'),i=+el.dataset.i;if(ebv[i]!==undefined)return;ebv[i]=+b.dataset.v;store.set('emb',ebv);
+  logSk('emb:'+i,'emb',ebv[i]===EMB[i][1]?1:0,1);embDraw();});
+embDraw();
+
+/* ===== 5 Exam questions ===== */
+markTable('#mt',[['X1','Q1 Purpose of registers',4],['X2','Q2 Complete the table',5],['wX3','Q3 The fetch stage',4],['X4','Q4 Buses',3],['wX5','Q5 Cores, cache and clock',3],['X6','Q6 Decoding',1],
+ ['wX7a','Q7(a) Embedded system',1],['X7b','Q7(b) Examples of embedded systems',2],['wX8','Q8 Instruction set',2],['wX9','Q9 Why the program must be in RAM',2],['X10','Q10 Complete the sentences',6],['X11','Q11 Identify components A–E',5],['X12','Q12 Order the fetch stage',4]]);
+clsQ('#exam',{id:'X1',title:'Question 1',marks:4,opts:['The address of the next instruction','The address of the memory location to be read from or written to','The data or instruction transferred to or from memory','The result of a calculation from the ALU','The instruction that is being decoded and executed'],
+ q:'<p>A CPU contains registers. State the purpose of each register.</p>',
+ items:[['(a) Program counter (PC)',0,null,'The PC holds the address of the next instruction to be fetched.'],['(b) Memory address register (MAR)',1,null,'The MAR holds the address of the memory location to read from or write to.'],['(c) Memory data register (MDR)',2,null,'The MDR holds the data or instruction transferred to or from memory.'],['(d) Accumulator (ACC)',3,null,'The ACC stores the results of calculations from the ALU.']]});
+clsQ('#exam',{id:'X2',title:'Question 2',marks:5,opts:['The instruction that is being decoded and executed','Core','Instruction set','A small, fast store in the CPU for frequently used instructions and data','Stores the result of a calculation from the ALU','Clock','Program counter'],
+ q:'<p>A small controller CPU runs a wave-pool safety program stored in RAM. Complete the table by choosing the missing term or definition in each row.</p>',
+ items:[['Current instruction register (CIR): definition?',0,null,'The CIR holds the instruction being decoded and executed.'],['Term? : a processing unit in the CPU that can fetch, decode and execute instructions',1,null,'A core.'],['Term? : the complete list of commands the CPU can process',2,null,'The instruction set.'],['Cache: definition?',3,null,'Cache is a small, fast store in the CPU for instructions and data used often.'],['Accumulator: definition?',4,null,'The accumulator stores the result of a calculation.']]});
+written('#exam',{id:'X3',marks:4,minWords:30,q:{title:'Question 3',text:'<p>Describe the <b>fetch</b> stage of the fetch–decode–execute cycle. Include the roles of the PC, MAR, MDR and CIR.</p>'},
+ points:['The PC holds / provides the address of the next instruction (1)','The address is copied to the MAR (then sent along the address bus) (1)','The instruction is transferred from memory into the MDR (along the data bus) (1)','The instruction is copied from the MDR to the CIR and / or the PC is incremented (1)'],note:'One mark per point. Vague answers such as "the CPU fetches the instruction" with no register names score 0.'});
+nameQ('#exam',{id:'X4',title:'Question 4',q:'<p>The CPU fetches instructions from RAM using the system buses.</p><p>(a) Name the bus that carries the address of the next instruction. (b) Name the bus that carries the instruction back from RAM. (c) Give <b>one</b> signal carried by the control bus.</p>',groups:[
+ {label:'(a) Bus carrying the address',n:1,hint:'Addresses travel on the address bus.',fams:[/address/i]},
+ {label:'(b) Bus carrying the instruction',n:1,hint:'Data and instructions travel on the data bus.',fams:[/^(the )?data( bus)?$|data bus/i]},
+ {label:'(c) One control bus signal',n:1,hint:'For example a read signal or a write signal.',fams:[/read|write|clock|interrupt|reset|bus request|acknowledge|memory request/i]}]});
+written('#exam',{id:'X5',marks:3,minWords:25,q:{title:'Question 5',text:'<p>Explain how each of these features can affect the performance of a CPU: the number of cores, the size of the cache, the clock speed.</p>'},
+ points:['Cores: more cores can process more instructions at the same time (simultaneously) (1)','Cache: a larger cache stores more frequently used instructions/data, so the CPU waits less often for (slower) RAM (1)','Clock speed: a faster clock runs more cycles / processes more instructions each second (1)'],note:'One mark for each feature.'});
+mcQ('#exam',{id:'X6',title:'Question 6',q:'<p>Identify the CPU component that decodes the instruction in the CIR.</p>',opts:['Arithmetic logic unit (ALU)','Control unit (CU)','Memory data register (MDR)','Cache'],ans:1,why:'The control unit decodes the instruction and controls the fetch, decode and execute steps.'});
+written('#exam',{id:'X7a',marks:1,minWords:6,q:{title:'Question 7 (a)',text:'<p>A washing machine contains a microprocessor.</p><p>State what is meant by an embedded system.</p>'},
+ points:['A computer system / microprocessor that performs a dedicated function (inside a larger device)'],note:'1 mark.'});
+nameQ('#exam',{id:'X7b',title:'Question 7 (b)',q:'<p>Give <b>two</b> other examples of embedded systems.</p>',groups:[
+ {label:'Examples',n:2,hint:'Think of a device that does one job: a car, an alarm, a vending machine, a microwave…',fams:[/fridge|freezer|microwave|oven|dishwasher|kettle|toaster|domestic|appliance/i,/car|engine|abs|airbag|cruise|sat ?nav/i,/security|alarm|cctv|camera/i,/light/i,/vending/i,/heating|thermostat|air ?con|boiler/i,/traffic/i,/printer|router|smart ?watch|tv|television|set ?top/i]}]});
+written('#exam',{id:'X8',marks:2,minWords:10,q:{title:'Question 8',text:'<p>Explain what is meant by an instruction set.</p>'},
+ points:['The list of all the commands / instructions that a CPU can process (1)','The commands are machine code / a program must use commands from this list (1)'],note:'One mark per point.'});
+written('#exam',{id:'X9',marks:2,minWords:15,q:{title:'Question 9',text:'<p>Explain why a program must be loaded into RAM, not only stored on secondary storage, before the CPU can execute it.</p>'},
+ points:['The CPU can only fetch instructions directly from RAM / main memory (1)','RAM is much faster to access than secondary storage, so the CPU is not kept waiting (1)'],note:'One mark per point.'});
+clsQ('#exam',{id:'X10',title:'Question 10',marks:6,opts:['program counter (PC)','memory address register (MAR)','memory data register (MDR)','current instruction register (CIR)','control unit (CU)','arithmetic logic unit (ALU)','address bus','data bus','accumulator (ACC)'],
+ q:'<p>Complete the sentences about the fetch–decode–execute cycle, using the terms in the list.</p>',
+ items:[['The address of the next instruction is held in the …',0,null,'The program counter (PC).'],['This address is copied into the …',1,null,'The memory address register (MAR).'],['The address is sent to RAM along the …',6,null,'The address bus.'],
+  ['The instruction is sent back from RAM along the …',7,null,'The data bus.'],['The instruction is stored in the … and then copied into the CIR.',2,null,'The memory data register (MDR).'],['The instruction in the CIR is decoded by the …',4,null,'The control unit (CU).']]});
+
+$('#exam').insertAdjacentHTML('beforeend',`<div class="q intro" style="margin-top:14px"><b>Figure for Question 11</b><div class="figvn">
+ <div class="fcpu"><div class="flbl">CPU</div><div class="fbx">A</div><div class="fbx">B</div><div class="fbx sm">PC · MAR · MDR · CIR · ACC</div></div>
+ <div class="fbus"><div>C <span>→</span></div><div>D <span>↔</span></div><div>Control bus <span>↔</span></div></div>
+ <div class="fram"><div class="flbl">E</div><div class="small">stores instructions and data together</div></div></div></div>`);
+clsQ('#exam',{id:'X11',title:'Question 11',marks:5,opts:['Control unit (CU)','Arithmetic logic unit (ALU)','Address bus','Data bus','RAM','Cache','Memory data register (MDR)'],
+ q:'<p>The figure shows part of the Von Neumann model. Identify the components labelled A to E.</p><p class="small">A: decodes instructions and sends control signals. B: carries out arithmetic and logic operations. C: carries addresses in one direction only (→). D: carries data and instructions in both directions (↔). E: stores instructions and data together.</p>',
+ items:[['A',0,null,'The control unit (CU).'],['B',1,null,'The arithmetic logic unit (ALU).'],['C',2,null,'The address bus: addresses only go from the CPU to RAM.'],['D',3,null,'The data bus: data and instructions travel both ways.'],['E',4,null,'RAM (main memory).']]});
+(function(){const id='X12',ST=['The PC holds the address of the next instruction','The address is copied into the MAR','The address is sent along the address bus and a read signal is sent on the control bus','The instruction is sent along the data bus into the MDR','The instruction is copied from the MDR into the CIR','The PC is incremented'];
+ const order=store.get('ordX12',null)||[3,0,5,1,4,2];const sv=store.get('ordvX12',{});
+ $('#exam').insertAdjacentHTML('beforeend',`<div class="chal" id="ord${id}"><div class="row" style="margin:0"><h3>Question 12</h3><span class="badge">4 marks</span></div>
+  <div class="q intro" style="border-color:var(--brand)"><p>The statements describe the <b>fetch</b> stage of the fetch–decode–execute cycle. They are in the wrong order.</p><p>Write the numbers 1 to 6 to show the correct order.</p></div>
+  ${order.map(k=>`<div class="clsrow"><label>${ST[k]}</label><select class="cell" data-k="${k}"><option value="">—</option>${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select><span class="small why" data-x="${k}"></span></div>`).join('')}
+  <div class="row"><button class="btn ordchk">Mark my answers</button></div><div class="fb"></div></div>`);
+ const box=$('#ord'+id);box.querySelectorAll('select').forEach(s=>{s.value=sv[s.dataset.k]||'';s.onchange=()=>{sv[s.dataset.k]=s.value;store.set('ordvX12',sv);};});
+ box.querySelector('.ordchk').onclick=()=>{const sel=[...box.querySelectorAll('select')];if(sel.some(s=>!s.value))return fb(box.querySelector('.fb'),'warn','Number every statement first.');
+  const used=new Set(sel.map(s=>s.value));if(used.size<6)return fb(box.querySelector('.fb'),'warn','Use each number 1 to 6 once.');
+  let c=0;sel.forEach(s=>{const ok=+s.value===+s.dataset.k+1;c+=ok;s.className='cell '+(ok?'right':'wrong');box.querySelector(`[data-x="${s.dataset.k}"]`).textContent=ok?'✓':'✗ This is step '+(+s.dataset.k+1)+'.';});
+  const m=c===6?4:Math.max(0,c-2);chScore[id]=m;store.set('ch',chScore);fb(box.querySelector('.fb'),m===4?'ok':'warn',`${c}/6 in the right place: ${m}/4 marks.`);refreshMT&&refreshMT();};})();
+
+/* ===== 6 Exit ===== */
+{const rr=refreshMT;refreshMT=()=>{rr&&rr();renderStrengths();};}
+renderStrengths();
+quiz([
+ ['What does the PC hold?',['The current instruction','The address of the next instruction','The result of a calculation','Data from RAM'],1],
+ ['Which bus carries a read signal?',['Address bus','Data bus','Control bus','None: signals are not sent on buses'],2],
+ ['Where is the instruction stored straight after it arrives from RAM?',['MAR','MDR','ACC','PC'],1],
+ ['Which change lets a CPU process more instructions at the same time?',['More cores','A smaller cache','A slower clock','More RAM addresses'],0],
+ ['Which is an embedded system?',['A laptop','A desktop PC','A vending machine','A games console used for browsing and games'],2]],'#quiz','#quizSubmit','#quizFb','s6');
+reflect(['Von Neumann architecture','Registers','Buses','The FDE cycle','Cores, cache and clock','Embedded systems'],()=>{
+  const parts=[['X1',4],['X2',5],['wX3',4],['X4',3],['wX5',3],['X6',1],['wX7a',1],['X7b',2],['wX8',2],['wX9',2],['X10',6],['X11',5],['X12',4]];
+  return `Computer Architecture (0478 Paper 1) – lesson summary\nStarter: ${Object.keys(tfv).filter(i=>tfv[i]===TF[i][1]).length}/10\nBe the CPU: ${Object.values(simBest).filter(Boolean).length}/6 cycles perfect first time\nExam questions: ${parts.map(([k,m])=>k.replace('w','')+' '+(chScore[k]??'-')+'/'+m).join(', ')} (total ${parts.reduce((s,[k])=>s+(chScore[k]||0),0)}/42)\nStrengths: ${skSummary()}`;});
+</script>
+</body>
+</html>
