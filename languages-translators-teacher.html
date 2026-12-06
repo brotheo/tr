@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Languages, Translators & IDEs – Teacher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;--brand:#0f766e;--brand-soft:#e6f5f3;
+  --ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;--warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;--brand:#2dd4bf;--brand-soft:#11302c;
+  --ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;--warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;--brand:#2dd4bf;--brand-soft:#11302c;
+  --ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;--warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#0f766e,#155e75);color:#fff;padding:26px 16px 20px;position:relative}
+.hero h1{margin:6px 0 4px;font-size:clamp(22px,4vw,32px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.9}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.lock{background:#fde68a;color:#713f12}
+.hbtns{position:absolute;top:14px;right:16px;display:flex;gap:6px}
+.hbtns button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.timerbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.timerbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px}
+.clock{font:700 26px "JetBrains Mono",monospace;min-width:92px}
+.phase-now{font-weight:700}
+.phase-left{color:var(--muted);font-size:13px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:8px 13px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.track{display:flex;width:100%;height:10px;border-radius:99px;overflow:hidden;background:var(--chip)}
+.track div{height:100%;border-right:2px solid var(--card);cursor:pointer;opacity:.35}
+.track div.past{opacity:.7}.track div.now{opacity:1}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0}
+section.card.now{border:2px solid var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+h2{margin:0 0 10px;font-size:21px;letter-spacing:-.01em}
+h3{margin:18px 0 6px;font-size:16px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sec-head h2{margin:0}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid2 table{display:block;overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:780px){.grid2,.grid3{grid-template-columns:1fr}}
+.box{border-radius:12px;padding:12px 14px;background:var(--chip)}
+.box h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.box ul{margin:0;padding-left:18px}
+.say{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0}
+.say::before{content:"Say: ";font-weight:700;color:var(--brand)}
+.watch{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;margin:10px 0}
+.watch::before{content:"Watch for: ";font-weight:700;color:var(--warn)}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:780px){.diff{grid-template-columns:1fr}}
+.diff div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.diff b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+pre.code{font:13.5px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;margin:6px 0;overflow:auto;white-space:pre}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.alert{background:var(--bad-soft);border:1px solid var(--bad);color:var(--ink);border-radius:10px;padding:12px 14px;margin:12px 0}
+.alert b{color:var(--bad)}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.ans{color:var(--ok);font-weight:700}
+@media print{
+  .timerbar,.hbtns{display:none}
+  body{background:#fff;color:#000}
+  section.card{break-inside:avoid;border:1px solid #ccc}
+  details{border:0;padding:0}
+}
+.card>table{display:block;overflow-x:auto}.card{min-width:0}.xq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.xq h3{margin:0 0 6px}.badge{background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}.xq pre{max-width:100%}.xq table{display:block;overflow-x:auto}
+.credit{text-align:center;padding:22px 16px 90px;color:var(--muted);font:500 13px "JetBrains Mono",ui-monospace,monospace;border-top:1px dashed var(--line);margin-top:10px}
+.credit b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#fde047) 60%,transparent) 60%)}
+.hero .by{display:inline-block;margin-top:10px;font:600 13px "JetBrains Mono",ui-monospace,monospace;opacity:.85}
+/* ===== IDE theme ===== */
+:root{--bg:#f7f7f9;--card:#ffffff;--ink:#24292f;--muted:#57606a;--line:#d8dee4;--brand:#0969da;--brand-soft:#ddf4ff;--ok:#1a7f37;--ok-soft:#dafbe1;--bad:#cf222e;--bad-soft:#ffebe9;--warn:#9a6700;--warn-soft:#fff8c5;--code-bg:#f6f8fa;--code-ink:#24292f;--chip:#f3f4f6;--hl:#bf8700;--shadow:#1f232814;--gutter:#f0f2f5;--kw:#8250df;--str:#0a3069;--num:#953800;--grid:transparent}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1e2127;--card:#282c34;--ink:#dcdfe4;--muted:#9aa1ad;--line:#3a3f4b;--brand:#61afef;--brand-soft:#2c3a4d;--ok:#98c379;--ok-soft:#2b3a2a;--bad:#e06c75;--bad-soft:#3e2a2d;--warn:#e5c07b;--warn-soft:#3d3628;--code-bg:#21252b;--code-ink:#dcdfe4;--chip:#2f343d;--hl:#e5c07b;--shadow:#00000060;--gutter:#21252b;--kw:#c678dd;--str:#98c379;--num:#d19a66}}
+:root[data-theme="dark"]{--bg:#1e2127;--card:#282c34;--ink:#dcdfe4;--muted:#9aa1ad;--line:#3a3f4b;--brand:#61afef;--brand-soft:#2c3a4d;--ok:#98c379;--ok-soft:#2b3a2a;--bad:#e06c75;--bad-soft:#3e2a2d;--warn:#e5c07b;--warn-soft:#3d3628;--code-bg:#21252b;--code-ink:#dcdfe4;--chip:#2f343d;--hl:#e5c07b;--shadow:#00000060;--gutter:#21252b;--kw:#c678dd;--str:#98c379;--num:#d19a66}
+body{background:var(--bg);font-family:Inter,system-ui,sans-serif}
+header.hero{background:#1e2127 !important;color:#dcdfe4;padding:26px 16px 22px;border-bottom:3px solid #61afef}
+header.hero::after{content:"$ python3 timetable.py";position:absolute;right:20px;bottom:12px;font:600 13px "JetBrains Mono",monospace;color:#98c379;opacity:.65}
+.hero h1{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:-.02em}
+.hero h1 .kw{color:#c678dd}.hero h1 .fn{color:#61afef}
+.hero .tag{background:#2f343d;border:1px solid #3a3f4b;color:#e5c07b;font-family:"JetBrains Mono",monospace;border-radius:4px}
+.theme-toggle{border-radius:4px !important;background:#2f343d !important;border:1px solid #3a3f4b !important;color:#dcdfe4 !important}
+/* explorer sidebar nav (desktop) */
+@media (min-width:1100px){
+ nav.steps{position:fixed;left:0;top:0;bottom:0;width:200px;margin:0;border:0;border-right:1px solid var(--line);background:var(--card);z-index:8;overflow:auto}
+ nav.steps::before{content:"EXPLORER";display:block;padding:16px 16px 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--muted)}
+ nav.steps .wrap{flex-direction:column;padding:4px 8px;max-width:none;gap:2px}
+ nav.steps a{border-radius:4px;background:transparent;font:500 13px "JetBrains Mono",monospace;padding:6px 10px;text-align:left}
+ nav.steps a:hover{background:var(--chip)}
+ nav.steps a.done{background:var(--ok-soft)}
+ body{padding-left:200px}
+ header.hero{margin-left:-200px;padding-left:216px}
+}
+/* editor-window sections */
+section.card{border-radius:6px;padding:0 22px 22px 58px;border:1px solid var(--line);box-shadow:0 2px 10px var(--shadow);position:relative;overflow:hidden;
+ background:linear-gradient(90deg,var(--gutter) 0 40px,var(--line) 40px 41px,var(--card) 41px)}
+section.card::before{content:"1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 10\a 11\a 12\a 13\a 14\a 15\a 16\a 17\a 18\a 19\a 20\a 21\a 22\a 23\a 24\a 25\a 26\a 27\a 28\a 29\a 30";white-space:pre;position:absolute;left:0;top:52px;width:34px;text-align:right;font:12px/26px "JetBrains Mono",monospace;color:var(--muted);opacity:.45;pointer-events:none}
+.sec-head{margin:0 -22px 16px -58px;padding:0 14px 0 0;background:var(--chip);border-bottom:1px solid var(--line);gap:0}
+.sec-head .fname{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--card);border-right:1px solid var(--line);border-top:2px solid var(--brand);font:600 13px "JetBrains Mono",monospace;margin-bottom:-1px}
+.sec-head .num{display:none}
+.sec-head h2{font-size:16px;font-weight:700;margin-left:14px}
+.sec-head h2::before{content:none}
+.time{font-family:"JetBrains Mono",monospace;border-radius:4px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn{border-radius:4px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.chal{border-radius:6px;border:1px solid var(--line);background:var(--card)}
+.lead b{color:var(--kw)}
+.skfab{border-radius:4px !important;background:#282c34 !important;color:#dcdfe4 !important;box-shadow:0 6px 18px var(--shadow) !important;font-family:"JetBrains Mono",monospace !important}
+section.card:not(:has(> .sec-head)){padding-top:20px}
+@media (max-width:560px){section.card{padding:0 14px 16px 14px;background:var(--card)}section.card::before{display:none}.sec-head{margin:0 -14px 14px -14px}header.hero::after{display:none}}
+@media (min-width:1100px){body{padding-left:0}header.hero{margin-left:0;padding-left:16px}}</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hbtns"><button id="printBtn">Print</button><button id="themeBtn">Theme</button></div>
+  <div class="wrap" style="padding-bottom:0">
+    <span class="tag lock">Teacher only</span><span class="tag">IGCSE 0478 · Paper 1</span><span class="tag">60 min</span><span class="tag">4.2 Languages, translators &amp; IDEs</span>
+    <h1>Teacher Guide: Languages, Translators &amp; IDEs</h1>
+    <p>Paper 1 theory: a language-level starter, three levels of the same code, a live compiler vs interpreter race, an IDE tour, translator jobs, eight real past-paper questions (20 marks) and 12 marks of practice, with a strength tracker for every student.</p>
+  </div>
+  <div class="by">Developed by Teacher Theo</div>
+</header>
+
+<div class="timerbar"><div class="wrap">
+  <span class="clock" id="clock">60:00</span>
+  <div style="flex:1;min-width:200px">
+    <div><span class="phase-now" id="phaseNow">Ready</span> <span class="phase-left" id="phaseLeft"></span></div>
+    <div class="track" id="track" style="margin-top:6px"></div>
+  </div>
+  <button class="btn" id="startBtn">Start</button>
+  <button class="btn ghost" id="resetBtn">Reset</button>
+</div></div>
+
+<main class="wrap">
+<section class="card" id="overview">
+  <h2>Lesson overview</h2>
+  <div class="grid3">
+    <div class="box"><h4>Learning objectives</h4><ul><li>Explain what is meant by high-level and low-level languages, with advantages and disadvantages</li><li>Understand that assembly language uses mnemonics and is translated by an assembler</li><li>Describe the operation of a compiler and an interpreter, with advantages and disadvantages</li><li>Explain the role and functions of an IDE</li></ul></div>
+    <div class="box"><h4>Success criteria</h4><ul><li>I can classify code as high-level, assembly or machine code</li><li>I can describe a compiler (whole code, all errors, executable) and an interpreter (line by line, stops at the first error)</li><li>I can choose the right translator for a job and justify it</li><li>I can name and describe IDE functions</li></ul></div>
+    <div class="box"><h4>Prior knowledge</h4><ul><li>Machine code and binary</li><li>Writing simple programs</li><li>Syntax errors met in Python</li></ul><h4 style="margin-top:10px">Keywords</h4>high-level, low-level, assembly language, mnemonic, machine code, translator, compiler, interpreter, assembler, executable, syntax, IDE, run-time environment, error diagnostics, auto-completion, auto-correction, prettyprint</div>
+  </div>
+  <h3>Lesson flow at a glance</h3>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Phase</th><th>Activity type</th><th>Grouping</th></tr></thead><tbody id="flowTable"></tbody></table></div>
+  <h3>Before the lesson</h3>
+  <ul><li>This is a <b>Paper 1</b> theory lesson with an editor-style design: sections look like files in an IDE, with an Explorer sidebar on wide screens.</li>
+  <li>Section 5 has eight <b>real past-paper questions</b> (20 marks) with the official mark schemes. Section 6 has five exam-style practice questions about the timetable program (12 marks) for extension or homework.</li>
+  <li>Auto-marked: starter, compiler vs interpreter observations, IDE tour, translator jobs, past-paper Q2–Q6 and Q8, and practice E2. Written answers (Q1, Q7, E1) are self-marked against mark points.</li>
+  <li><b>Strength tracker</b> (bottom right) covers 8 skills: high vs low level, assembly, compilers, interpreters, syntax, IDE functions, choosing a translator and exam writing. It's included in the copied lesson summary.</li></ul>
+</section>
+
+<section class="card phase" id="p1">
+  <div class="sec-head"><span class="fname">starter.py</span><div class="num">1</div><h2>Starter: What level is it?</h2><span class="time">0–5 min</span></div>
+  <table><tbody>
+  <tr><td><code>if score &gt; 50: print("Pass")</code></td><td class="ans">High-level</td></tr><tr><td><code>LDA 200</code></td><td class="ans">Assembly</td></tr><tr><td><code>10110110 00001101</code></td><td class="ans">Machine code</td></tr>
+  <tr><td><code>total = total + mark</code></td><td class="ans">High-level</td></tr><tr><td><code>ADD 201</code></td><td class="ans">Assembly</td></tr><tr><td><code>STO 202</code></td><td class="ans">Assembly</td></tr>
+  <tr><td><code>01001000 10010011</code></td><td class="ans">Machine code</td></tr><tr><td><code>OUTPUT "Hello"</code></td><td class="ans">High-level (pseudocode)</td></tr></tbody></table>
+  <div class="say">Which is easiest for a person to read? Which can the processor run without translating? Assembly sits in between: mnemonics that map closely to machine code.</div>
+</section>
+
+<section class="card phase" id="p2">
+  <div class="sec-head"><span class="fname">learn.md</span><div class="num">2</div><h2>High-level, low-level and translators</h2><span class="time">5–12 min</span></div>
+  <p><b>Same job at three levels:</b> <code>total = a + b</code> → <code>LDA a / ADD b / STO total</code> → three machine-code instructions. One high-level statement can become several machine instructions; one assembly instruction usually becomes one.</p>
+  <p>Then the high vs low-level table (advantages and disadvantages), <b>syntax</b> (the rules of a language; a missing colon means the program cannot be translated), and the translator table (compiler, interpreter, assembler: what each does, plus an advantage and disadvantage).</p>
+  <div class="watch">Students often say an interpreter "translates line by line" but forget the other half: it <b>runs</b> each line straight away and <b>stops at the first error</b>.</div>
+</section>
+
+<section class="card phase" id="p3">
+  <div class="sec-head"><span class="fname">race.py</span><div class="num">3</div><h2>Activity A: Compiler vs interpreter race</h2><span class="time">12–22 min</span></div>
+  <p>The same 6-line timetable program, with two syntax errors (line 4: missing colon; line 6: missing comma), runs side by side:</p>
+  <ul><li><b>Compiler:</b> translates all 6 lines, then reports <b>both errors together</b>. No executable is produced and nothing runs. After both fixes it produces <code>timetable.exe</code>, which runs instantly with no translator.</li>
+  <li><b>Interpreter:</b> runs lines 1–3 (output appears), then <b>stops at line 4</b>. Fix it and it continues, stops at line 6, and after that fix it finishes. It has to be present every time the program runs.</li></ul>
+  <table><tbody><tr><td>Reported both errors together</td><td class="ans">Compiler</td></tr><tr><td>Showed output before finding an error</td><td class="ans">Interpreter</td></tr><tr><td>Produced an executable</td><td class="ans">Compiler</td></tr><tr><td>Must be present every time the program runs</td><td class="ans">Interpreter</td></tr></tbody></table>
+  <div class="say">Which would you use while writing the program? Which would you use to give the finished program to staff? Why?</div>
+</section>
+
+<section class="card phase" id="p4">
+  <div class="sec-head"><span class="fname">ide_tour.py</span><div class="num">4</div><h2>Activity B: Tour the IDE, then pick the translator</h2><span class="time">22–30 min</span></div>
+  <p><b>IDE tour:</b> seven missions; students click the matching part of a mock IDE: code editor · run-time environment (output panel) · translators (Compile / Run buttons) · error diagnostics (error bar) · auto-completion (pop-up) · prettyprint (coloured, indented line) · AI assistance (suggested next line).</p>
+  <table><thead><tr><th>Job</th><th>Translator</th></tr></thead><tbody>
+  <tr><td>Finished timetable program for staff to run every morning</td><td class="ans">Compiler</td></tr><tr><td>Program still being written; wants the first error immediately</td><td class="ans">Interpreter</td></tr>
+  <tr><td>Short routine controlling a device, written with mnemonics</td><td class="ans">Assembler</td></tr><tr><td>Game sold without giving away the source code</td><td class="ans">Compiler</td></tr><tr><td>Teacher testing one change straight away</td><td class="ans">Interpreter</td></tr></tbody></table>
+</section>
+
+<section class="card phase" id="p5">
+  <div class="sec-head"><span class="fname">past_paper.py</span><div class="num">5</div><h2>Past-paper questions [20]</h2><span class="time">30–55 min</span></div>
+  <p>Real IGCSE Paper 1 questions with the official mark schemes (no years shown to students). Where only the mark scheme could be checked, the question stem is a close paraphrase.</p>
+  <div class="xq"><h3>Q1 Describe a low-level language <span class="badge">2</span></h3><p>Any two: close to the language processed by computers · may use mnemonics · an example is assembly language / machine code.</p></div>
+  <div class="xq"><h3>Q2 Why choose a low-level language <span class="badge">2</span></h3><p>Any two: can directly manipulate the hardware · no requirement for the program to be portable · program will be more memory efficient. (Faster execution is also accepted by the auto-marker.)</p></div>
+  <div class="xq"><h3>Q3 Translator for assembly language <span class="badge">1</span></h3><p><span class="ans">Assembler</span></p></div>
+  <div class="xq"><h3>Q4 Why write part of a program in assembly <span class="badge">1</span></h3><p>Any one: more control over manipulating the hardware · faster execution for testing than a high-level language · can use machine-specific instructions.</p></div>
+  <div class="xq"><h3>Q5 Benefits of a high-level language <span class="badge">2</span></h3><p>Any two: easier to debug · less likely to produce errors · machine independent / portable.</p></div>
+  <div class="xq"><h3>Q6 Compilers and interpreters (gap-fill) <span class="badge">5</span></h3><p>A compiler translates the <span class="ans">whole code</span> at once before <span class="ans">executing</span> it. A compiler produces an error report that displays <span class="ans">all</span> errors. An interpreter translates and executes the code <span class="ans">line by line</span>. An interpreter stops execution when an <span class="ans">error</span> is found and continues once it is corrected.</p></div>
+  <div class="xq"><h3>Q7 Two features of an IDE, described <span class="badge">4</span></h3><p>1 mark for the feature + 1 for its description, two pairs: code editor (write / change the program) · run-time environment (run the code and see the output) · error diagnostics (help find errors) · auto-completion (suggests the rest of a command word) · auto-correction (corrects a misspelled command word) · prettyprint (command words / identifiers in different colours).</p></div>
+  <div class="xq"><h3>Q8 Three common functions of an IDE <span class="badge">3</span></h3><p>Any three, e.g. code editor · run-time environment · translator · error diagnostics · auto-completion · auto-correction · prettyprint. Auto-marked; the same function twice scores once.</p></div>
+  <div class="diff"><div><b>Support</b>Q3, Q4, Q6 and Q8 first. Keep the translator table (section 2) open.</div><div><b>Stretch</b>Answer Q7 with three features, then explain which feature would have helped most in the race activity, and why.</div></div>
+</section>
+
+<section class="card" id="prac">
+  <div class="sec-head"><span class="fname">practice.py</span><div class="num">6</div><h2>More practice: the timetable program</h2><span class="time">Extension / homework · 12 marks</span></div>
+  <div class="xq"><h3>E1 (a) High-level: one advantage and one disadvantage <span class="badge">2</span></h3><p>Advantage: faster to write / easier to read and debug / portable. Disadvantage: must be translated / can be less efficient / less direct hardware control.</p></div>
+  <div class="xq"><h3>E1 (b) Operation of a compiler and an interpreter <span class="badge">4</span></h3><p>Compiler: translates the whole program before it runs · produces an executable / reports all errors together. Interpreter: translates and runs one line at a time · stops at the first error / no executable.</p></div>
+  <div class="xq"><h3>E2 <span class="badge">2 + 2 + 2</span></h3><p>(a) <span class="ans">Assembler</span>, which produces <span class="ans">machine code</span> · (b) <span class="ans">interpreter</span>: it runs line by line and stops at the first error · (c) any two IDE functions.</p></div>
+</section>
+
+<section class="card phase" id="p6">
+  <div class="sec-head"><span class="fname">exit.py</span><div class="num">7</div><h2>Exit ticket and reflect</h2><span class="time">55–60 min</span></div>
+  <table><tbody><tr><td>1 Translates assembly</td><td class="ans">Assembler</td></tr><tr><td>2 Stops at the first error</td><td class="ans">Interpreter</td></tr><tr><td>3 Advantage of high-level</td><td class="ans">Portable / machine independent</td></tr>
+  <tr><td>4 Missing colon</td><td class="ans">Syntax error</td></tr><tr><td>5 Offers the rest of a name</td><td class="ans">Auto-completion</td></tr></tbody></table>
+  <p>The Exit section shows each student's strength profile. The copied summary includes the starter score, IDE features found, past-paper marks (out of 20), practice marks (out of 12) and strengths.</p>
+</section>
+
+<section class="card" id="extra">
+  <h2>Common misconceptions</h2>
+  <table><tbody>
+  <tr><td>"An assembler is a type of compiler"</td><td>An assembler translates <b>assembly language</b> only. Compilers and interpreters translate high-level languages.</td></tr>
+  <tr><td>"A compiler runs the program"</td><td>It translates the whole program and produces an executable. The executable runs afterwards, without the compiler.</td></tr>
+  <tr><td>"Interpreted programs are smaller"</td><td>Not the point: the interpreter must be present every time, and it is slower to run.</td></tr>
+  <tr><td>"Low-level = easy for beginners"</td><td>Low-level code is harder to write and tied to one processor; its advantage is hardware control and efficiency.</td></tr>
+  <tr><td>Naming IDE features without describing them</td><td>For "describe" questions, the feature name earns 1 mark and its description earns the other.</td></tr></tbody></table>
+  <h2 style="margin-top:20px">Homework (15 min)</h2>
+  <p>1. Finish the practice section. 2. A company is writing software for a washing machine's motor controller. Explain whether a high-level or low-level language is more suitable [4]. 3. Write one sentence each on what a compiler and an interpreter do with a program that contains an error [2].</p>
+</section>
+</main>
+
+
+<footer class="credit">Developed by <b>Teacher Theo</b> · IGCSE Computer Science 0478</footer>
+<script>
+const phases=[{id:'p1',name:'Starter: What level is it?',m:5,type:'Classification',grp:'Individual',c:'#0ea5e9'},
+{id:'p2',name:'High-level, low-level, translators',m:7,type:'Direct instruction',grp:'Whole class',c:'#6366f1'},
+{id:'p3',name:'A: Compiler vs interpreter race',m:10,type:'Simulation',grp:'Pairs',c:'#8b5cf6'},
+{id:'p4',name:'B: IDE tour + translator jobs',m:8,type:'Hotspot game + sort',grp:'Pairs',c:'#a855f7'},
+{id:'p5',name:'Past-paper questions',m:25,type:'Paper 1 practice',grp:'Individual, exam conditions',c:'#f97316'},
+{id:'p6',name:'Exit + reflect',m:5,type:'Assessment',grp:'Individual',c:'#22c55e'}];
+const TOTAL=60*60;
+let starts=[],acc=0;phases.forEach(p=>{starts.push(acc);acc+=p.m*60;});
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+document.getElementById('flowTable').innerHTML=phases.map((p,i)=>`<tr><td>${starts[i]/60}–${(starts[i]+p.m*60)/60} min</td><td><a href="#${p.id}">${p.name}</a></td><td>${p.type}</td><td>${p.grp}</td></tr>`).join('');
+const track=document.getElementById('track');
+track.innerHTML=phases.map((p,i)=>`<div title="${p.name} (${p.m} min)" style="width:${p.m/60*100}%;background:${p.c}" data-i="${i}"></div>`).join('');
+let elapsed=0,running=false,timer=null,last=null,lastPhase=-1;
+try{const s=JSON.parse(localStorage.getItem('pl0478_teacher_timer')||'null');if(s)elapsed=s.e;}catch(e){}
+function save(){try{localStorage.setItem('pl0478_teacher_timer',JSON.stringify({e:elapsed}));}catch(e){}}
+function current(){for(let i=phases.length-1;i>=0;i--) if(elapsed>=starts[i]) return i; return 0;}
+function render(){
+  document.getElementById('clock').textContent=fmt(TOTAL-elapsed);
+  const i=current(),p=phases[i];
+  if(elapsed>=TOTAL){document.getElementById('phaseNow').textContent='Lesson complete';document.getElementById('phaseLeft').textContent='';}
+  else{document.getElementById('phaseNow').textContent=(i+1)+'. '+p.name;
+    document.getElementById('phaseLeft').textContent='· '+fmt(starts[i]+p.m*60-elapsed)+' left in this phase';}
+  [...track.children].forEach((d,k)=>d.className=k<i?'past':k===i&&elapsed>0?'now':'');
+  document.querySelectorAll('section.phase').forEach(s=>s.classList.toggle('now',elapsed>0&&s.id===p.id&&elapsed<TOTAL));
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(a.currentTime+.25);}catch(e){}}
+function tick(){const now=Date.now();elapsed+=(now-last)/1000;last=now;
+  if(elapsed>=TOTAL){elapsed=TOTAL;stop();}
+  const i=current(); if(i!==lastPhase&&running){lastPhase=i;beep();}
+  render();save();}
+function start(){running=true;last=Date.now();lastPhase=current();timer=setInterval(tick,250);document.getElementById('startBtn').textContent='Pause';}
+function stop(){running=false;clearInterval(timer);document.getElementById('startBtn').textContent='Start';}
+document.getElementById('startBtn').onclick=()=>running?stop():start();
+document.getElementById('resetBtn').onclick=()=>{stop();elapsed=0;save();render();};
+track.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;elapsed=starts[+i];lastPhase=+i;save();render();
+  document.getElementById(phases[+i].id).scrollIntoView({behavior:'smooth',block:'start'});};
+document.getElementById('printBtn').onclick=()=>{document.querySelectorAll('details').forEach(d=>d.open=true);print();};
+document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Languages, Translators & IDEs – Student</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#ffffff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;
+  --brand:#2563eb;--brand-soft:#eaf1ff;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#c2410c;--bad-soft:#fff1e8;
+  --warn:#a16207;--warn-soft:#fff8db;--code-bg:#0f172a;--code-ink:#e2e8f0;--chip:#f1f3f8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}}
+:root[data-theme="dark"]{
+  --bg:#0d1017;--card:#161a24;--ink:#e7e9ef;--muted:#9aa2b5;--line:#2a3040;
+  --brand:#7aa7ff;--brand-soft:#1b2846;--ok:#4ade80;--ok-soft:#12291b;--bad:#fb923c;--bad-soft:#2d1a0e;
+  --warn:#facc15;--warn-soft:#2b2610;--code-bg:#0a0d14;--chip:#1f2430;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(135deg,#1e2127,#282c34);color:#fff;padding:28px 16px 22px;position:relative}
+header.hero .wrap{padding-bottom:0}
+.hero h1{margin:6px 0 4px;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.92}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.theme-toggle{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav.steps a{flex:none;text-decoration:none;color:var(--muted);background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
+nav.steps a.done::before{content:"✓ "}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 22px}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.num{background:var(--brand);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-weight:800;flex:none}
+.time{margin-left:auto;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.lead{color:var(--muted);margin:4px 0 16px}
+.task{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:12px 0}
+.task b{color:var(--brand)}
+pre.code,textarea.code{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;margin:0;overflow:auto;white-space:pre;tab-size:3}
+textarea.code{width:100%;min-height:240px;border:2px solid transparent;resize:vertical;outline:none}
+textarea.code:focus{border-color:var(--brand)}
+textarea.inputs{width:100%;min-height:120px;font:14px/1.6 "JetBrains Mono",monospace;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.rgrid{display:grid;grid-template-columns:1fr 200px;gap:12px}
+@media (max-width:760px){.rgrid{grid-template-columns:1fr}}
+code{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.92em}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.out{font:14px/1.5 "JetBrains Mono",monospace;background:var(--chip);border-radius:10px;padding:12px;min-height:56px;white-space:pre-wrap;margin:0}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:500;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.warn{background:var(--warn-soft);color:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px;text-align:left}
+th{background:var(--chip);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+input.cell{width:100%;min-width:56px;font:15px "JetBrains Mono",monospace;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input.cell.right{background:var(--ok-soft);border-color:var(--ok)}
+input.cell.wrong{background:var(--bad-soft);border-color:var(--bad)}
+select{font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.scen{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+@media (max-width:560px){.scen{grid-template-columns:1fr}}
+.scen.right{border-color:var(--ok);background:var(--ok-soft)}
+.scen.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.rltp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.letter{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);cursor:pointer;transition:transform .15s}
+.letter:hover{transform:translateY(-2px)}
+.letter .big{font-size:30px;font-weight:800;color:var(--brand);line-height:1}
+.letter .nm{font-weight:700;margin-top:4px}
+.letter .ex{font-size:13px;color:var(--muted);margin-top:4px;display:none}
+.letter.open .ex{display:block}
+.vv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media (max-width:640px){.vv{grid-template-columns:1fr}}
+.vv div{border-radius:12px;padding:12px 14px}
+.vv .a{background:var(--brand-soft)}.vv .b{background:var(--warn-soft)}
+.vv h4{margin:0 0 6px}
+.vv ul{margin:0;padding-left:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.isbn{display:grid;grid-template-columns:repeat(9,minmax(46px,1fr)) ;gap:6px;overflow-x:auto}
+.chal{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.chal h3{margin:0 0 4px}
+.badge{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--muted)}
+.checks{list-style:none;padding:0;margin:8px 0 0}
+.checks li{padding:3px 0}
+.checks li::before{content:"○ ";color:var(--muted)}
+.checks li.y::before{content:"✓ ";color:var(--ok);font-weight:800}
+.checks li.n::before{content:"✗ ";color:var(--bad);font-weight:800}
+.model{display:none;margin-top:10px}
+.model.show{display:block}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-right:8px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.tl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:6px}
+.lights button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;opacity:.35}
+.lights button.on{opacity:1;border-color:var(--ink)}
+.lights .r{background:#ef4444}.lights .a{background:#f59e0b}.lights .g{background:#22c55e}
+textarea.note{width:100%;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.ms{display:none;margin-top:10px}
+.ms.show{display:block}
+.ms label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.ms input{margin-right:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rule{background:var(--warn-soft);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.rule b{color:var(--warn)}
+.grid2>*{min-width:0}
+table.grid2d{width:auto;min-width:100%}
+table.grid2d td{text-align:center;font:600 18px "JetBrains Mono",monospace;min-width:64px;height:52px;position:relative;transition:background .15s}
+table.grid2d th{text-align:center;text-transform:none;letter-spacing:0;font-size:13px}
+table.grid2d td.pick{cursor:pointer}
+table.grid2d td.pick:hover{background:var(--brand-soft)}
+table.grid2d td.hit{background:var(--ok-soft);color:var(--ok)}
+table.grid2d td.miss{background:var(--bad-soft);color:var(--bad)}
+table.grid2d td.seen{background:var(--brand-soft)}
+table.grid2d td.now{background:var(--brand);color:#fff}
+table.grid2d td[data-n]::after{content:attr(data-n);position:absolute;top:3px;right:5px;font:600 10px Inter,sans-serif;opacity:.7}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.card2{font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--brand-soft);color:var(--ink);height:78px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card2 .pos{font-size:11px;color:var(--muted)}
+.card2 .v{font:700 22px "JetBrains Mono",monospace}
+.card2.up{background:var(--card)}
+.card2.hit{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding:10px;background:var(--chip);border-radius:12px;margin-bottom:10px}
+.bar{flex:1;background:var(--brand);border-radius:8px 8px 4px 4px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;color:#fff;font:700 15px "JetBrains Mono",monospace;padding-top:4px;position:relative;transition:height .25s}
+.bar small{position:absolute;bottom:-18px;color:var(--muted);font:600 11px Inter,sans-serif}
+.bar.cmp{background:#f59e0b}.bar.swap{background:#ef4444}.bar.final{background:var(--ok)}
+.bars{margin-bottom:26px}
+.bugcode{font:14px/1.5 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.bl{display:flex;color:var(--code-ink);cursor:pointer;padding:1px 12px;white-space:pre}
+.bl:hover{background:rgba(255,255,255,.06)}
+.bl .ln{width:28px;color:#64748b;flex:none}
+.bl.sel{background:rgba(250,204,21,.22)}
+.bl.hit{background:rgba(74,222,128,.25)}
+.bl.miss{background:rgba(251,146,60,.28)}
+.bl.missed{outline:2px dashed #4ade80;outline-offset:-2px}
+@media (max-width:560px){.cards{grid-template-columns:repeat(5,1fr);gap:5px}.card2{height:64px}.card2 .v{font-size:17px}}
+.vv>*{min-width:0}
+.vv pre.code{font-size:12.5px}
+.stepcode{font:14px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);border-radius:10px;padding:8px 0;overflow:auto}
+.sl{display:flex;color:var(--code-ink);padding:1px 12px;white-space:pre;border-left:4px solid transparent}
+.sl .ln{width:26px;color:#64748b;flex:none}
+.sl.sub{background:rgba(99,102,241,.10)}
+.sl.on{background:rgba(250,204,21,.28);border-left-color:#facc15}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0 16px}
+.howto div{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.howto span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:12px;margin-right:6px}
+details.qblock{border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0}
+details.qblock+details.qblock{border-color:var(--warn)}
+details.qblock>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+details.qblock>summary::-webkit-details-marker{display:none}
+details.qblock>summary::before{content:"▸";font-size:18px;color:var(--muted);transition:transform .15s}
+details.qblock[open]>summary::before{transform:rotate(90deg)}
+.qtitle{font-weight:800;font-size:18px;flex:1;min-width:200px}
+.badge.big{font-size:15px;padding:4px 10px;background:var(--brand);color:#fff}
+table.dt td,table.dt th{padding:6px 8px;font-size:14px}
+.marktable{background:var(--chip);border-radius:12px;padding:10px 12px;margin:12px 0}
+.marktable table{margin-top:6px}
+.marktable td,.marktable th{padding:5px 8px;font-size:14px;background:var(--card)}
+.marktable tr.full td{background:var(--ok-soft)}
+.marktable tr.part td{background:var(--warn-soft)}
+.marktable tfoot td{font-weight:800}
+.parthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.skill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--brand-soft);color:var(--brand)}
+.skill.w{background:var(--warn-soft);color:var(--warn)}
+.todo1{font-size:14px;color:var(--muted);margin:0}
+.todo1 b{color:var(--ink)}
+table.arr th,table.arr td{text-align:center;font-family:"JetBrains Mono",monospace;padding:6px 8px}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.cmpc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.credit{text-align:center;padding:22px 16px 90px;color:var(--muted);font:500 13px "JetBrains Mono",ui-monospace,monospace;border-top:1px dashed var(--line);margin-top:10px}
+.credit b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#fde047) 60%,transparent) 60%)}
+.hero .by{display:inline-block;margin-top:10px;font:600 13px "JetBrains Mono",ui-monospace,monospace;opacity:.85}
+</style>
+</head>
+<body>
+<style>
+/* ===== IDE theme ===== */
+:root{--bg:#f7f7f9;--card:#ffffff;--ink:#24292f;--muted:#57606a;--line:#d8dee4;--brand:#0969da;--brand-soft:#ddf4ff;--ok:#1a7f37;--ok-soft:#dafbe1;--bad:#cf222e;--bad-soft:#ffebe9;--warn:#9a6700;--warn-soft:#fff8c5;--code-bg:#f6f8fa;--code-ink:#24292f;--chip:#f3f4f6;--hl:#bf8700;--shadow:#1f232814;--gutter:#f0f2f5;--kw:#8250df;--str:#0a3069;--num:#953800;--grid:transparent}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1e2127;--card:#282c34;--ink:#dcdfe4;--muted:#9aa1ad;--line:#3a3f4b;--brand:#61afef;--brand-soft:#2c3a4d;--ok:#98c379;--ok-soft:#2b3a2a;--bad:#e06c75;--bad-soft:#3e2a2d;--warn:#e5c07b;--warn-soft:#3d3628;--code-bg:#21252b;--code-ink:#dcdfe4;--chip:#2f343d;--hl:#e5c07b;--shadow:#00000060;--gutter:#21252b;--kw:#c678dd;--str:#98c379;--num:#d19a66}}
+:root[data-theme="dark"]{--bg:#1e2127;--card:#282c34;--ink:#dcdfe4;--muted:#9aa1ad;--line:#3a3f4b;--brand:#61afef;--brand-soft:#2c3a4d;--ok:#98c379;--ok-soft:#2b3a2a;--bad:#e06c75;--bad-soft:#3e2a2d;--warn:#e5c07b;--warn-soft:#3d3628;--code-bg:#21252b;--code-ink:#dcdfe4;--chip:#2f343d;--hl:#e5c07b;--shadow:#00000060;--gutter:#21252b;--kw:#c678dd;--str:#98c379;--num:#d19a66}
+body{background:var(--bg);font-family:Inter,system-ui,sans-serif}
+header.hero{background:#1e2127 !important;color:#dcdfe4;padding:26px 16px 22px;border-bottom:3px solid #61afef}
+header.hero::after{content:"$ python3 timetable.py";position:absolute;right:20px;bottom:12px;font:600 13px "JetBrains Mono",monospace;color:#98c379;opacity:.65}
+.hero h1{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:-.02em}
+.hero h1 .kw{color:#c678dd}.hero h1 .fn{color:#61afef}
+.hero .tag{background:#2f343d;border:1px solid #3a3f4b;color:#e5c07b;font-family:"JetBrains Mono",monospace;border-radius:4px}
+.theme-toggle{border-radius:4px !important;background:#2f343d !important;border:1px solid #3a3f4b !important;color:#dcdfe4 !important}
+/* explorer sidebar nav (desktop) */
+@media (min-width:1100px){
+ nav.steps{position:fixed;left:0;top:0;bottom:0;width:200px;margin:0;border:0;border-right:1px solid var(--line);background:var(--card);z-index:8;overflow:auto}
+ nav.steps::before{content:"EXPLORER";display:block;padding:16px 16px 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--muted)}
+ nav.steps .wrap{flex-direction:column;padding:4px 8px;max-width:none;gap:2px}
+ nav.steps a{border-radius:4px;background:transparent;font:500 13px "JetBrains Mono",monospace;padding:6px 10px;text-align:left}
+ nav.steps a:hover{background:var(--chip)}
+ nav.steps a.done{background:var(--ok-soft)}
+ body{padding-left:200px}
+ header.hero{margin-left:-200px;padding-left:216px}
+}
+/* editor-window sections */
+section.card{border-radius:6px;padding:0 22px 22px 58px;border:1px solid var(--line);box-shadow:0 2px 10px var(--shadow);position:relative;overflow:hidden;
+ background:linear-gradient(90deg,var(--gutter) 0 40px,var(--line) 40px 41px,var(--card) 41px)}
+section.card::before{content:"1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 10\a 11\a 12\a 13\a 14\a 15\a 16\a 17\a 18\a 19\a 20\a 21\a 22\a 23\a 24\a 25\a 26\a 27\a 28\a 29\a 30";white-space:pre;position:absolute;left:0;top:52px;width:34px;text-align:right;font:12px/26px "JetBrains Mono",monospace;color:var(--muted);opacity:.45;pointer-events:none}
+.sec-head{margin:0 -22px 16px -58px;padding:0 14px 0 0;background:var(--chip);border-bottom:1px solid var(--line);gap:0}
+.sec-head .fname{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--card);border-right:1px solid var(--line);border-top:2px solid var(--brand);font:600 13px "JetBrains Mono",monospace;margin-bottom:-1px}
+.sec-head .num{display:none}
+.sec-head h2{font-size:16px;font-weight:700;margin-left:14px}
+.sec-head h2::before{content:none}
+.time{font-family:"JetBrains Mono",monospace;border-radius:4px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn{border-radius:4px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.chal{border-radius:6px;border:1px solid var(--line);background:var(--card)}
+.lead b{color:var(--kw)}
+.skfab{border-radius:4px !important;background:#282c34 !important;color:#dcdfe4 !important;box-shadow:0 6px 18px var(--shadow) !important;font-family:"JetBrains Mono",monospace !important}
+section.card:not(:has(> .sec-head)){padding-top:20px}
+@media (max-width:560px){section.card{padding:0 14px 16px 14px;background:var(--card)}section.card::before{display:none}.sec-head{margin:0 -14px 14px -14px}header.hero::after{display:none}}
+
+/* ===== Strength tracker ===== */
+.skfab{position:fixed;right:16px;bottom:16px;z-index:20;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 14px;font:700 14px "JetBrains Mono",monospace;box-shadow:4px 4px 0 var(--hl);cursor:pointer}
+.skfab span{background:var(--hl);color:#1f1b16;border-radius:4px;padding:0 6px;margin-left:6px}
+.skpanel{position:fixed;right:16px;bottom:70px;z-index:21;width:min(400px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);padding:14px;display:none}
+.skpanel.show{display:block}
+.skhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.skhead button{border:0;background:var(--chip);color:var(--ink);border-radius:4px;cursor:pointer;padding:4px 8px}
+.skrow{display:grid;grid-template-columns:150px 1fr 46px 82px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.skbar{height:12px;background:var(--chip);border-radius:3px;overflow:hidden}
+.skbar i{display:block;height:100%;background:var(--muted);transition:width .5s}
+.skrow b{font-family:"JetBrains Mono",monospace;font-size:13px;text-align:right}
+.skrow em{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:2px 6px;text-align:center}
+.lv-strong .skbar i{background:var(--ok)}.lv-strong em{background:var(--ok-soft);color:var(--ok)}
+.lv-dev .skbar i{background:var(--warn)}.lv-dev em{background:var(--warn-soft);color:var(--warn)}
+.lv-focus .skbar i{background:var(--bad)}.lv-focus em{background:var(--bad-soft);color:var(--bad)}
+.lv-none{opacity:.55}.lv-none em{background:var(--chip)}
+.skcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.skcards>div{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.skcards h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.skcards a{color:var(--brand)}
+@media (max-width:560px){.skrow{grid-template-columns:1fr 46px 82px}.skrow .skbar{grid-column:1/-1;order:5}.skcards{grid-template-columns:1fr}}
+/* ===== Bug triage starter ===== */
+.trihud{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.trihud span{background:var(--ink);color:var(--bg);border-radius:4px;padding:5px 10px;font:700 13px "JetBrains Mono",monospace}
+.trihud span.hot{background:var(--hl);color:#1f1b16}
+.tricase{font-weight:700;font-size:17px;margin:4px 0 8px}
+.tricase small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.tristep{font:600 13px "JetBrains Mono",monospace;color:var(--brand);margin:10px 0 6px}
+.tritypes{display:flex;flex-wrap:wrap;gap:6px}
+.tritypes button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;padding:7px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.tritypes button:disabled{opacity:.4;cursor:default}
+.tritypes button.right{background:var(--ok-soft);border-color:var(--ok)}.tritypes button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.trires{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.trires div{border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center}
+.trires b{display:block;font:800 24px "JetBrains Mono",monospace}
+#triCode .bl.dim{opacity:.55;cursor:default}
+
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.lv{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--card)}
+.lv pre{margin:0 0 8px;font:13.5px/1.5 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:8px;white-space:pre-wrap}
+.lv .bt{display:flex;gap:4px;flex-wrap:wrap}.lv .bt button{flex:1;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;padding:6px 4px;font:600 12px "JetBrains Mono",monospace;cursor:pointer}
+.lv.ok{border-color:var(--ok);background:var(--ok-soft)}.lv.no{border-color:var(--bad);background:var(--bad-soft)}
+.lv .why{display:none;font-size:13px;margin-top:6px}.lv.ok .why,.lv.no .why{display:block}.lv.ok .bt,.lv.no .bt{display:none}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@media (max-width:700px){.three{grid-template-columns:1fr}}
+.three>div{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.three h4{margin:0;padding:8px 10px;background:var(--chip);font:700 13px "JetBrains Mono",monospace;border-bottom:1px solid var(--line)}
+.three pre{margin:0;padding:10px;font:13px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);white-space:pre-wrap;min-height:96px}
+.three p{margin:0;padding:8px 10px;font-size:13px;color:var(--muted)}
+.k{color:var(--kw)}.s{color:var(--str)}.n{color:var(--num)}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.race{grid-template-columns:1fr}}
+.editor{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--code-bg)}
+.editor .ln{display:grid;grid-template-columns:34px 1fr;font:13.5px/1.75 "JetBrains Mono",monospace}
+.editor .ln span:first-child{color:var(--muted);text-align:right;padding-right:8px;background:var(--gutter);border-right:1px solid var(--line)}
+.editor .ln span:last-child{padding-left:10px;white-space:pre}
+.editor .ln.cur{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.editor .ln.err span:last-child{text-decoration:wavy underline var(--bad);text-underline-offset:4px}
+.editor .ln.done{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.console{border:1px solid var(--line);border-radius:6px;background:#1e2127;color:#dcdfe4;font:13px/1.6 "JetBrains Mono",monospace;padding:10px;min-height:120px;white-space:pre-wrap;margin-top:8px}
+.console .e{color:#e06c75}.console .o{color:#98c379}.console .i{color:#61afef}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tstat{font:600 12.5px "JetBrains Mono",monospace;padding:4px 8px;border-radius:4px;background:var(--chip);border:1px solid var(--line)}
+.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.fixes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ide{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);position:relative;font:13px "JetBrains Mono",monospace}
+.ide .bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--chip);border-bottom:1px solid var(--line)}
+.ide .hs{cursor:pointer;border-radius:4px;transition:outline .15s}
+.ide .hs:hover{outline:2px dashed var(--brand)}
+.ide .hs.found{outline:2px solid var(--ok)}
+.ide .hs.wrongc{outline:2px solid var(--bad)}
+.ide .runbtn{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:3px 10px;font:600 12px "JetBrains Mono",monospace}
+.ide .body{display:grid;grid-template-columns:1fr 210px}
+@media (max-width:700px){.ide .body{grid-template-columns:1fr}}
+.ide .code{padding:10px;line-height:1.8;position:relative}
+.ide .ac{display:inline-block;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 12px var(--shadow);border-radius:4px;padding:2px 6px;margin-left:6px;font-size:12px}
+.ide .ai{color:var(--muted);font-style:italic}
+.ide .side{border-left:1px solid var(--line);padding:10px;background:var(--chip);font-size:12px}
+.ide .diag{border-top:1px solid var(--line);padding:6px 10px;color:var(--bad);background:var(--bad-soft)}
+.ide .term{border-top:1px solid var(--line);padding:6px 10px;background:#1e2127;color:#98c379}
+.mission{font:700 14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:4px;background:var(--brand-soft);color:var(--brand);margin:10px 0}
+.jobgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:12px 0}
+.clsrow{display:grid;grid-template-columns:1fr 230px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.clsrow .why{grid-column:1/-1}.clsrow select,.clsrow input{width:100%;min-width:0}
+@media (max-width:560px){.clsrow{grid-template-columns:1fr}}
+</style>
+<header class="hero">
+  <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">Theme</button>
+  <div class="wrap">
+    <span class="tag">IGCSE 0478 · Paper 1</span><span class="tag">60 minutes</span><span class="tag">4.2 Languages, translators &amp; IDEs</span>
+    <h1><span class="kw">translate</span>(<span class="fn">source</span>) → machine code</h1>
+    <p>People write programs in languages they can read. The processor only runs machine code. A <b>translator</b> does the change, and an <b>IDE</b> is the set of tools around the writing. Today you'll sort languages by level, race a compiler against an interpreter, tour an IDE, and answer real past-paper questions.</p>
+  </div>
+  <div class="by">Developed by Teacher Theo</div>
+</header>
+<nav class="steps"><div class="wrap" id="stepNav"></div></nav>
+<main class="wrap">
+
+<section class="card" id="s1" data-title="starter.py">
+  <div class="sec-head"><span class="fname">starter.py</span><div class="num">1</div><h2>Starter: What level is it?</h2><span class="time">5 min</span></div>
+  <p class="lead">Eight snippets of code. Is each one a <b>high-level language</b>, <b>assembly language</b> (low-level), or <b>machine code</b>?</p>
+  <div class="lvgrid" id="lvGrid"></div><div class="fb" id="lvFb"></div>
+</section>
+
+<section class="card" id="s2" data-title="learn.md">
+  <div class="sec-head"><span class="fname">learn.md</span><div class="num">2</div><h2>High-level, low-level and translators</h2><span class="time">7 min</span></div>
+  <h3>The same job at three levels</h3>
+  <p>Add two numbers and store the result. Notice that <b>one high-level statement can become several machine instructions</b>.</p>
+  <div class="three">
+    <div><h4>High-level (Python)</h4><pre>total = a + b</pre><p>Close to English. Portable: can be translated for different processors.</p></div>
+    <div><h4>Assembly (low-level)</h4><pre><span class="k">LDA</span> a
+<span class="k">ADD</span> b
+<span class="k">STO</span> total</pre><p>Uses mnemonics. Each instruction usually becomes one machine instruction. Written for one processor.</p></div>
+    <div><h4>Machine code</h4><pre><span class="n">0001 1110 0100
+0011 1110 0101
+0010 1110 0110</span></pre><p>Binary instructions that the processor runs directly.</p></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th></th><th>High-level language</th><th>Low-level language</th></tr></thead><tbody>
+   <tr><td>Looks like</td><td>Close to English, e.g. Python</td><td>Close to the processor. Assembly uses mnemonics such as ADD</td></tr>
+   <tr><td>Advantages</td><td>Faster to write, easier to read and debug, portable (machine independent)</td><td>Close control of the hardware; can be more memory efficient and faster</td></tr>
+   <tr><td>Disadvantages</td><td>Must be translated; the result can be less efficient</td><td>Harder to write; tied to one type of processor</td></tr></tbody></table></div>
+  <div class="task"><b>Syntax</b> is the set of rules for a language. In Python the rules include a colon at the end of an <code>if</code> or <code>for</code> line, and an indented body. A program that breaks the syntax cannot be translated.</div>
+  <h3>Three translators</h3>
+  <div class="scroll"><table><thead><tr><th>Translator</th><th>What it does</th><th>Advantage</th><th>Disadvantage</th></tr></thead><tbody>
+   <tr><td><b>Compiler</b></td><td>Translates the whole program before it runs and produces an executable. Reports all errors together.</td><td>The executable runs without the translator; it runs quickly</td><td>After a change, the whole program must be translated again</td></tr>
+   <tr><td><b>Interpreter</b></td><td>Translates and runs one line at a time. Stops at the first error.</td><td>A change can be tried at once; good for finding errors</td><td>Slower, and the interpreter must be present every time the program runs</td></tr>
+   <tr><td><b>Assembler</b></td><td>Translates assembly language into machine code</td><td>The programmer can use mnemonics instead of binary</td><td>The program is still tied to one processor</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="s3" data-title="race.py">
+  <div class="sec-head"><span class="fname">race.py</span><div class="num">3</div><h2>Activity A: Compiler vs interpreter race</h2><span class="time">10 min</span></div>
+  <p class="lead">The same timetable program has <b>two syntax errors</b>. Run it with a <b>compiler</b> and with an <b>interpreter</b>. Watch what each one does, fix the errors, and run it again. Then answer the four questions underneath.</p>
+  <div class="race">
+    <div><div class="tbar"><button class="btn" id="cRun">Compile</button><button class="btn ghost" id="cExe" disabled>Run timetable.exe</button><button class="btn ghost" id="cReset">Reset</button><span class="tstat" id="cStat">COMPILER · idle</span></div>
+      <div class="editor" id="cEd"></div><div class="prog"><i id="cProg"></i></div><div class="console" id="cCon"></div><div class="fixes" id="cFix"></div></div>
+    <div><div class="tbar"><button class="btn" id="iRun">Run (interpret)</button><button class="btn ghost" id="iReset">Reset</button><span class="tstat" id="iStat">INTERPRETER · idle</span></div>
+      <div class="editor" id="iEd"></div><div class="prog"><i id="iProg"></i></div><div class="console" id="iCon"></div><div class="fixes" id="iFix"></div></div>
+  </div>
+  <h3>What did you see?</h3>
+  <div class="jobgrid" id="obsHost"></div><div class="fb" id="obsFb"></div>
+</section>
+
+<section class="card" id="s4" data-title="ide_tour.py">
+  <div class="sec-head"><span class="fname">ide_tour.py</span><div class="num">4</div><h2>Activity B: Tour the IDE, then pick the translator</h2><span class="time">8 min</span></div>
+  <p class="lead">An <b>integrated development environment (IDE)</b> brings the tools for writing software into one place. Find each feature in the IDE below: read the mission, then click the matching part of the window.</p>
+  <div class="mission" id="mission"></div>
+  <div class="ide" id="ide">
+    <div class="bar"><span class="hs" data-f="trans"><span class="runbtn">Compile</span> <span class="runbtn">Run</span></span><span class="small">timetable.py</span></div>
+    <div class="body"><div class="code hs" data-f="editor">
+      <div class="hs" data-f="pretty"><span class="k">for</span> period <span class="k">in</span> range(<span class="n">1</span>, <span class="n">4</span>):</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;total = total + <span class="n">1</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;pri<span class="hs ac" data-f="auto">print( · private · priority</span></div>
+      <div class="hs ai" data-f="ai"># Suggested next line: print("Periods:", total)</div>
+    </div><div class="side">Variables: total = 3<br>period = 3<br><br>Outline:<br>· for loop (line 1)</div></div>
+    <div class="diag hs" data-f="diag">Line 4: SyntaxError: expected ':' (missing colon)</div>
+    <div class="term hs" data-f="rte">&gt; Timetable for Morning bells<br>&gt; Periods: 3</div>
+  </div>
+  <div class="fb" id="ideFb"></div>
+  <h3>Which translator for which job?</h3>
+  <div class="jobgrid" id="jobHost"></div><div class="fb" id="jobFb"></div>
+</section>
+
+<section class="card" id="s5" data-title="past_paper.py">
+  <div class="sec-head"><span class="fname">past_paper.py</span><div class="num">5</div><h2>Past-paper questions</h2><span class="time">25 min · 20 marks</span></div>
+  <p class="lead">Real IGCSE Paper 1 questions on this topic, marked with the official mark schemes. Short answers and gap-fills are auto-marked. For written answers, write first, then tick only the mark points you really included.</p>
+  <div class="marktable"><b>Your marks</b><table><thead><tr><th>Question</th><th>Max</th><th>You</th></tr></thead><tbody id="mt"></tbody></table></div>
+  <div id="exam"></div>
+</section>
+
+<section class="card" id="s6" data-title="practice.py">
+  <div class="sec-head"><span class="fname">practice.py</span><div class="num">6</div><h2>More practice: the timetable program</h2><span class="time">Extension / homework · 12 marks</span></div>
+  <p class="lead">Exam-style questions about the school timetable program. Choose the translator that fits the job.</p>
+  <div class="marktable"><b>Practice marks</b><table><thead><tr><th>Question</th><th>Max</th><th>You</th></tr></thead><tbody id="mt2"></tbody></table></div>
+  <div id="prac"></div>
+</section>
+
+<section class="card" id="s7" data-title="exit.py">
+  <div class="sec-head"><span class="fname">exit.py</span><div class="num">7</div><h2>Exit ticket and reflect</h2><span class="time">5 min</span></div>
+  <div id="quiz"></div><div class="row"><button class="btn" id="quizSubmit">Check my answers</button></div><div class="fb" id="quizFb"></div>
+  <h3>Your strength profile</h3><p class="small">Built from everything you sorted, ran, found and marked today.</p><div id="strengthMain"></div>
+  <h3>How confident are you?</h3><div id="lights"></div>
+  <p style="margin-top:12px"><b>One thing I still find tricky:</b></p><textarea class="note" id="reflectNote" placeholder="e.g. when to choose an interpreter instead of a compiler…"></textarea>
+  <div class="row"><button class="btn" id="copySummary">Copy my lesson summary for my teacher</button></div><div class="fb" id="sumFb"></div>
+</section>
+</main>
+<footer class="credit">Developed by <b>Teacher Theo</b> · IGCSE Computer Science 0478</footer>
+<script>
+/* ================= Cambridge 0478 pseudocode interpreter (with subroutines + test inputs) ================= */
+const BUILTINS = {
+  ROUND:(x,n)=>{n=n||0;const f=Math.pow(10,n);return Math.round(x*f)/f;},
+  LENGTH:s=>String(s).length, UCASE:s=>String(s).toUpperCase(), LCASE:s=>String(s).toLowerCase(),
+  SUBSTRING:(s,a,l)=>String(s).substr(a-1,l), INT:x=>Math.trunc(x), RANDOM:()=>Math.random(),
+  DIV:(a,b)=>{__num('DIV',a,b);return Math.trunc(a/b);}, MOD:(a,b)=>{__num('MOD',a,b);return a%b;},
+  __str:(n,v)=>{if(typeof v==='number')throw new Error('Type error: '+n+' is declared as STRING but was given the number '+v+'. Should it be INTEGER or REAL?');return v;},
+  __int:(n,v)=>{if(typeof v==='number'&&Number.isNaN(v))throw new Error(n+' was given no value: a variable in the calculation has no value yet (was it INPUT?).');
+    if(typeof v==='number'&&!Number.isInteger(v))throw new Error('Type error: '+n+' is declared as INTEGER but was given '+(+v.toFixed(4))+'. Should it be REAL?');return v;}
+};
+function __num(f,a,b){[a,b].forEach(x=>{if(typeof x==='string')throw new Error('Type error: '+f+' needs numbers, but was given the STRING "'+x+'". Check the variable is declared as INTEGER.');});}
+function transpile(src){
+  const vars=new Set(), types={}, body=[], warnings=[], localsOf={};
+  const lines=src.replace(/\r/g,'').split('\n');
+  // pre-scan for subroutine names
+  const procs=new Set(), funcs=new Set();
+  lines.forEach(l=>{const t=l.replace(/\/\/.*$/,'').trim();let m;
+    if(m=t.match(/^PROCEDURE\s+(\w+)/i)) procs.add(m[1]);
+    if(m=t.match(/^FUNCTION\s+(\w+)/i)) funcs.add(m[1]);});
+  let cur=null;   // current subroutine {name,kind,local:Set,line}
+  const caseStack=[], forStack=[];
+  const isLocal=v=>cur&&cur.local.has(v);
+  const addVar=v=>{ if(!isLocal(v)) vars.add(v); };
+  lines.forEach((raw,n)=>{
+    const strs=[];
+    let line=raw.replace(/"[^"]*"|'[^']*'/g,m=>{strs.push(m);return '§'+(strs.length-1)+'§';});
+    line=line.replace(/\/\/.*$/,'').trim();
+    if(!line) return;
+    const L='Line '+(n+1)+': ';
+    if(/^(try|except)\b/.test(line)) throw new Error(L+'try/except is Python. In 0478, check each character with SUBSTRING instead.');
+    if(/\.\s*(strip|isdigit|isnumeric|isalpha|upper|lower|append)\s*\(/.test(line)) throw new Error(L+'that is a Python method. Use 0478 functions: LENGTH, SUBSTRING, UCASE, LCASE.');
+    if(/^def\s+\w+/.test(line)) throw new Error(L+'"def" is Python. In 0478 write PROCEDURE Name(...) … ENDPROCEDURE, or FUNCTION Name(...) RETURNS type … ENDFUNCTION.');
+    if(/^(for|if|while|elif|else)\b.*:\s*$/.test(line) || /^print\s*\(/.test(line))
+      throw new Error(L+'this looks like Python. Write it in 0478 pseudocode (e.g. FOR … NEXT, IF … THEN … ENDIF, OUTPUT).');
+    if(/==/.test(line)) warnings.push(L+'Paper 2 uses = for comparison, not ==.');
+    const restore=s=>s.replace(/§(\d+)§/g,(_,i)=>strs[+i]);
+    const idx=s=>s.replace(/\[([^\[\]]+?),([^\[\]]+?)\]/g,'[$1][$2]');
+    const E=e=>{
+      procs.forEach(p=>{ if(new RegExp('\\b'+p+'\\b').test(e)) throw new Error(L+p+' is a PROCEDURE, so it does not return a value. Run it on its own line with CALL '+p+'(…). Only a FUNCTION can be used in an expression.'); });
+      if(/\bCALL\b/i.test(e)) throw new Error(L+'CALL can only start a line, to run a procedure. To use a function\'s value write e.g. Result ← Name(…).');
+      e=idx(e);
+      e=e.replace(/&/g,' +""+ ');
+      e=e.replace(/<>/g,' != ').replace(/([^<>!=])=(?!=)/g,'$1 == ');
+      e=e.replace(/\bAND\b/g,' && ').replace(/\bOR\b/g,' || ').replace(/\bNOT\b/g,' !')
+         .replace(/\bTRUE\b/g,'true').replace(/\bFALSE\b/g,'false');
+      const term='([\\w.]+(?:\\[[^\\]]*\\])*|\\([^()]*\\))';
+      e=e.replace(new RegExp(term+'\\s+DIV\\s+'+term,'g'),'DIV($1,$2)')
+         .replace(new RegExp(term+'\\s+MOD\\s+'+term,'g'),'MOD($1,$2)');
+      return e;
+    };
+    const params=(ps,kind,name)=>{
+      ps=(ps||'').trim(); if(!ps) return [];
+      return ps.split(',').map(p=>{p=p.trim().replace(/^(BYVAL|BYREF)\s+/i,'');
+        const mm=p.match(/^(\w+)\s*:\s*(\w+)$/);
+        if(!mm){ if(/^\w+$/.test(p)){ warnings.push(L+'parameter "'+p+'" has no data type. Cambridge expects e.g. '+p+' : STRING.'); return [p,'']; }
+          throw new Error(L+'I can\'t read the parameter "'+p+'". Write it as Name : TYPE, e.g. Age : INTEGER.'); }
+        return [mm[1],mm[2].toUpperCase()];});
+    };
+    let pre='';
+    if(caseStack.length&&!/^(ENDCASE\b|CASE\s+OF\b|DECLARE\b|CONSTANT\b)/i.test(line)){
+      const cm=line.match(/^(OTHERWISE|[^:←]+?)\s*:\s*(.*)$/i);
+      if(cm){ const v=caseStack[caseStack.length-1].v;
+        if(/^OTHERWISE$/i.test(cm[1].trim())){ if(caseStack[caseStack.length-1].other) throw new Error(L+'a CASE can only have one OTHERWISE.'); caseStack[caseStack.length-1].other=true; pre='}else{'; }
+        else { if(caseStack[caseStack.length-1].other) throw new Error(L+'OTHERWISE must be the last option in a CASE.');
+          pre='}else if('+cm[1].split(',').map(x=>{const r=x.trim().match(/^(.+?)\s+TO\s+(.+)$/i);return r?`(${v}>=(${E(r[1])})&&${v}<=(${E(r[2])}))`:`${v}==(${E(x.trim())})`;}).join('||')+'){'; }
+        line=cm[2].trim();
+        if(!line){ body.push(restore(pre)); return; } }
+      else if(!caseStack[caseStack.length-1].seen) throw new Error(L+'inside CASE OF, each option must start with a value and a colon, e.g.  1 : OUTPUT "Monday"');
+      caseStack[caseStack.length-1].seen=true;
+    }
+    let m, js;
+    if(m=line.match(/^CASE\s+OF\s+(.+)$/i)){ const v='__c'+n; vars.add(v); caseStack.push({v,other:false,seen:false}); js=v+'=('+E(m[1])+');if(false){'; }
+    else if(/^ENDCASE$/i.test(line)){ if(!caseStack.length) throw new Error(L+'ENDCASE without a matching CASE OF.'); caseStack.pop(); js='}'; }
+    else if(/^CASE\b/i.test(line)) throw new Error(L+'write it as CASE OF Variable (Cambridge 0478 needs the word OF).');
+    else if(m=line.match(/^PROCEDURE\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new PROCEDURE starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      if(/RETURNS/i.test(m[3])) throw new Error(L+'a PROCEDURE does not return a value, so it has no RETURNS. Use FUNCTION '+m[1]+'(…) RETURNS type if it must give back a value.');
+      const ps=params(m[2],'PROCEDURE',m[1]);
+      cur={name:m[1],kind:'PROCEDURE',local:new Set(ps.map(p=>p[0])),line:n+1}; localsOf[m[1]]=cur.local;
+      ps.forEach(p=>types[m[1]+'.'+p[0]]=p[1]);
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('CALL ${m[1]} must give ${ps.length} argument${ps.length===1?'':'s'} (the procedure has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(m=line.match(/^FUNCTION\s+(\w+)\s*(?:\((.*)\))?\s*(.*)$/i)){
+      if(cur) throw new Error(L+'a new FUNCTION starts before '+cur.kind+' '+cur.name+' has ended. Close it with END'+cur.kind+' first.');
+      const rt=(m[3].match(/^RETURNS\s+(\w+)$/i)||[])[1];
+      if(!rt) throw new Error(L+'a FUNCTION header must state the type it returns, e.g. FUNCTION '+m[1]+'(…) RETURNS INTEGER.');
+      const ps=params(m[2],'FUNCTION',m[1]);
+      cur={name:m[1],kind:'FUNCTION',local:new Set(ps.map(p=>p[0])),line:n+1,rt:rt.toUpperCase()}; localsOf[m[1]]=cur.local;
+      js=`function ${m[1]}(${ps.map(p=>p[0]).join(',')}){if(arguments.length!==${ps.length})throw new Error('${m[1]} must be given ${ps.length} argument${ps.length===1?'':'s'} (the function has ${ps.length} parameter${ps.length===1?'':'s'}) but it was given '+arguments.length+'.');`;
+    }
+    else if(/^ENDPROCEDURE$/i.test(line)){ if(!cur||cur.kind!=='PROCEDURE') throw new Error(L+'ENDPROCEDURE without a matching PROCEDURE'+(cur?' (you are inside FUNCTION '+cur.name+': use ENDFUNCTION)':'')+'.'); cur=null; js='}'; }
+    else if(/^ENDFUNCTION$/i.test(line)){ if(!cur||cur.kind!=='FUNCTION') throw new Error(L+'ENDFUNCTION without a matching FUNCTION'+(cur?' (you are inside PROCEDURE '+cur.name+': use ENDPROCEDURE)':'')+'.');
+      js=`throw new Error('FUNCTION ${cur.name} reached ENDFUNCTION without a RETURN. A function must RETURN a value.');}`; cur=null; }
+    else if(m=line.match(/^RETURN\b\s*(.*)$/i)){
+      if(!cur) throw new Error(L+'RETURN can only be used inside a FUNCTION.');
+      if(cur.kind==='PROCEDURE') throw new Error(L+'RETURN is used inside PROCEDURE '+cur.name+'. Procedures don\'t return values. Use OUTPUT, or make it a FUNCTION … RETURNS type.');
+      if(!m[1]) throw new Error(L+'RETURN needs a value, e.g. RETURN Total.');
+      js='return ('+E(m[1])+');';
+    }
+    else if(m=line.match(/^CALL\s+(\w+)\s*(?:\((.*)\))?\s*$/i)){
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION, so don\'t use CALL. Use its value: Result ← '+m[1]+'(…), or OUTPUT '+m[1]+'(…).');
+      if(!procs.has(m[1])) throw new Error(L+'there is no PROCEDURE called '+m[1]+' (check the spelling and capital letters).');
+      js=m[1]+'('+(m[2]?E(m[2]):'')+');';
+    }
+    else if(m=line.match(/^DECLARE\s+(.+?)\s*:\s*(.+)$/i)){
+      const isArr=/^ARRAY/i.test(m[2]); const dims=(m[2].match(/\[(.*?)\]/)||['',''])[1];
+      const ty=(m[2].match(/(INTEGER|REAL|STRING|CHAR|BOOLEAN|DATE)\s*$/i)||['',''])[1].toUpperCase();
+      const bnds=isArr?dims.split(',').map(d=>d.split(':').map(x=>'('+E(x.trim())+')')):null;
+      js=m[1].split(',').map(s=>s.trim()).map(nm=>{types[nm]=ty;
+        const init=isArr?'__arr("'+nm+'",['+bnds[0].join(',')+']'+(bnds[1]?',['+bnds[1].join(',')+']':'')+')':'undefined';
+        if(cur){cur.local.add(nm);return 'var '+nm+'='+init+';';}
+        vars.add(nm);return nm+'='+init+';';}).join('');
+    } else if(m=line.match(/^CONSTANT\s+(\w+)\s*(?:←|<-|=)\s*(.+)$/i)){ addVar(m[1]); js=m[1]+'='+E(m[2])+';'; }
+    else if(m=line.match(/^FOR\s+(\w+)\s*(?:←|<-)\s*(.+?)\s+TO\s+(.+?)(?:\s+STEP\s+(.+))?$/i)){
+      const v=m[1]; if(types[v]&&!/^(INTEGER|REAL)$/.test(types[v])) throw new Error(L+'Type error: '+v+' is declared as '+types[v]+' but is used as a FOR loop counter. It should be INTEGER.'); forStack.push(v); addVar(v); vars.add('__s'+n); vars.add('__e'+n);
+      js=`for(${v}=(${E(m[2])}),__s${n}=(${m[4]?E(m[4]):1}),__e${n}=(${E(m[3])});__s${n}>0?${v}<=__e${n}:${v}>=__e${n};${v}+=__s${n}){__g();`;
+    }
+    else if(/^NEXT\b/i.test(line)){ const nv=(line.match(/^NEXT\s+(\w+)/i)||[])[1], top=forStack.pop(); if(nv&&top&&nv!==top) throw new Error(L+'NEXT '+nv+' does not match the FOR loop variable '+top+'. It should be NEXT '+top+'.'); js='}'; }
+    else if(m=line.match(/^IF\s+(.+?)(?:\s+THEN)?$/i)) js='if('+E(m[1])+'){';
+    else if(/^THEN$/i.test(line)) js='';
+    else if(/^ELSE$/i.test(line)) js='}else{';
+    else if(/^ENDIF$/i.test(line)) js='}';
+    else if(m=line.match(/^WHILE\s+(.+?)(?:\s+DO)?$/i)) js='while('+E(m[1])+'){__g();';
+    else if(/^ENDWHILE$/i.test(line)) js='}';
+    else if(/^REPEAT$/i.test(line)) js='do{__g();';
+    else if(m=line.match(/^UNTIL\s+(.+)$/i)) js='}while(!('+E(m[1])+'));';
+    else if(m=line.match(/^(?:OUTPUT|PRINT)\s+(.+)$/i)) js='__out('+E(m[1])+');';
+    else if(m=line.match(/^INPUT\s+(.+)$/i)){ const t=idx(m[1].trim()); const base=t.split('[')[0]; if(/^\w+$/.test(t)) addVar(t);
+      js=t+'=__in("'+t+'","'+(types[base]||'')+'");'; }
+    else if(m=line.match(/^(.+?)\s*(?:←|<-)\s*(.+)$/)){ const t=idx(m[1].trim()); let pre='';
+      if(procs.has(t)||funcs.has(t)) throw new Error(L+t+' is a subroutine name, so it can\'t be assigned a value'+(funcs.has(t)?'. Inside a function use RETURN to give back a value.':'.'));
+      if(/^\w+$/.test(t)) addVar(t);
+      else { const b=(t.match(/^(\w+)\[/)||[])[1]; if(b&&!vars.has(b)&&!isLocal(b)){ vars.add(b); pre='if(typeof '+b+'!=="object"||'+b+'===null)'+b+'={};'; } }
+      js=pre+t+'='+((/^\w+$/.test(t)&&types[t]==='INTEGER')?'__int("'+t+'",'+E(m[2])+')':(/^\w+$/.test(t)&&types[t]==='STRING')?'__str("'+t+'",'+E(m[2])+')':E(m[2]))+';'; }
+    else if(m=line.match(/^(\w+)\s*\(.*\)$/)){
+      const shown=restore(line);
+      if(procs.has(m[1])) throw new Error(L+'to run the procedure '+m[1]+' write CALL '+shown+'.');
+      if(funcs.has(m[1])) throw new Error(L+m[1]+' is a FUNCTION. Its returned value must be used, e.g. Result ← '+shown+' or OUTPUT '+shown+'.');
+      throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    }
+    else throw new Error(L+'I don\'t understand "'+raw.trim()+'"');
+    body.push(restore(pre+js));
+  });
+  if(caseStack.length) throw new Error('A CASE OF has no ENDCASE.');
+  if(cur) throw new Error(cur.kind+' '+cur.name+' (line '+cur.line+') has no END'+cur.kind+'.');
+  return {code:(vars.size?'var '+[...vars].join(',')+';':'')+body.join('\n'), warnings, localsOf, procs, funcs};
+}
+function runPseudo(src, inputs){
+  const out=[], queue=(inputs||[]).slice(); let t;
+  try{ t=transpile(src); }catch(e){ return {ok:false,out:'',err:e.message,warnings:[],left:queue.length}; }
+  const fmt=v=>v===true?'TRUE':v===false?'FALSE':v===undefined?'(no value)':String(v);
+  const __out=(...a)=>out.push(a.map(fmt).join(''));
+  const __in=(name,type)=>{
+    if(!queue.length) throw new Error('INPUT '+name+' ran but there are no more test inputs — add another line to the Test inputs box.');
+    const v=queue.shift(); out.push('> '+(v===''?'(blank)':v));
+    if(type==='INTEGER'){ if(!/^\s*-?\d+\s*$/.test(v)) throw new Error('Type error: "'+v+'" is not an INTEGER.'); return parseInt(v,10); }
+    if(type==='REAL'){ if(v.trim()===''||isNaN(v)) throw new Error('Type error: "'+v+'" is not a REAL number.'); return Number(v); }
+    if(type==='STRING'||type==='CHAR') return v;
+    return (v.trim()!==''&&!isNaN(v))?Number(v):v;
+  };
+  const __arr=(name,b1,b2)=>{
+    const chk=(k,b,label)=>{if(typeof k==='string'&&/^-?\d+(\.\d+)?$/.test(k)){const n=+k;if(n<b[0]||n>b[1]||n%1!==0)throw new Error('Index '+n+' is outside the bounds of '+label+' ['+b[0]+':'+b[1]+'].');}};
+    const mk=(b,inner,label)=>new Proxy({},{get(o,k){chk(k,b,label);if(inner&&typeof k==='string'&&!(k in o)&&/^-?\d/.test(k))o[k]=inner(+k);return o[k];},set(o,k,v){chk(k,b,label);o[k]=v;return true;}});
+    return b2?mk(b1,r=>mk(b2,null,name+'['+r+', …]'),name):mk(b1,null,name);};
+  const __arr2=()=>new Proxy({},{get:(o,k)=>(k in o)?o[k]:(o[k]={})});
+  let c=0; const __g=()=>{ if(++c>200000) throw new Error('Your loop ran more than 200,000 times — check the loop condition.'); };
+  try{
+    const names=Object.keys(BUILTINS);
+    new Function('__out','__in','__arr2','__arr','__g',...names,t.code)(__out,__in,__arr2,__arr,__g,...names.map(k=>BUILTINS[k]));
+  }catch(e){
+    let msg=e.message;
+    if(e instanceof SyntaxError) msg='Structure error — check every FOR has a NEXT, every IF has an ENDIF, every REPEAT has an UNTIL, every WHILE has an ENDWHILE, and every PROCEDURE/FUNCTION has its END, and every CASE OF has its ENDCASE.';
+    else if(e instanceof RangeError) msg='The program called a subroutine over and over without stopping. Does a subroutine CALL itself?';
+    else if(e instanceof TypeError&&/undefined|null/.test(msg)) msg='An array was used before it was declared, or an index is outside its bounds.';
+    else if(e instanceof ReferenceError){ const v=e.message.replace(' is not defined','');
+      const owner=Object.keys(t.localsOf).find(k=>t.localsOf[k].has(v));
+      msg=owner?`${v} is a LOCAL variable of ${owner}: it only exists inside that subroutine, so it can't be used here. Return it from a FUNCTION, or make it a global variable.`
+               :'A variable or function is used before it exists: '+v+' (check spelling and capital letters).'; }
+    return {ok:false,out:out.join('\n'),err:msg,warnings:t.warnings,left:queue.length};
+  }
+  const o=out.join('\n');
+  if(/NaN|\(no value\)/.test(o)) t.warnings.push('A variable was used before it was given a value — did you forget to initialise it?');
+  return {ok:true,out:o,err:null,warnings:t.warnings,left:queue.length};
+}
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function fb(el,type,html){el.className='fb show '+type; el.innerHTML=html;}
+const store={get(k,d){try{const v=localStorage.getItem('pl0478_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+             set(k,v){try{localStorage.setItem('pl0478_'+k,JSON.stringify(v));}catch(e){}}};
+const norm=s=>String(s).trim().split('\n').map(x=>x.trim()).join('\n');
+function tabKey(e){
+  if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;
+    t.value=t.value.slice(0,s)+'   '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+3;}
+}
+function makeRunner(host,{start,expect,onRun,key,inputs}){
+  const hasIn=inputs!==undefined;
+  host.innerHTML=`<div class="${hasIn?'rgrid':''}"><textarea class="code" spellcheck="false"></textarea>
+    ${hasIn?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+    <div class="row"><button class="btn run">▶ Run</button><button class="btn ghost reset">Reset</button>
+    ${expect!==undefined?`<span class="small">Expected output: <code>${esc(expect).replace(/\n/g,' ↵ ')}</code></span>`:''}</div>
+    <pre class="out">Output appears here</pre><div class="fb"></div>`;
+  const ta=host.querySelector('textarea.code'), it=host.querySelector('textarea.inputs'), out=host.querySelector('.out'), f=host.querySelector('.fb');
+  ta.value=key?store.get('code_'+key,start):start;
+  if(it) it.value=inputs;
+  ta.addEventListener('keydown',tabKey);
+  ta.addEventListener('input',()=>key&&store.set('code_'+key,ta.value));
+  host.querySelector('.reset').onclick=()=>{ta.value=start;if(it)it.value=inputs;key&&store.set('code_'+key,start);out.textContent='Output appears here';f.className='fb';};
+  host.querySelector('.run').onclick=()=>{
+    const ins=it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[];
+    const r=runPseudo(ta.value,ins);
+    out.textContent=((r.out||'')+(r.err?'\nError: '+r.err:'')).trim() || '(no output — did you forget OUTPUT?)';
+    const correct=r.ok && expect!==undefined && norm(r.out.split('\n').filter(l=>!l.startsWith('> ')).join('\n'))===norm(expect);
+    const w=r.warnings.length?'<br>'+r.warnings.map(esc).join('<br>'):'';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run, so it would score 0. '+esc(r.err)+w);
+    else if(expect===undefined) w?fb(f,'warn',w.slice(4)):(f.className='fb');
+    else if(correct) fb(f,'ok','✓ Runs and gives the correct output.'+w);
+    else fb(f,'warn','Runs, but the output doesn\'t match the expected output yet.'+w);
+    onRun&&onRun(r,correct,ta.value,ins);
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ================= Progress nav ================= */
+const sections=[...document.querySelectorAll('section.card')];
+const done=store.get('done',{});
+function drawNav(){$('#stepNav').innerHTML=sections.map((s,i)=>`<a href="#${s.id}" class="${done[s.id]?'done':''}">${i+1}. ${s.dataset.title}</a>`).join('');}
+function markDone(id){done[id]=true;store.set('done',done);drawNav();}
+drawNav();
+
+/* ================= Widgets ================= */
+function tabbed(tabsSel,hostSel,examples,onAll){
+  const ran=new Set();
+  const show=name=>{document.querySelectorAll(tabsSel+' button').forEach(b=>b.classList.toggle('on',b.textContent===name));
+    makeRunner($(hostSel),{start:examples[name].code,inputs:examples[name].inputs,onRun:()=>{ran.add(name);if(ran.size>=Object.keys(examples).length&&onAll)onAll();}});};
+  $(tabsSel).innerHTML=Object.keys(examples).map(k=>`<button>${k}</button>`).join('');
+  document.querySelectorAll(tabsSel+' button').forEach(b=>b.onclick=()=>show(b.textContent));
+  show(Object.keys(examples)[0]);
+}
+/* trace table with typed cells: rows = [[...answers]], headers */
+function traceTable(host,{headers,rows,key,extra}){
+  const sv=store.get('tr_'+key,{});
+  $(host).innerHTML=`<div class="scroll"><table><thead><tr><th>Pass</th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr><td>${ri+1}</td>${r.map((_,ci)=>`<td><input class="cell tc" data-k="${ri}_${ci}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`+
+    (extra||[]).map((e,i)=>`<div class="row"><label>${e[0]} <input class="cell tcx" data-x="${i}" style="width:${e[2]||120}px"></label></div>`).join('');
+  const all=[...document.querySelectorAll(host+' input')];
+  all.forEach(el=>{const k=el.dataset.k??('x'+el.dataset.x);el.value=sv[k]||'';el.oninput=()=>{sv[k]=el.value;store.set('tr_'+key,sv);};});
+  const nz=v=>String(v).trim().replace(/^["']|["']$/g,'').toLowerCase().replace(/\s+/g,' ');
+  return {check(){let ok=0,tot=0;
+    document.querySelectorAll(host+' input.tc').forEach(el=>{const [r,c]=el.dataset.k.split('_').map(Number);tot++;const y=nz(el.value)===nz(rows[r][c]);ok+=y;el.className='cell tc '+(y?'right':'wrong');});
+    document.querySelectorAll(host+' input.tcx').forEach(el=>{const e=extra[+el.dataset.x];tot++;const y=[].concat(e[1]).some(a=>nz(el.value)===nz(a));ok+=y;el.className='cell tcx '+(y?'right':'wrong');});
+    return {ok,tot};}};
+}
+function bugHunt({host,src,bugs,alias,why,fixHost,expect,key,doneId}){
+  const sel=new Set();alias=alias||{};
+  $(host).innerHTML=`<div class="bugcode">${src.split('\n').map((l,i)=>`<div class="bl" data-n="${i+1}"><span class="ln">${i+1}</span>${esc(l)}</div>`).join('')}</div>
+    <div class="row"><button class="btn bchk">Check my ${bugs.length} lines</button><span class="small bcnt">0 selected</span></div><div class="fb" data-bfb></div>`;
+  const box=$(host);
+  box.querySelectorAll('.bl').forEach(el=>el.onclick=()=>{const n=+el.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);el.className='bl'+(sel.has(n)?' sel':'');box.querySelector('.bcnt').textContent=sel.size+' selected';});
+  box.querySelector('.bchk').onclick=()=>{
+    if(sel.size!==bugs.length) return fb(box.querySelector('[data-bfb]'),'warn',`Select exactly ${bugs.length} lines.`);
+    const canon=n=>alias[n]||n, hits=new Set([...sel].map(canon).filter(n=>bugs.includes(n)));
+    const isBug=n=>bugs.includes(canon(n));
+    box.querySelectorAll('.bl').forEach(el=>{const n=+el.dataset.n;el.className='bl'+(sel.has(n)?(isBug(n)?' hit':' miss'):(isBug(n)&&!hits.has(canon(n))?' missed':''));});
+    fb(box.querySelector('[data-bfb]'),hits.size===bugs.length?'ok':'warn',`${hits.size}/${bugs.length} bugs found.<br>`+(hits.size===bugs.length?bugs.map(n=>why[n]).join('<br>'):'Dashed outlines show bugs you missed. Run the code below: the error message is a clue.'));
+  };
+  makeRunner($(fixHost),{start:src,expect,key,onRun:(r,ok)=>ok&&doneId&&markDone(doneId)});
+}
+
+/* ================= Exam-question engine ================= */
+const after=c=>c.split('// Your code below')[1]??c;
+const TL=r=>r.out.split('\n').filter(l=>l.startsWith('#T|')).map(l=>l.slice(3));
+const ML=r=>r.out.split('\n').filter(l=>!l.startsWith('#T|')&&!l.startsWith('> ')&&l.trim());
+const lastMsg=r=>{const m=ML(r);return m[m.length-1]||'';};
+const hasNum=(l,n)=>new RegExp('(^|[^\\d.])'+String(n).replace('.','\\.')+'(?![\\d])').test(l);
+const numsIn=lines=>{const a=[];lines.forEach(l=>(l.match(/-?\d+(\.\d+)?/g)||[]).forEach(x=>a.push(+x)));return a;};
+const inOrder=(lines,nums)=>{let k=0;for(const x of numsIn(lines)){if(k<nums.length&&x===nums[k])k++;}return k===nums.length;};
+const afterInputs=r=>{const L=r.out.split('\n');let li=-1;L.forEach((l,i)=>{if(l.startsWith('> '))li=i;});return L.slice(li+1).filter(l=>l.trim()&&!l.startsWith('#T|'));};
+const loops=c=>(after(c).match(/^\s*(FOR|WHILE|REPEAT)\b/gim)||[]).length;
+const adj=(a,op)=>new RegExp(a+'\\[\\s*(\\w+)\\s*\\]\\s*'+op+'\\s*'+a+'\\[\\s*\\1\\s*\\+\\s*1\\s*\\]|'+a+'\\[\\s*(\\w+)\\s*\\+\\s*1\\s*\\]\\s*'+(op==='>'?'<':'>')+'\\s*'+a+'\\[\\s*\\2\\s*\\]');
+const tempSwap=a=>new RegExp('(\\w+)\\s*(←|<-)\\s*'+a+'\\[\\s*\\w+\\s*(\\+\\s*1\\s*)?\\][\\s\\S]*?'+a+'\\[[^\\]]+\\]\\s*(←|<-)\\s*\\1\\b');
+const flagInside=c=>{const a=after(c),rp=a.search(/^\s*(REPEAT|WHILE)\b/im),f=a.search(/Swap\w*\s*(←|<-)\s*FALSE/i);return rp>=0&&f>rp;};
+const passesOK=c=>(flagInside(c)&&/Swap\w*\s*(←|<-)\s*TRUE/i.test(c))||(after(c).match(/^\s*FOR\b/gim)||[]).length>=2;
+const notFound=r=>/not\s*(been\s*)?found|not in|no booking|isn'?t (in|there)|does not exist|doesn'?t exist|none/i.test(lastMsg(r));
+const foundAt=n=>r=>{const l=lastMsg(r);return hasNum(l,n)&&!/not|none/i.test(l)&&!ML(r).some(x=>/not\s*found/i.test(x));};
+const chScore=store.get('ch',{});
+/* run one examiner test: optional pre (replaces the set-up above "// Your code below"), fixed RANDOM values (rand) or a RANDOM sweep */
+function runT(code,t){
+  let src=code,P=0,M=0;
+  if(t.pre!==undefined){const k=code.indexOf('// Your code below');const body=k>=0?code.slice(k+'// Your code below'.length):code;
+    M=k>=0?code.slice(0,k).split('\n').length:1;P=t.pre.split('\n').length;src=t.pre+'\n'+body;}
+  const full=src+(t.h?'\n'+t.h:''),old=BUILTINS.RANDOM;
+  const one=rv=>{if(rv!==undefined){let i=0;BUILTINS.RANDOM=typeof rv==='number'?()=>rv:()=>rv[i++%rv.length];}
+    try{return runPseudo(full,t.in||[]);}finally{BUILTINS.RANDOM=old;}};
+  let r;
+  if(t.sweep){const vals=[];let bad=null;for(let i=0;i<=t.sweep;i++){const x=one(i/t.sweep);if(!x.ok){bad=x;break;}vals.push(...TL(x));}
+    r=bad||{ok:true,out:'',err:null,warnings:[],left:0,vals};}
+  else r=one(t.rand);
+  if(r.err&&t.pre!==undefined)r.err=r.err.replace(/Line (\d+)/g,(m,n)=>{n=+n;return n<=P?'(test set-up)':'Line '+(n-P-1+M);});
+  return r;
+}
+function examQ(host,c){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="ch${c.id}">
+  <div class="row" style="margin:0"><h3>${c.title}</h3><span class="badge">${c.marks} mark${c.marks>1?'s':''}</span></div>
+  <div class="q" style="border-color:var(--brand)">${c.q}</div>
+  <div class="${c.inputs!==undefined?'rgrid':''}"><textarea class="code" spellcheck="false" style="min-height:${c.h||230}px"></textarea>
+   ${c.inputs!==undefined?'<div><div class="small" style="margin-bottom:4px"><b>Test inputs</b> (one per line)</div><textarea class="inputs" spellcheck="false"></textarea></div>':''}</div>
+  <div class="row"><button class="btn ghost run">▶ Run</button><button class="btn mark">✓ Mark my answer</button><button class="btn ghost reset">Reset</button></div>
+  <pre class="out">Output appears here</pre><div class="fb"></div>
+  <b>Examiner tests</b><ul class="checks tests">${c.tests.map((t,j)=>`<li data-t="${j}">${t.d}</li>`).join('')}</ul>
+  <b>Mark points</b> <span class="small">(1 mark each, max ${c.marks})</span><ul class="checks pts">${c.points.map((p,j)=>`<li data-k="${j}">${p[0]}</li>`).join('')}</ul>
+  <div class="row"><button class="btn ghost showModel" disabled>Show model answer</button><span class="small">unlocks after you mark your answer</span></div>
+  <div class="model"><pre class="code">${esc(c.model)}</pre>${c.tip?`<div class="task">${c.tip}</div>`:''}</div></div>`);
+  const box=document.getElementById('ch'+c.id), ta=box.querySelector('textarea.code'), it=box.querySelector('textarea.inputs'),
+        out=box.querySelector('.out'), f=box.querySelector('.fb'), btn=box.querySelector('.showModel');
+  ta.value=store.get('code_'+c.id,c.start); if(it) it.value=c.inputs;
+  ta.addEventListener('keydown',tabKey); ta.addEventListener('input',()=>store.set('code_'+c.id,ta.value));
+  box.querySelector('.reset').onclick=()=>{ta.value=c.start;if(it)it.value=c.inputs;store.set('code_'+c.id,c.start);out.textContent='Output appears here';f.className='fb';box.querySelectorAll('.checks li').forEach(l=>l.className='');};
+  box.querySelector('.run').onclick=()=>{const r=runPseudo(ta.value,it&&it.value.length?it.value.replace(/\r/g,'').split('\n'):[]);
+    out.textContent=((r.out||'')+(r.err?'\nError: '+r.err:'')).trim()||'(no output — did you forget OUTPUT?)';
+    if(!r.ok) fb(f,'bad','✗ Your code did not run. '+esc(r.err)); else f.className='fb';};
+  box.querySelector('.mark').onclick=()=>{
+    btn.disabled=false;
+    const blank=ta.value.trim()===c.start.trim();
+    const res=c.tests.map(t=>{const r=runT(ta.value,t);return {r,ok:!blank&&r.ok&&(t.h||t.sweep||r.left===0)&&t.ok(r)};});
+    const R=res.map(x=>x.ok);
+    res.forEach((x,j)=>box.querySelector(`[data-t="${j}"]`).className=x.ok?'y':'n');
+    const pts=c.points.map(p=>{try{return !blank&&!!p[1](ta.value,R,res);}catch(e){return false;}});
+    pts.forEach((y,j)=>box.querySelector(`[data-k="${j}"]`).className=y?'y':'n');
+    const sc=Math.min(c.marks,pts.filter(Boolean).length); chScore[c.id]=sc; store.set('ch',chScore);
+    const broken=res.find(x=>!x.r.ok), unused=res.some(x=>x.r.ok&&x.r.left>0);
+    fb(f,sc===c.marks?'ok':'warn',`Score: ${sc}/${c.marks}. Tests passed: ${R.filter(Boolean).length}/${R.length}.`+
+      (blank?'<br>You haven\'t written anything yet.':'')+
+      (broken&&!blank?'<br>A test did not run: '+esc(broken.r.err):'')+(unused?'<br>Some inputs were left unused: does your program ask for every input?':'')+
+      (()=>{if(blank||sc===c.marks||!c.diag)return '';try{const d=c.diag(res,R,ta.value);return d?'<br><b>Coach:</b> '+d:'';}catch(e){return '';}})());
+    c.after&&c.after();refreshMT&&refreshMT();
+  };
+  btn.onclick=()=>box.querySelector('.model').classList.toggle('show');
+}
+function written(host,{id,q,marks,minWords,points,note}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="w${id}">
+    <div class="row" style="margin:0"><h3>${q.title}</h3><span class="badge">${marks} mark${marks>1?'s':''}</span></div>
+    <div class="q" style="border-color:var(--brand)">${q.text}</div>
+    <textarea class="note" style="min-height:110px" placeholder="Write your answer as you would on paper…"></textarea>
+    <div class="row"><button class="btn reveal" disabled>Mark it with the mark scheme</button><span class="small wc"></span></div>
+    <div class="ms"><p><b>Tick each point your answer clearly makes</b> (max ${marks}):</p>${points.map(p=>`<label><input type="checkbox"> ${p}</label>`).join('')}${note?`<p class="small">${note}</p>`:''}<div class="fb"></div></div></div>`);
+  const box=document.getElementById('w'+id), ta=box.querySelector('textarea'), rv=box.querySelector('.reveal'), wc=box.querySelector('.wc'), ms=box.querySelector('.ms');
+  ta.value=store.get('w_'+id,'');
+  const upd=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n<minWords?`${n} words — write at least ${minWords} first`:`${n} words`;rv.disabled=n<minWords;};
+  ta.oninput=()=>{store.set('w_'+id,ta.value);upd();};upd();
+  rv.onclick=()=>ms.classList.add('show');
+  ms.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{const n=Math.min(marks,[...ms.querySelectorAll('input')].filter(x=>x.checked).length);
+    chScore['w'+id]=n;store.set('ch',chScore);fb(ms.querySelector('.fb'),n===marks?'ok':'warn',`You award yourself ${n}/${marks}.`);refreshMT&&refreshMT();});
+}
+let refreshMT=null;
+function markTable(sel,parts){ // parts: [[key,label,max]]
+  refreshMT=()=>{const tot=parts.reduce((s,[k])=>s+(chScore[k]||0),0),max=parts.reduce((s,p)=>s+p[2],0);
+    $(sel).innerHTML=parts.map(([k,l,m])=>{const v=chScore[k];return `<tr class="${v===undefined?'':v>=m?'full':'part'}"><td>${l}</td><td>${m}</td><td>${v??'–'}</td></tr>`;}).join('')+`<tr><td><b>Total</b></td><td><b>${max}</b></td><td><b>${tot}</b></td></tr>`;};
+  refreshMT();
+}
+function quiz(Q,host,btn,fbSel,doneId){
+  $(host).innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}</div>`).join('');
+  $(btn).onclick=()=>{let s=0,a=0;Q.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);if(c)a++;
+    document.querySelectorAll(`input[name=q${i}]`).forEach(r=>r.parentElement.className='opt'+(+r.value===q[2]?' right':(r.checked?' wrong':'')));if(c&&+c.value===q[2])s++;});
+    if(a<Q.length)return fb($(fbSel),'warn',`Answer all ${Q.length} first.`);store.set('quiz',s);fb($(fbSel),s>=Q.length-1?'ok':'warn',`${s}/${Q.length}.`);doneId&&markDone(doneId);};
+}
+function reflect(topics,summaryFn){
+  const conf=store.get('conf',{});
+  $('#lights').innerHTML=topics.map(m=>`<div class="tl"><span>${m}</span><div class="lights" data-m="${m}"><button class="r" data-v="red" aria-label="Not yet"></button><button class="a" data-v="amber" aria-label="Getting there"></button><button class="g" data-v="green" aria-label="Confident"></button></div></div>`).join('')+'<p class="small">red = not yet · amber = getting there · green = confident</p>';
+  const draw=()=>document.querySelectorAll('.lights').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',conf[g.dataset.m]===b.dataset.v)));
+  document.querySelectorAll('.lights button').forEach(b=>b.onclick=()=>{conf[b.parentElement.dataset.m]=b.dataset.v;store.set('conf',conf);draw();});draw();
+  $('#reflectNote').value=store.get('reflect','');$('#reflectNote').oninput=e=>store.set('reflect',e.target.value);
+  $('#copySummary').onclick=()=>{const txt=summaryFn()+`\nExit ticket: ${store.get('quiz','not done')}\nConfidence: ${topics.map(m=>m+'='+(conf[m]||'-')).join(', ')}\nStill tricky: ${$('#reflectNote').value||'-'}`;
+    const ok=()=>fb($('#sumFb'),'ok','Copied — paste it where your teacher asks.');
+    (navigator.clipboard?navigator.clipboard.writeText(txt).then(ok):Promise.reject()).catch(()=>fb($('#sumFb'),'warn','<pre style="white-space:pre-wrap;margin:0">'+esc(txt)+'</pre>'));};
+}
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+
+
+/* ===== Strength tracker config ===== */
+const SKN={lvl:'High-level vs low-level',asm:'Assembly and assemblers',comp:'Compilers',interp:'Interpreters',syn:'Syntax and errors',ide:'IDE functions',choose:'Choosing a translator',write:'Exam writing'};
+const SKTIP={lvl:'High-level: close to English, portable, easier to debug. Low-level: close to the processor, controls hardware, more efficient.',asm:'An assembler turns assembly (mnemonics such as LDA, ADD) into machine code for one processor.',
+ comp:'A compiler translates the WHOLE program before it runs, reports ALL errors, and produces an executable.',interp:'An interpreter translates and runs LINE BY LINE, and stops at the first ERROR.',
+ syn:'Syntax = the rules of the language. A missing colon is a syntax error, so the program cannot be translated.',ide:'Code editor, run-time environment, translators, error diagnostics, auto-completion, auto-correction, prettyprint.',
+ choose:'Finished program for users → compiler. Still finding errors → interpreter. Mnemonics for one processor → assembler.',write:'For "describe" questions, say what it does AND how.'};
+const SKA={st:'#s1',race:'#s3',obs:'#s3',ide:'#s4',job:'#s4'};
+const SKREG={wA1:['asm',2],A2:['lvl',2],A3:['asm',1],A4:['asm',1],A5:['lvl',2],A6:['comp',5],wA7:['ide',4],A8:['ide',3],wP1a:['lvl',2],wP1b:['comp',4],P2a:['asm',2],P2b:['choose',2],P2c:['ide',2]};
+const skLog=store.get('sk',{});
+function logSk(k,s,got,max){skLog[k]=[s,got,max];store.set('sk',skLog);renderStrengths();}
+const skAnchor=k=>{const q=k.split(':')[0];const m=(typeof SKA!=='undefined'?SKA:{})[q];if(m)return m;for(const pre of ['cl','mc','nq','']){if(document.getElementById(pre+q))return '#'+pre+q;}return null;};
+const skTitle=a=>{const el=document.querySelector(a);const h=el&&(el.querySelector('h3')||el.querySelector('h2'));return h?h.textContent.replace(/\d+ marks?$/,'').trim():a;};
+function skStats(){const t={};Object.keys(SKN).forEach(k=>t[k]={g:0,m:0,miss:new Set()});
+  Object.entries(skLog).forEach(([k,[s,g,m]])=>{if(!t[s])return;t[s].g+=g;t[s].m+=m;if(g<m){const a=skAnchor(k);if(a)t[s].miss.add(a);}});
+  Object.entries(SKREG).forEach(([k,[s,m]])=>{if(chScore[k]!==undefined){t[s].g+=chScore[k];t[s].m+=m;if(chScore[k]<m){const a=skAnchor(k);if(a)t[s].miss.add(a);}}});
+  Object.values(t).forEach(x=>{});
+  return Object.keys(SKN).map(k=>{const x=t[k],p=x.m?Math.round(100*x.g/x.m):null;return {k,g:x.g,m:x.m,p,miss:[...x.miss],lv:p===null?'none':p>=80?'strong':p>=50?'dev':'focus'};});}
+const SKLV={strong:'Strong',dev:'Developing',focus:'Focus',none:'Not tried'};
+function skHTML(){const st=skStats(),tried=st.filter(x=>x.m>0);
+  const strong=tried.filter(x=>x.lv==='strong').sort((a,b)=>b.p-a.p||b.m-a.m).slice(0,3);
+  const focus=tried.filter(x=>x.lv!=='strong'&&x.m>=2).sort((a,b)=>a.p-b.p||b.m-a.m).slice(0,2);
+  return (tried.length?`<div class="skcards"><div><h4>Strengths</h4>${strong.length?strong.map(x=>`<div><b>${SKN[x.k]}</b> ${x.p}%</div>`).join(''):'<span class="small">Keep going: nothing at 80%+ yet.</span>'}</div>
+   <div><h4>Focus next</h4>${focus.length?focus.map(x=>`<div><b>${SKN[x.k]}</b> ${x.p}%<div class="small">${SKTIP[x.k]}</div>${x.miss.slice(0,3).map(a=>`<div class="small">Revisit: <a href="${a}">${skTitle(a)}</a></div>`).join('')}</div>`).join(''):'<span class="small">No weak spots yet. Keep going!</span>'}</div></div>`
+   :'<p class="small">Your profile builds as you sort, match, order and mark questions.</p>')+
+   st.map(x=>`<div class="skrow lv-${x.lv}"><span>${SKN[x.k]}</span><div class="skbar"><i style="width:${x.p||0}%"></i></div><b>${x.p===null?'–':x.p+'%'}</b><em>${SKLV[x.lv]}</em></div>`).join('');}
+function renderStrengths(){const h=skHTML();['#strengthMain','#strengthDrawer'].forEach(s=>{const el=$(s);if(el)el.innerHTML=h;});
+  const n=skStats().filter(x=>x.m>0).length;const b=$('#skBtn span');if(b)b.textContent=n+'/'+Object.keys(SKN).length;}
+function skSummary(){return skStats().filter(x=>x.m>0).map(x=>`${SKN[x.k]} ${x.p}% (${SKLV[x.lv].replace(/[^\w ]/g,'').trim()})`).join('; ')||'none yet';}
+document.body.insertAdjacentHTML('beforeend','<button class="skfab" id="skBtn">My strengths<span>0/'+Object.keys(SKN).length+'</span></button><div class="skpanel" id="skPanel"><div class="skhead"><b>My strength profile</b><button id="skClose">Close</button></div><div id="strengthDrawer"></div></div>');
+$('#skBtn').onclick=()=>{$('#skPanel').classList.toggle('show');renderStrengths();};$('#skClose').onclick=()=>$('#skPanel').classList.remove('show');
+document.addEventListener('click',e=>{if(e.target.closest('#skPanel a'))$('#skPanel').classList.remove('show');});
+
+
+function clsQ(host,{id,title,marks,q,items,opts,reason}){
+  const sv=store.get('cq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="cl${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${marks} marks</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${items.map((it,i)=>`<div class="clsrow"><label>${it[0]}</label><select class="cell" data-i="${i}"><option value="">— choose —</option>${opts.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>${reason?`<input class="cell" data-r="${i}" placeholder="justify briefly…" style="grid-column:1/-1">`:''}<span class="small why" data-x="${i}"></span></div>`).join('')}
+   <div class="row"><button class="btn cqchk">Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#cl'+id);
+  box.querySelectorAll('select,input').forEach(el=>{const k=el.dataset.i!==undefined?'s'+el.dataset.i:'r'+el.dataset.r;el.value=sv[k]||'';el.oninput=el.onchange=()=>{sv[k]=el.value;store.set('cq_'+id,sv);};});
+  box.querySelector('.cqchk').onclick=()=>{let s=0,blank=0;items.forEach((it,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`),v=sel.value,r=reason?box.querySelector(`input[data-r="${i}"]`).value.trim():'';
+    if(v===''){blank++;return;}const okC=+v===it[1],okR=!reason||it[2].test(r);const ok=okC&&okR;s+=ok;sel.className='cell '+(ok?'right':'wrong');
+    box.querySelector(`[data-x="${i}"]`).innerHTML=ok?'✓ '+it[3]:(!okC?'✗ It is <b>'+opts[it[1]]+'</b>. ':'✗ Right choice, but the justification needs more. ')+it[3];});
+    if(blank)return fb(box.querySelector('.fb'),'warn','Answer every part first.');
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===marks?'ok':'warn',`Score: ${s}/${marks}.`);refreshMT&&refreshMT();};
+}
+function mcQ(host,{id,title,q,opts,ans,why}){
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="mc${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">1 mark</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${opts.map((o,j)=>`<label class="opt"><input type="radio" name="mc${id}" value="${j}">${o}</label>`).join('')}<div class="row"><button class="btn mcchk">Mark</button></div><div class="fb"></div></div>`);
+  const box=$('#mc'+id);box.querySelector('.mcchk').onclick=()=>{const c=box.querySelector('input:checked');if(!c)return fb(box.querySelector('.fb'),'warn','Tick one box first.');
+    const ok=+c.value===ans;box.querySelectorAll('.opt').forEach((l,j)=>l.className='opt'+(j===ans?' right':(l.querySelector('input').checked?' wrong':'')));
+    chScore[id]=ok?1:0;store.set('ch',chScore);fb(box.querySelector('.fb'),ok?'ok':'bad',(ok?'Correct. ':'Not this one. ')+why);refreshMT&&refreshMT();};
+}
+function nameQ(host,{id,title,q,groups}){
+  const sv=store.get('nq_'+id,{});
+  $(host).insertAdjacentHTML('beforeend',`<div class="chal" id="nq${id}"><div class="row" style="margin:0"><h3>${title}</h3><span class="badge">${groups.reduce((s,g)=>s+g.n,0)} marks</span></div><div class="q intro" style="border-color:var(--brand)">${q}</div>
+   ${groups.map((g,gi)=>`<p><b>${g.label}</b></p>`+Array.from({length:g.n},(_,k)=>`<div class="clsrow"><label>${k+1}</label><input class="cell" data-k="${gi}_${k}" autocomplete="off"><span class="small why" data-x="${gi}_${k}"></span></div>`).join('')).join('')}
+   <div class="row"><button class="btn nqchk">Mark my answers</button></div><div class="fb"></div></div>`);
+  const box=$('#nq'+id);box.querySelectorAll('input').forEach(el=>{el.value=sv[el.dataset.k]||'';el.oninput=()=>{sv[el.dataset.k]=el.value;store.set('nq_'+id,sv);};});
+  box.querySelector('.nqchk').onclick=()=>{let s=0;groups.forEach((g,gi)=>{const used=new Set();for(let k=0;k<g.n;k++){const el=box.querySelector(`[data-k="${gi}_${k}"]`),v=el.value.trim();
+      const fam=g.fams.findIndex(f=>f.test(v));const ok=v!==''&&fam>=0&&!used.has(fam);if(ok)used.add(fam);s+=ok;el.className='cell '+(ok?'right':'wrong');
+      box.querySelector(`[data-x="${gi}_${k}"]`).innerHTML=ok?'✓':(v===''?'':fam>=0?'✗ The same example as one above: give a different one.':'✗ '+g.hint);}});
+    chScore[id]=s;store.set('ch',chScore);fb(box.querySelector('.fb'),s===groups.reduce((t,g)=>t+g.n,0)?'ok':'warn',`Score: ${s}/${groups.reduce((t,g)=>t+g.n,0)}.`);refreshMT&&refreshMT();};
+}
+
+
+/* ===== 1 Starter ===== */
+const LV=[['if score > 50:\n    print("Pass")',0,'Python: close to English.'],['LDA 200',1,'A mnemonic (LDA = load): assembly language.'],['10110110 00001101',2,'Binary: machine code the processor runs directly.'],
+ ['total = total + mark',0,'Python: a high-level statement.'],['ADD 201',1,'A mnemonic (ADD): assembly language.'],['STO 202',1,'A mnemonic (STO = store): assembly language.'],['01001000 10010011',2,'Binary: machine code.'],['OUTPUT "Hello"',0,'Pseudocode / high-level: close to English.']];
+const LVN=['High-level','Assembly','Machine code'];const lvv=store.get('lv',{});
+$('#lvGrid').innerHTML=LV.map((c,i)=>`<div class="lv" data-i="${i}"><pre>${esc(c[0])}</pre><div class="bt">${LVN.map((n,j)=>`<button data-v="${j}">${n}</button>`).join('')}</div><div class="why"></div></div>`).join('');
+function lvDraw(){let n=0,ok=0;document.querySelectorAll('#lvGrid .lv').forEach(el=>{const i=+el.dataset.i,v=lvv[i];if(v===undefined)return;n++;const g=v===LV[i][1];ok+=g;
+  el.className='lv '+(g?'ok':'no');el.querySelector('.why').innerHTML=(g?'✓ ':'✗ It is <b>'+LVN[LV[i][1]]+'</b>. ')+LV[i][2];});
+  if(n===LV.length){fb($('#lvFb'),ok>=7?'ok':'warn',`${ok}/${LV.length}. High-level is for people; machine code is for the processor; assembly sits in between, with mnemonics.`);markDone('s1');}}
+document.querySelectorAll('#lvGrid button').forEach(b=>b.onclick=()=>{const el=b.closest('.lv'),i=+el.dataset.i;if(lvv[i]!==undefined)return;lvv[i]=+b.dataset.v;store.set('lv',lvv);
+  logSk('st:'+i,LV[i][1]===0?'lvl':'asm',lvv[i]===LV[i][1]?1:0,1);lvDraw();});
+lvDraw();
+
+/* ===== 3 Compiler vs interpreter race ===== */
+const SRC=['name = "Morning bells"','print("Timetable for", name)','total = 0','for period in range(1, 4)','    total = total + 1','print("Periods:" total)'];
+const FIXED=['name = "Morning bells"','print("Timetable for", name)','total = 0','for period in range(1, 4):','    total = total + 1','print("Periods:", total)'];
+const ERR={3:'Line 4: SyntaxError: expected \':\' (missing colon)',5:'Line 6: SyntaxError: missing comma between items'};
+const mk=()=>({code:[...SRC],fixed:{},busy:false,line:-1,done:{}});let C=mk(),I=mk();const raceLog=store.get('race',{});
+function draw(pre,S,cur){$('#'+pre+'Ed').innerHTML=S.code.map((l,i)=>`<div class="ln${i===cur?' cur':''}${S.errs&&S.errs.includes(i)?' err':''}${S.done[i]?' done':''}"><span>${i+1}</span><span>${esc(l)}</span></div>`).join('');}
+function con(pre,html){const c=$('#'+pre+'Con');c.innerHTML+=html+'\n';c.scrollTop=c.scrollHeight;}
+function fixBtns(pre,S,lines,after){$('#'+pre+'Fix').innerHTML=lines.map(i=>`<button class="btn ghost" data-l="${i}">Fix line ${i+1}</button>`).join('');
+  document.querySelectorAll('#'+pre+'Fix button').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;S.code[i]=FIXED[i];S.fixed[i]=1;S.errs=(S.errs||[]).filter(x=>x!==i);b.remove();draw(pre,S,-1);con(pre,`<span class="i">✓ Line ${i+1} fixed: ${esc(FIXED[i])}</span>`);if(after)after(i);});}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('#cRun').onclick=async()=>{if(C.busy)return;C.busy=true;$('#cCon').innerHTML='';C.done={};$('#cExe').disabled=true;$('#cStat').textContent='COMPILER · translating the whole program…';
+  for(let i=0;i<C.code.length;i++){draw('c',C,i);$('#cProg').style.width=((i+1)/C.code.length*100)+'%';await wait(280);}
+  const errs=C.code.map((l,i)=>l===SRC[i]&&ERR[i]?i:-1).filter(i=>i>=0);C.errs=errs;draw('c',C,-1);
+  if(errs.length){con('c',`<span class="e">Compilation failed: ${errs.length} error${errs.length>1?'s':''} found\n${errs.map(i=>ERR[i]).join('\n')}</span>`);con('c','No executable produced. Nothing has run yet.');
+    $('#cStat').textContent=`COMPILER · ${errs.length} error(s) reported together`;fixBtns('c',C,errs);raceLog.cErr=1;}
+  else{con('c','<span class="o">Compiled successfully: timetable.exe produced.</span>');con('c','The executable can now run without the compiler.');$('#cStat').textContent='COMPILER · timetable.exe ready';$('#cExe').disabled=false;raceLog.cOK=1;}
+  store.set('race',raceLog);C.busy=false;};
+$('#cExe').onclick=()=>{con('c','<span class="i">$ ./timetable.exe</span>');con('c','<span class="o">Timetable for Morning bells\nPeriods: 3</span>');con('c','(Ran instantly. No translator needed.)');raceLog.cRun=1;store.set('race',raceLog);};
+$('#cReset').onclick=()=>{C=mk();$('#cCon').innerHTML='';$('#cFix').innerHTML='';$('#cProg').style.width='0';$('#cExe').disabled=true;$('#cStat').textContent='COMPILER · idle';draw('c',C,-1);};
+async function iFrom(start){I.busy=true;$('#iStat').textContent='INTERPRETER · translating and running line by line…';
+  for(let i=start;i<I.code.length;i++){draw('i',I,i);$('#iProg').style.width=((i+1)/I.code.length*100)+'%';await wait(450);
+    if(I.code[i]===SRC[i]&&ERR[i]){I.errs=[i];draw('i',I,i);con('i',`<span class="e">${ERR[i]}\nExecution stopped at line ${i+1}.</span>`);$('#iStat').textContent=`INTERPRETER · stopped at the first error (line ${i+1})`;
+      fixBtns('i',I,[i],()=>{con('i','<span class="i">Continuing from line '+(i+1)+'…</span>');iFrom(i);});raceLog.iErr=1;store.set('race',raceLog);I.busy=false;return;}
+    I.done[i]=1;if(i===1)con('i','<span class="o">Timetable for Morning bells</span>');if(i===5)con('i','<span class="o">Periods: 3</span>');}
+  draw('i',I,-1);$('#iStat').textContent='INTERPRETER · finished (it must be present every time the program runs)';raceLog.iOK=1;store.set('race',raceLog);I.busy=false;}
+$('#iRun').onclick=()=>{if(I.busy)return;$('#iCon').innerHTML='';I.done={};iFrom(0);};
+$('#iReset').onclick=()=>{I=mk();$('#iCon').innerHTML='';$('#iFix').innerHTML='';$('#iProg').style.width='0';$('#iStat').textContent='INTERPRETER · idle';draw('i',I,-1);};
+draw('c',C,-1);draw('i',I,-1);
+const OBS=[['Which translator reported both errors together?',0,'The compiler translates the whole program first, so it reports all the errors together.'],
+ ['Which translator showed some output before it found an error?',1,'The interpreter runs each line as soon as it is translated, so lines 1–2 ran first.'],
+ ['Which translator produced an executable file?',0,'The compiler produced timetable.exe, which runs without the compiler.'],
+ ['Which translator must be present every time the program runs?',1,'The interpreter: no executable is made, so it translates the program again each time.']];
+const obv=store.get('obs',{});
+$('#obsHost').innerHTML=OBS.map((o,i)=>`<div class="lv" data-i="${i}"><p style="margin:0 0 8px;font-weight:600">${i+1}. ${o[0]}</p><div class="bt"><button data-v="0">Compiler</button><button data-v="1">Interpreter</button></div><div class="why"></div></div>`).join('');
+function obDraw(){let n=0,ok=0;document.querySelectorAll('#obsHost .lv').forEach(el=>{const i=+el.dataset.i,v=obv[i];if(v===undefined)return;n++;const g=v===OBS[i][1];ok+=g;
+  el.className='lv '+(g?'ok':'no');el.querySelector('.why').innerHTML=(g?'✓ ':'✗ ')+OBS[i][2];});
+  if(n===OBS.length){fb($('#obsFb'),ok===4?'ok':'warn',`${ok}/4.`+(raceLog.cOK&&raceLog.iOK?'':' Tip: fix the errors and run both translators to the end.'));markDone('s3');}}
+document.querySelectorAll('#obsHost button').forEach(b=>b.onclick=()=>{const el=b.closest('.lv'),i=+el.dataset.i;if(obv[i]!==undefined)return;obv[i]=+b.dataset.v;store.set('obs',obv);
+  logSk('obs:'+i,OBS[i][1]===0?'comp':'interp',obv[i]===OBS[i][1]?1:0,1);obDraw();});
+obDraw();
+
+/* ===== 4 IDE tour + jobs ===== */
+const MIS=[['editor','Code editor: where the source code is typed and changed.'],['rte','Run-time environment: runs the program so you can see the output.'],['trans','Translators: call the compiler or interpreter from the same window.'],
+ ['diag','Error diagnostics: shows the line with the error and a message about it.'],['auto','Auto-completion: offers the rest of a name after the first letters.'],['pretty','Prettyprint: colours and indentation make the structure easier to read.'],['ai','AI assistance: suggests a next line or an explanation while you write.']];
+const MISQ=['Find where the program code is typed and changed.','Find where the program runs and shows its output.','Find the tools that translate the program.','Find where the IDE reports a syntax error and its line.','Find the feature that offers to finish a word as you type.','Find the feature that colours keywords and indents code.','Find the suggestion for the next line of code.'];
+let mi=store.get('mi',0),miFirst=true;
+function showMission(){if(mi>=MIS.length){$('#mission').textContent='All 7 features found!';fb($('#ideFb'),'ok','You found every IDE function: code editor, run-time environment, translators, error diagnostics, auto-completion, prettyprint and AI assistance.');markDone('s4');return;}
+  $('#mission').textContent=`Mission ${mi+1} of 7: ${MISQ[mi]}`;}
+document.querySelectorAll('#ide .hs').forEach(el=>el.onclick=e=>{e.stopPropagation();if(mi>=MIS.length)return;const f=el.dataset.f;
+  if(f===MIS[mi][0]){el.classList.add('found');logSk('ide:'+mi,'ide',miFirst?1:0,1);fb($('#ideFb'),'ok','✓ '+MIS[mi][1]);mi++;miFirst=true;store.set('mi',mi);setTimeout(showMission,400);}
+  else{miFirst=false;el.classList.add('wrongc');setTimeout(()=>el.classList.remove('wrongc'),600);const m=MIS.find(x=>x[0]===f);fb($('#ideFb'),'warn','Not that one: that is the '+(m?m[1].split(':')[0].toLowerCase():'')+'.');}});
+for(let k=0;k<mi;k++){const el=document.querySelector(`#ide .hs[data-f="${MIS[k][0]}"]`);if(el)el.classList.add('found');}
+showMission();
+const JOBS=[['The finished timetable program will be given to staff to run every morning.',0,'Compiler: translated once into an executable that runs without the translator.'],
+ ['A student is still writing the program and wants to see the first error immediately.',1,'Interpreter: it runs line by line and stops at the first error.'],
+ ['A short routine must control a device directly, and it is written using mnemonics.',2,'Assembler: it turns assembly language into machine code for that processor.'],
+ ['A games company wants to sell its game without giving away the source code.',0,'Compiler: customers get the executable, not the source code.'],
+ ['A teacher wants to test one change to a program straight away.',1,'Interpreter: a change can be tried at once, without translating the whole program.']];
+const jbv=store.get('jobs',{});
+$('#jobHost').innerHTML=JOBS.map((j,i)=>`<div class="lv" data-i="${i}"><p style="margin:0 0 8px;font-weight:600">${j[0]}</p><div class="bt"><button data-v="0">Compiler</button><button data-v="1">Interpreter</button><button data-v="2">Assembler</button></div><div class="why"></div></div>`).join('');
+function jbDraw(){let n=0,ok=0;document.querySelectorAll('#jobHost .lv').forEach(el=>{const i=+el.dataset.i,v=jbv[i];if(v===undefined)return;n++;const g=v===JOBS[i][1];ok+=g;
+  el.className='lv '+(g?'ok':'no');el.querySelector('.why').innerHTML=(g?'✓ ':'✗ ')+JOBS[i][2];});
+  if(n===JOBS.length)fb($('#jobFb'),ok>=4?'ok':'warn',`${ok}/${JOBS.length}.`);}
+document.querySelectorAll('#jobHost button').forEach(b=>b.onclick=()=>{const el=b.closest('.lv'),i=+el.dataset.i;if(jbv[i]!==undefined)return;jbv[i]=+b.dataset.v;store.set('jobs',jbv);
+  logSk('job:'+i,'choose',jbv[i]===JOBS[i][1]?1:0,1);jbDraw();});
+jbDraw();
+
+/* ===== 5 Past-paper questions ===== */
+markTable('#mt',[['wA1','Q1 Low-level language',2],['A2','Q2 Why use a low-level language',2],['A3','Q3 Translator for assembly',1],['A4','Q4 Why write in assembly',1],['A5','Q5 Benefits of high-level languages',2],['A6','Q6 Compilers and interpreters',5],['wA7','Q7 Features of an IDE',4],['A8','Q8 Functions of an IDE',3]]);
+written('#exam',{id:'A1',marks:2,minWords:12,q:{title:'Question 1',text:'<p>Programs can be written in a high-level language or a low-level language.</p><p>Describe what is meant by a low-level language.</p>'},
+ points:['Close to the language processed by computers (1)','May use mnemonics (1)','An example is assembly language / machine code (1)'],note:'Any two, 1 mark each.'});
+nameQ('#exam',{id:'A2',title:'Question 2',q:'<p>Give <b>two</b> reasons why a programmer may choose to write a program in a low-level language.</p>',groups:[
+ {label:'Reasons',n:2,hint:'e.g. it can directly manipulate the hardware, it does not need to be portable, it is more memory efficient.',fams:[/hardware|direct(ly)? (control|access|manipulat)|control (of|over)/i,/portab|one (type of )?(machine|processor|computer)|specific (machine|processor)|independen/i,/memory|efficien|less (space|storage)|smaller/i,/fast|quick|speed/i]}]});
+nameQ('#exam',{id:'A3',title:'Question 3',q:'<p>A programmer writes part of a program in assembly language.</p><p>Give the name of the translator that converts assembly language into machine code.</p>',groups:[
+ {label:'Translator',n:1,hint:'Assembly language is translated by an assembler.',fams:[/^\s*(an? )?assembler\s*$/i]}]});
+nameQ('#exam',{id:'A4',title:'Question 4',q:'<p>Give <b>one</b> reason why the programmer may write part of the program in assembly language.</p>',groups:[
+ {label:'Reason',n:1,hint:'e.g. more control over manipulating the hardware, faster execution, machine-specific instructions.',fams:[/hardware|control|manipulat|fast|quick|speed|machine[- ]specific|specific instructions|efficien|memory/i]}]});
+nameQ('#exam',{id:'A5',title:'Question 5',q:'<p>A programmer writes a program in a high-level language.</p><p>Give <b>two</b> benefits of writing the program in a high-level language.</p>',groups:[
+ {label:'Benefits',n:2,hint:'e.g. easier to debug, less likely to produce errors, machine independent / portable.',fams:[/debug|find (the )?errors|correct/i,/less likely.*error|fewer errors/i,/independen|portab|any (computer|machine|processor)|different (computers|machines|processors)/i,/easier to (write|read|understand|learn)|english|faster to write/i]}]});
+clsQ('#exam',{id:'A6',title:'Question 6',marks:5,opts:['whole code','executing','all','line by line','error','first','one line','assembling','machine code','none of the'],
+ q:'<p>Complete the statements about compilers and interpreters, using terms from the list. Not all the terms are needed.</p>',
+ items:[['A compiler translates the … at once …',0,null,'The whole code.'],['… before … it.',1,null,'Before executing it.'],['A compiler produces an error report that displays … errors.',2,null,'All errors.'],
+  ['An interpreter translates and executes the code …',3,null,'Line by line.'],['An interpreter stops execution when an … is found and continues once it is corrected.',4,null,'An error.']]});
+written('#exam',{id:'A7',marks:4,minWords:30,q:{title:'Question 7',text:'<p>The programmer uses an integrated development environment (IDE).</p><p>Identify <b>two</b> features of an IDE and describe each one.</p>'},
+ points:['Code editor (1) … lets the programmer write / change the program (1)','Run-time environment (1) … lets the user run the code and see the output (1)','Error diagnostics (1) … help to find errors in the code (1)','Auto-completion (1) … suggests the rest of a command word as it is typed (1)','Auto-correction (1) … changes a misspelled command word to the correct spelling (1)','Prettyprint (1) … shows command words / identifiers in different colours (1)'],
+ note:'1 mark for each correctly named feature and 1 for its matching description. Max 4 (two features).'});
+nameQ('#exam',{id:'A8',title:'Question 8',q:'<p>A programmer uses an integrated development environment (IDE) to write a computer program.</p><p>Give <b>three</b> common functions of an IDE.</p>',groups:[
+ {label:'Functions',n:3,hint:'e.g. code editor, run-time environment, translator, error diagnostics, auto-completion, auto-correction, prettyprint.',
+  fams:[/editor|edit/i,/run[- ]?time|run the (code|program)|environment/i,/translat|compil|interpret/i,/diagnos|debug|error|breakpoint/i,/auto[- ]?complet/i,/auto[- ]?correct/i,/pretty|colou?r|highlight|indent/i,/ai|suggest/i]}]});
+
+/* ===== 6 More practice ===== */
+{const r0=refreshMT;markTable('#mt2',[['wP1a','E1(a) High-level: advantage and disadvantage',2],['wP1b','E1(b) Compiler and interpreter',4],['P2a','E2(a) Translator for assembly',2],['P2b','E2(b) Choose a translator',2],['P2c','E2(c) Two IDE functions',2]]);const r2=refreshMT;refreshMT=()=>{r0();r2();};}
+written('#prac',{id:'P1a',marks:2,minWords:12,q:{title:'E1 (a)',text:'<p>Give <b>one</b> advantage and <b>one</b> disadvantage of a high-level language.</p>'},
+ points:['Advantage: faster to write / easier to read and debug / portable (can be translated for different processors) (1)','Disadvantage: must be translated / the machine code can be less efficient / less direct control of hardware (1)']});
+written('#prac',{id:'P1b',marks:4,minWords:30,q:{title:'E1 (b)',text:'<p>Describe the operation of a compiler and of an interpreter.</p>'},
+ points:['Compiler: translates the whole program before it runs (1)','Compiler: produces an executable / reports all errors together (1)','Interpreter: translates and runs one line at a time (1)','Interpreter: stops at the first error / no executable is produced (1)']});
+nameQ('#prac',{id:'P2a',title:'E2 (a)',q:'<p>Name the translator for assembly language, and state what it produces.</p>',groups:[
+ {label:'Translator',n:1,hint:'An assembler.',fams:[/assembler/i]},{label:'It produces',n:1,hint:'Machine code (object code).',fams:[/machine code|object code|binary|executable/i]}]});
+nameQ('#prac',{id:'P2b',title:'E2 (b)',q:'<p>A program is still being written, and the author wants to see the first error at once. Name the most suitable translator and give <b>one</b> reason.</p>',groups:[
+ {label:'Translator',n:1,hint:'An interpreter.',fams:[/interpreter/i]},{label:'Reason',n:1,hint:'It translates and runs line by line, and stops at the first error.',fams:[/line by line|one line|stops|first error|straight away|immediately|at once/i]}]});
+nameQ('#prac',{id:'P2c',title:'E2 (c)',q:'<p>State <b>two</b> functions of an IDE.</p>',groups:[
+ {label:'Functions',n:2,hint:'e.g. code editor, error diagnostics, auto-completion, prettyprint, run-time environment.',fams:[/editor|edit/i,/run[- ]?time|run the (code|program)/i,/translat|compil|interpret/i,/diagnos|debug|error/i,/auto[- ]?complet/i,/auto[- ]?correct/i,/pretty|colou?r|highlight|indent/i,/ai|suggest/i]}]});
+
+/* ===== 7 Exit ===== */
+{const rr=refreshMT;refreshMT=()=>{rr&&rr();renderStrengths();};}
+renderStrengths();
+quiz([
+ ['Which translator turns assembly language into machine code?',['Compiler','Interpreter','Assembler','IDE'],2],
+ ['Which translator stops at the first error?',['Compiler','Interpreter','Assembler','Prettyprint'],1],
+ ['Which is an advantage of a high-level language?',['It is portable (machine independent)','It directly controls the hardware','It needs no translator','It is written for one processor'],0],
+ ['A missing colon at the end of an if line is…',['a logic error','a syntax error','a run-time environment','machine code'],1],
+ ['Which IDE feature offers the rest of a name after you type the first letters?',['Prettyprint','Error diagnostics','Auto-completion','Run-time environment'],2]],'#quiz','#quizSubmit','#quizFb','s7');
+reflect(['High-level vs low-level','Compilers','Interpreters','Assemblers','IDE functions','Choosing a translator'],()=>{
+  const parts=[['wA1',2],['A2',2],['A3',1],['A4',1],['A5',2],['A6',5],['wA7',4],['A8',3]],prac=[['wP1a',2],['wP1b',4],['P2a',2],['P2b',2],['P2c',2]];
+  return `Languages, Translators & IDEs (0478 Paper 1) – lesson summary\nStarter: ${Object.keys(lvv).filter(i=>lvv[i]===LV[i][1]).length}/8\nIDE tour: ${Math.min(mi,7)}/7 features found\nPast-paper questions: ${parts.map(([k,m])=>k.replace('w','')+' '+(chScore[k]??'-')+'/'+m).join(', ')} (total ${parts.reduce((s,[k])=>s+(chScore[k]||0),0)}/20)\nMore practice: ${prac.map(([k,m])=>k.replace('w','')+' '+(chScore[k]??'-')+'/'+m).join(', ')} (total ${prac.reduce((s,[k])=>s+(chScore[k]||0),0)}/12)\nStrengths: ${skSummary()}`;});
+</script>
+</body>
+</html>

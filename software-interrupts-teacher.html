@@ -81,38 +81,43 @@ details summary{cursor:pointer;font-weight:600}
 .credit{text-align:center;padding:22px 16px 90px;color:var(--muted);font:500 13px "JetBrains Mono",ui-monospace,monospace;border-top:1px dashed var(--line);margin-top:10px}
 .credit b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#fde047) 60%,transparent) 60%)}
 .hero .by{display:inline-block;margin-top:10px;font:600 13px "JetBrains Mono",ui-monospace,monospace;opacity:.85}
-/* ===== Control Room theme ===== */
-:root{--bg:#f2f3f7;--card:#ffffff;--ink:#1f1b16;--muted:#6b6457;--line:#dcdfe8;--brand:#4338ca;--brand-soft:#e8e7fb;--ok:#15803d;--ok-soft:#e6f5e9;--bad:#dc2626;--bad-soft:#fdecec;--warn:#b45309;--warn-soft:#fdf0d9;--code-bg:#15171c;--code-ink:#ebe7dc;--chip:#eceef5;--hl:#fbbf24;--shadow:#1f1b1622;--grid:#1f1b160d}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0c0e16;--card:#151826;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#a5b4fc;--brand-soft:#1d1f3d;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}}
-:root[data-theme="dark"]{--bg:#0c0e16;--card:#151826;--ink:#ece8dd;--muted:#a39d8f;--line:#2c303a;--brand:#a5b4fc;--brand-soft:#1d1f3d;--ok:#4ade80;--ok-soft:#11281a;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0a0c10;--code-ink:#e8e4d8;--chip:#1f232c;--hl:#fbbf24;--shadow:#00000066;--grid:#ffffff08}
-body{background:var(--bg) radial-gradient(var(--grid) 1.2px,transparent 1.3px) 0 0/22px 22px}
-header.hero{background:#0b1020 !important;color:#e9e6dc;border-bottom:4px solid var(--hl);overflow:hidden}
-header.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#818cf81a 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#818cf812 1px,transparent 1px) 0 0/22px 100%;pointer-events:none}
-header.hero::after{content:none;position:absolute;right:22px;bottom:-14px;font-size:96px;opacity:.13;transform:rotate(-18deg);pointer-events:none}
-.hero h1{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em}
-.hero h1::after{content:"_";color:var(--hl);animation:blink 1s steps(1) infinite;margin-left:4px}
-@keyframes blink{50%{opacity:0}}
-.hero .tag{background:transparent;border:1px solid #818cf888;color:#c7d2fe;font-family:"JetBrains Mono",monospace;border-radius:4px}
-.hero .tag::before{content:"// ";opacity:.6}
-.theme-toggle,.hbtns button{background:#ffffff14 !important;border:1px solid #ffffff2a !important;border-radius:6px !important}
-nav.steps{background:var(--bg);border-bottom:2px solid var(--ink)}
-nav.steps a{border-radius:6px 6px 0 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--chip);border:1px solid var(--line);border-bottom:0}
-nav.steps a.done{background:var(--ok-soft);color:var(--ok)}
-section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow)}
-:root[data-theme="dark"] section.card{border-color:var(--line)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.card{border-color:var(--line)}}
-.sec-head h2::before{content:"// ";color:var(--brand);font-family:"JetBrains Mono",monospace;font-weight:500}
-.num{background:var(--hl);color:#1f1b16;border-radius:4px;font-family:"JetBrains Mono",monospace;transform:rotate(-4deg);box-shadow:2px 2px 0 var(--shadow)}
-.time{border-radius:4px;font-family:"JetBrains Mono",monospace;font-weight:600}
-.lead b,.q.intro b{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--hl) 55%,transparent) 62%)}
-.btn{border-radius:6px;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
-.btn.ghost{border:1px solid var(--line)}
-.chal{border-radius:6px;border:1px solid var(--line);border-top:5px solid var(--brand);background:var(--card)}
-.task{border-radius:4px}
-.fb{border-radius:4px}
-.badge{border-radius:4px;font-family:"JetBrains Mono",monospace}
-.marktable table{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+/* ===== Desktop OS theme ===== */
+:root{--bg:#eef1fb;--card:#ffffff;--ink:#1c1f2e;--muted:#5d6478;--line:#dfe3f0;--brand:#6d28d9;--brand-soft:#efe9fd;--ok:#16803c;--ok-soft:#e6f6ea;--bad:#d42a2a;--bad-soft:#fdeaea;--warn:#b45309;--warn-soft:#fdf1dc;--code-bg:#161827;--code-ink:#e8e8f2;--chip:#f1f3fa;--hl:#f59e0b;--shadow:#1c1f2e14;--grid:transparent;--title:#f6f7fc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e0f1a;--card:#171a2b;--ink:#e9eaf5;--muted:#a2a6bd;--line:#2a2e45;--brand:#a78bfa;--brand-soft:#2a2150;--ok:#4ade80;--ok-soft:#11291b;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0b0c15;--code-ink:#e8e8f2;--chip:#20243a;--hl:#fbbf24;--shadow:#00000070;--title:#1e2236}}
+:root[data-theme="dark"]{--bg:#0e0f1a;--card:#171a2b;--ink:#e9eaf5;--muted:#a2a6bd;--line:#2a2e45;--brand:#a78bfa;--brand-soft:#2a2150;--ok:#4ade80;--ok-soft:#11291b;--bad:#f87171;--bad-soft:#2d1515;--warn:#fbbf24;--warn-soft:#2c230e;--code-bg:#0b0c15;--code-ink:#e8e8f2;--chip:#20243a;--hl:#fbbf24;--shadow:#00000070;--title:#1e2236}
+body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--brand) 18%,transparent),transparent 60%),radial-gradient(900px 500px at 110% 20%,color-mix(in srgb,#06b6d4 16%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+/* hero = desktop wallpaper with a boot terminal */
+header.hero{background:linear-gradient(120deg,#312e81 0%,#6d28d9 45%,#0891b2 100%) !important;padding:34px 16px 30px;border-radius:0 0 28px 28px;overflow:hidden}
+header.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,#ffffff22 0 2px,transparent 3px) 0 0/34px 34px;opacity:.6;pointer-events:none}
+.hero h1{font-weight:800;letter-spacing:-.03em}
+.hero .tag{background:#ffffff1f;border:1px solid #ffffff38;border-radius:99px;color:#fff;backdrop-filter:blur(4px)}
+.theme-toggle{border-radius:99px !important;background:#ffffff1f !important;border:1px solid #ffffff38 !important}
+.hero .by{opacity:.8}
+/* taskbar nav */
+nav.steps{position:fixed;top:auto;bottom:12px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 24px));background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px var(--shadow);margin:0;z-index:15}
+nav.steps .wrap{padding:8px 10px}
+nav.steps a{border-radius:10px;background:transparent;border:1px solid transparent}
+nav.steps a:hover{background:var(--chip)}
+nav.steps a.done{background:var(--ok-soft)}
+main.wrap{padding-top:24px;padding-bottom:120px}
+/* windows */
+section.card{border-radius:14px;padding:0 22px 22px;box-shadow:0 14px 40px var(--shadow);border:1px solid var(--line);overflow:hidden}
+.sec-head{margin:0 -22px 16px;padding:11px 18px 11px 76px;background:var(--title);border-bottom:1px solid var(--line);position:relative}
+.sec-head::before{content:"";position:absolute;left:18px;top:18px;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:19px 0 0 #febc2e,38px 0 0 #28c840}
+.sec-head h2{font-size:17px;font-weight:700}
+.sec-head h2::before{content:none}
+.num{width:26px;height:26px;border-radius:8px;font-size:13px;background:var(--brand);transform:none;box-shadow:none;font-family:inherit}
+.time{font-family:inherit;border-radius:99px}
+.btn{border-radius:99px;padding:9px 16px;box-shadow:0 4px 14px color-mix(in srgb,var(--brand) 30%,transparent)}
+.btn.ghost{box-shadow:none;border:1px solid var(--line)}
+.chal{border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 18px var(--shadow)}
+.lead b{color:var(--brand)}
+.skfab{bottom:84px !important;border-radius:99px !important;box-shadow:0 8px 24px var(--shadow) !important;background:var(--brand) !important;color:#fff !important}
+.skfab span{border-radius:99px !important}
+.skpanel{bottom:136px !important;border-radius:14px !important;border:1px solid var(--line) !important;box-shadow:0 20px 50px var(--shadow) !important}
+.credit{padding-bottom:110px}
+@media (max-width:560px){section.card{padding:0 14px 16px}.sec-head{margin:0 -14px 14px;padding-left:66px}.sec-head::before{left:12px}}
+section.card:not(:has(> .sec-head)){padding-top:20px}
 </style>
 </head>
 <body>
@@ -121,7 +126,7 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
   <div class="wrap" style="padding-bottom:0">
     <span class="tag lock">Teacher only</span><span class="tag">IGCSE 0478 · Paper 1</span><span class="tag">60 min</span><span class="tag">4.1 Software &amp; interrupts</span>
     <h1>Teacher Guide: Software &amp; Interrupts</h1>
-    <p>Paper 1 theory: a software-sort starter, an OS control panel with a boot-up animation, the OS control room scenarios, a live interrupt simulator with the stack, eleven past-paper questions (41 marks), 15 marks of applied practice, and a strength tracker for every student.</p>
+    <p>Paper 1 theory: a software-sort starter, Inside the OS tabs and a boot-up animation, a morning on the school hall computer, a six-step interrupt simulator with the interrupt queue and stack, five real past-paper questions (24 marks), 44 marks of extra practice, and a strength tracker for every student.</p>
   </div>
   <div class="by">Developed by Teacher Theo</div>
 </header>
@@ -141,15 +146,15 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
   <h2>Lesson overview</h2>
   <div class="grid3">
     <div class="box"><h4>Learning objectives</h4><ul><li>Describe the difference between system software and application software, with examples</li><li>Describe the functions of an operating system</li><li>Explain how hardware, firmware and the OS run applications</li><li>Describe how an interrupt is generated and handled, including the ISR</li></ul></div>
-    <div class="box"><h4>Success criteria</h4><ul><li>I can classify software and justify it (computer vs user)</li><li>I can name an OS function <i>and</i> say how it works</li><li>I can put the interrupt steps in order: generated → state saved → ISR → restored</li><li>I can tell a hardware interrupt from a software interrupt</li></ul></div>
-    <div class="box"><h4>Prior knowledge</h4><ul><li>CPU, registers, program counter</li><li>RAM and secondary storage</li><li>Input and output devices</li></ul><h4 style="margin-top:10px">Keywords</h4>system software, application software, utility, operating system, firmware, bootloader, driver, virtual memory, interrupt, ISR, stack, polling</div>
+    <div class="box"><h4>Success criteria</h4><ul><li>I can classify software and justify it (computer vs user)</li><li>I can name an OS function <i>and</i> say how it works</li><li>I can put the six interrupt steps in order: generated → priority and queue → finish the current FDE cycle → state saved → ISR → state restored</li><li>I can tell a hardware interrupt from a software interrupt</li></ul></div>
+    <div class="box"><h4>Prior knowledge</h4><ul><li>CPU, registers, program counter</li><li>RAM and secondary storage</li><li>Input and output devices</li></ul><h4 style="margin-top:10px">Keywords</h4>system software, application software, utility, operating system, firmware, bootloader, driver, virtual memory, memory protection, scheduling, interrupt, priority, interrupt queue, ISR, stack, polling</div>
   </div>
   <h3>Lesson flow at a glance</h3>
   <div class="scroll"><table><thead><tr><th>Time</th><th>Phase</th><th>Activity type</th><th>Grouping</th></tr></thead><tbody id="flowTable"></tbody></table></div>
   <h3>Before the lesson</h3>
   <ul><li>This is a <b>Paper 1</b> theory lesson. There's no programming: every activity is tap, sort, order or write.</li>
-  <li>Section 5 has eleven past-paper questions (41 marks). Q1–Q3 are real past-paper questions with the official mark scheme. Section 6 has four applied practice questions (15 marks) for extension or homework.</li><li>Auto-marked: the starter sort, control room, interrupt simulator, and past-paper Q2, Q3, Q5 and Q6. Written answers are self-marked against the mark points, so spot-check a few.</li>
-  <li><b>Strength tracker</b> (button at the bottom right) covers 8 skills: system vs application, utility software, OS functions, firmware &amp; layers, interrupt steps, hardware vs software interrupts, why interrupts, and exam writing. It labels each skill Strong, Developing or Focus, and links back to the questions the student missed. It's included in the copied lesson summary.</li></ul>
+  <li>Section 5 has five <b>real past-paper questions</b> (24 marks) with the official mark schemes. Section 6 has eight exam-style questions (E1–E8) and four applied questions (P1–P4), 44 marks, for extension or homework.</li><li>Auto-marked: starter sort, hall-computer story, interrupt simulator, past-paper Q1(b), Q3(b), Q3(c), Q4 and Q5, and practice E2, E3, E5, E6 and P1. Written answers are self-marked against the mark points, so spot-check a few.</li>
+  <li><b>Strength tracker</b> (button at the bottom right) covers 9 skills: system vs application, utility software, OS functions, memory management, firmware &amp; layers, interrupt steps, hardware vs software interrupts, why interrupts, and exam writing. It labels each skill Strong, Developing or Focus, and links back to the questions the student missed. It's included in the copied lesson summary.</li></ul>
 </section>
 
 <section class="card phase" id="p1">
@@ -164,43 +169,48 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
   <div class="sec-head"><div class="num">2</div><h2>System software, the OS and the layers</h2><span class="time">5–14 min</span></div>
   <p><b>System software</b> provides the services the computer requires (the OS and utilities). <b>Application software</b> provides the services the user requires.</p>
   <p><b>OS control panel:</b> nine tap-to-reveal functions, each with a definition and an everyday example: managing files · handling interrupts · providing an interface · managing peripherals and drivers · managing memory (incl. virtual memory) · managing multitasking · providing a platform for running applications · providing system security · managing user accounts.</p>
+  <p><b>Inside the OS (tabs):</b> files and accounts (user accounts, file system, directories such as <code>timetable/today</code>) · memory (allocating, loading into RAM, virtual memory, memory protection; paging and segmentation are marked <i>extension</i>) · processes and drivers (process, scheduling, device drivers; inter-process communication is marked <i>extension</i>) · interrupts (hardware vs software causes, priority, interrupt queue, finishing the current FDE cycle, saving state, ISR, restoring).</p>
   <p><b>Boot it up:</b> "Power on" lights up the layers in order: hardware → firmware (bootloader) → operating system → application software.</p>
   <div class="say">Can a word processor run straight on the hardware? No: it needs the OS, which was started by the bootloader in the firmware.</div>
   <div class="watch">Vague answers like "runs programs" or "controls the computer" score nothing. Name the function, then say how it works.</div>
 </section>
 
 <section class="card phase" id="p3">
-  <div class="sec-head"><div class="num">3</div><h2>Activity A: The OS control room</h2><span class="time">14–21 min</span></div>
-  <table><thead><tr><th>Event</th><th>OS function</th></tr></thead><tbody>
-  <tr><td>New printer plugged in, works straight away</td><td class="ans">Managing peripherals and drivers</td></tr>
-  <tr><td>Two teachers, each sees only their own desktop</td><td class="ans">Managing user accounts</td></tr>
-  <tr><td>RAM full, pages moved to the SSD</td><td class="ans">Managing memory (virtual memory)</td></tr>
-  <tr><td>Password before the PC unlocks</td><td class="ans">Providing system security</td></tr>
-  <tr><td>Music plays while typing and downloading</td><td class="ans">Managing multitasking</td></tr>
-  <tr><td>File dragged into a folder and made read-only</td><td class="ans">Managing files</td></tr>
-  <tr><td>Mouse moved, pointer moves immediately</td><td class="ans">Handling interrupts</td></tr>
-  <tr><td>Accounting program runs on top of Windows</td><td class="ans">Providing a platform for running applications</td></tr>
-  <tr><td>Clicking icons and windows instead of typing commands</td><td class="ans">Providing an interface</td></tr></tbody></table>
+  <div class="sec-head"><div class="num">3</div><h2>Activity A: A morning on the hall computer</h2><span class="time">14–21 min</span></div>
+  <p>The hall computer runs a timetable editor and a bell player. For each of 11 moments, students choose which OS job is happening.</p>
+  <table><thead><tr><th>Time</th><th>Moment</th><th>OS job</th></tr></thead><tbody>
+  <tr><td>07:30</td><td>Caretaker's account can only read the public bell times</td><td class="ans">User accounts and security</td></tr>
+  <tr><td>07:32</td><td>Editor copied from the SSD into RAM</td><td class="ans">Loading a program into RAM</td></tr>
+  <tr><td>07:32</td><td>Editor given its own part of RAM</td><td class="ans">Allocating memory</td></tr>
+  <tr><td>08:00</td><td>Editor paused, bell player given the CPU</td><td class="ans">Scheduling (managing multitasking)</td></tr>
+  <tr><td>08:01</td><td>RAM full, unused page copied to the SSD</td><td class="ans">Virtual memory (paging)</td></tr>
+  <tr><td>08:02</td><td>Bell player stopped from writing into the editor's RAM</td><td class="ans">Memory protection</td></tr>
+  <tr><td>08:15</td><td>Key pressed: registers saved, keyboard ISR, editor continues</td><td class="ans">Handling an interrupt (ISR)</td></tr>
+  <tr><td>08:20</td><td>Editor tells the bell player 09:00 is now 09:05</td><td class="ans">Inter-process communication (extension)</td></tr>
+  <tr><td>08:30</td><td>Saved as timetable/today in its own folder</td><td class="ans">File management (file system and directories)</td></tr>
+  <tr><td>08:35</td><td>Printed using software for that particular printer</td><td class="ans">Device driver (managing peripherals)</td></tr>
+  <tr><td>08:40</td><td>Editor opened by clicking its icon in a window</td><td class="ans">Providing an interface</td></tr></tbody></table>
+  <div class="say">Why does a different printer need a different driver? Each device has its own commands, and the driver translates between the OS and that particular device.</div>
 </section>
 
 <section class="card phase" id="p4">
   <div class="sec-head"><div class="num">4</div><h2>Activity B: Interrupt simulator</h2><span class="time">21–30 min</span></div>
-  <p>A live CPU runs a program, with the PC and ACC counting up. Students fire five events. For each one they classify it as hardware or software, then tap the four steps in order. The simulation animates each step: the CPU pauses, PC and ACC are <b>pushed on the stack</b>, the ISR runs with a message for that event, then the stack is popped and the program carries on from the same PC.</p>
+  <p>A live CPU runs a program, with the PC and ACC counting up. Students fire five events. For each one they classify it as hardware or software, then tap the <b>six</b> steps in order. The steps follow the past-paper mark scheme. The simulation animates each step: the CPU pauses, PC and ACC are <b>pushed on the stack</b>, the ISR runs with a message for that event, then the stack is popped and the program carries on from the same PC.</p>
   <table><thead><tr><th>Event</th><th>Type</th><th>ISR does…</th></tr></thead><tbody>
   <tr><td>Key pressed</td><td class="ans">Hardware</td><td>reads the key code into the keyboard buffer</td></tr>
   <tr><td>Mouse moved</td><td class="ans">Hardware</td><td>updates the pointer position</td></tr>
   <tr><td>Printer out of paper</td><td class="ans">Hardware</td><td>pauses the job and shows "Add paper"</td></tr>
   <tr><td>Program divides by zero</td><td class="ans">Software</td><td>stops the calculation and shows an error</td></tr>
   <tr><td>Two processes access the same memory location</td><td class="ans">Software</td><td>blocks the second process</td></tr></tbody></table>
-  <p><b>Order:</b> 1 the interrupt is generated and sent → 2 the current state (registers, PC) is saved on the stack → 3 the ISR runs → 4 the state is restored and the program continues. A wrong tap shakes the button and gives a hint.</p>
+  <p><b>Order:</b> 1 the interrupt is generated and sent to the processor → 2 given a priority level and placed in the interrupt queue → 3 the processor finishes its current fetch–decode–execute cycle and checks the queue for a higher-priority interrupt → 4 the current state (registers, PC) is saved on the stack → 5 the ISR runs → 6 the state is restored and the program continues. The screen shows the interrupt signal, the <b>interrupt queue</b> and the <b>stack</b> filling and emptying. A wrong tap shakes the button and gives a hint.</p>
   <p><b>Polling vs interrupts:</b> checking the keyboard every 1 ms for one minute is 60,000 checks; with interrupts the CPU gets one signal per key.</p>
   <div class="say">Why save the state? So the CPU can carry on from the exact instruction and register values afterwards. Otherwise the original program would be corrupted.</div>
 </section>
 
 <section class="card phase" id="p5">
-  <div class="sec-head"><div class="num">5</div><h2>Past-paper questions [41]</h2><span class="time">30–55 min</span></div>
-  <p>IGCSE Paper 1 question types for this topic, with Cambridge-style mark points. Q1–Q3 are real past-paper questions with the official mark scheme. Q1(b), Q3(b), Q3(c), Q5, Q6, Q8 and Q9 are auto-marked; the rest are self-marked. 41 marks is more than 25 minutes allows, so set the rest for homework. If time runs out, finish them as homework.</p>
-    <div class="xq"><h3>Q1 The robot (official mark scheme) <span class="badge">1 + 2</span></h3>
+  <div class="sec-head"><div class="num">5</div><h2>Past-paper questions [24]</h2><span class="time">30–55 min</span></div>
+  <p>Real IGCSE Paper 1 questions with the official mark schemes (no years shown to students). Q1(b), Q3(b), Q3(c), Q4 and Q5 are auto-marked; the rest are self-marked.</p>
+  <div class="xq"><h3>Q1 The robot (official mark scheme) <span class="badge">1 + 2</span></h3>
   <p><b>(a)</b> Firmware, any one: permanent instructions / software programmed into / stored in the ROM · instructions that allow the hardware to be controlled / managed · instructions that provide the operating system with a platform to run on.</p>
   <p><b>(b)</b> Interrupts, any two: user input (by example) · encountering an obstacle · emergency stop · hardware error · software error · battery low · component overheating · two processes accessing the same location.</p>
   <p class="phase-left">(b) is auto-marked by keyword. Two answers that are the same example score only once. The other parts of this question (robot characteristics, advantages to workers, machine learning) belong to the automated systems topic, so they aren't included here.</p></div>
@@ -212,20 +222,28 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
   <p><b>(b)</b> Any two other functions: managing files · providing an interface · managing peripherals and drivers · managing memory · managing multitasking · providing a platform for running applications · providing system security · managing user accounts.</p>
   <p><b>(c)(i)</b> Hardware, any one: key press on a keyboard · button clicks on a mouse · printer out of ink. <b>(c)(ii)</b> Software, any one: division by zero · two processes trying to access the same memory location.</p>
   <p class="phase-left">(b) and (c) are auto-marked by keyword. In (b), two answers that are the same function score only once.</p></div>
-  <div class="xq"><h3>Q4 Difference between system and application software <span class="badge">2</span></h3><p>System software provides the services the computer requires / manages the hardware and software (1). Application software provides the services the user requires / allows the user to perform tasks (1).</p></div>
-  <div class="xq"><h3>Q5 Tick: system or application <span class="badge">4</span></h3><p>Anti-virus: <span class="ans">system</span> · spreadsheet: <span class="ans">application</span> · operating system: <span class="ans">system</span> · web browser: <span class="ans">application</span></p></div>
-  <div class="xq"><h3>Q6 Utility software <span class="badge">1</span></h3><p><span class="ans">Defragmentation software</span></p></div>
-  <div class="xq"><h3>Q7 Identify and describe two functions of an OS <span class="badge">6</span></h3><p>For each function: 1 mark to identify it + 2 marks to describe how it works. For example, <b>managing memory</b>: allocates RAM to running programs · stops programs overwriting each other's memory / uses virtual memory. <b>Managing files</b>: organises files into folders / allows files to be created, saved and deleted · controls access / sets permissions.</p>
-   <div class="watch">Students often name four functions with no description. That scores only 2 of the 6 marks.</div></div>
-  <div class="xq"><h3>Q8 Hardware, firmware, OS or application software <span class="badge">4</span></h3><p>Physical components: <span class="ans">hardware</span> · bootloader that loads the OS: <span class="ans">firmware</span> · manages the computer and provides a platform: <span class="ans">operating system</span> · lets the user complete a task: <span class="ans">application software</span></p></div>
-  <div class="xq"><h3>Q9 Two hardware and two software interrupts <span class="badge">4</span></h3><p>Hardware: pressing a key · moving the mouse (also printer out of paper, a device being connected). Software: division by zero · two processes trying to access the same memory location.</p><p class="phase-left">Auto-marked by keyword. Two answers that are the same example (e.g. "key press" and "typing on the keyboard") score only once.</p></div>
-  <div class="xq"><h3>Q10 How an interrupt is generated and handled <span class="badge">5</span></h3><p>Any five: generated by hardware or software · signal sent to the processor · the processor finishes its current cycle and checks the priority · current state / registers saved (on the stack) · the ISR runs · the state is restored and the original program continues.</p></div>
-  <div class="xq"><h3>Q11 Hardware, firmware and OS to run application software <span class="badge">3</span></h3><p>The hardware runs the firmware (bootloader) · the firmware loads the operating system · the OS provides the platform on which the application runs.</p></div>
-  <div class="diff"><div><b>Support</b>Q1(b), Q3(b), Q3(c), Q5, Q6, Q8 and Q9 first (auto-marked). For Q4, use the section 2 function cards: name it, then say two things it does.</div><div><b>Stretch</b>Q10 in full sentences without notes. Then: "Explain why the state must be saved before the ISR runs."</div></div>
+  <div class="xq"><h3>Q4 Key-press interrupt (official mark scheme) <span class="badge">1 + 1 + 1</span></h3>
+  <p>(i) <span class="ans">hardware interrupt</span> · (ii) <span class="ans">interrupt handler // interrupt service routine (ISR)</span> · (iii) any other OS function, e.g. <span class="ans">managing files</span>.</p>
+  <p class="phase-left">Auto-marked. "Handling interrupts" is rejected for (iii) because it is given in the question.</p></div>
+  <div class="xq"><h3>Q5 Printer out of ink <span class="badge">7 + 2</span></h3>
+  <p><b>(a)</b> Gap-fill from a word list with distractors (binary, clock, data, error, hexadecimal, lower, secondary storage, sorting, transmission): <span class="ans">printer</span> · <span class="ans">computer</span> · <span class="ans">priority level</span> · <span class="ans">fetch–decode–execute cycle</span> · <span class="ans">interrupt queue</span> · <span class="ans">higher</span> · <span class="ans">interrupt service routine (ISR)</span>.</p>
+  <p class="phase-left">The word list and the order of the steps come from the past paper. The question's exact sentence wording could not be copied, so the sentences on the page are a close paraphrase. Check them against your copy of the paper.</p>
+  <p><b>(b)</b> Any two memory functions: allocates / deallocates memory to processes · creates virtual memory / moves pages between RAM and VM · makes sure two processes don't access the same memory location · moves data between memory and storage · creates a memory partition · makes sure memory is used efficiently.</p></div>
+  <div class="diff"><div><b>Support</b>Q4 and Q5 first: they are short and auto-marked. Keep the "Inside the OS: Interrupts" tab open.</div><div><b>Stretch</b>Write Q5(a) as a paragraph from memory, without the word list.</div></div>
 </section>
 
 <section class="card" id="prac">
-  <div class="sec-head"><div class="num">6</div><h2>More practice: applied questions</h2><span class="time">Extension / homework · 15 marks</span></div>
+  <div class="sec-head"><div class="num">6</div><h2>More practice: exam-style and applied questions</h2><span class="time">Extension / homework · 44 marks</span></div>
+  <p>E1–E8 are exam-style questions written in the Cambridge format. P1–P4 are applied questions.</p>
+  <div class="xq"><h3>E1 Difference between system and application software <span class="badge">2</span></h3><p>System software provides the services the computer requires / manages the hardware and software (1). Application software provides the services the user requires / allows the user to perform tasks (1).</p></div>
+  <div class="xq"><h3>E2 Tick: system or application <span class="badge">4</span></h3><p>Anti-virus: <span class="ans">system</span> · spreadsheet: <span class="ans">application</span> · operating system: <span class="ans">system</span> · web browser: <span class="ans">application</span></p></div>
+  <div class="xq"><h3>E3 Utility software <span class="badge">1</span></h3><p><span class="ans">Defragmentation software</span></p></div>
+  <div class="xq"><h3>E4 Identify and describe two functions of an OS <span class="badge">6</span></h3><p>For each function: 1 mark to identify it + 2 marks to describe how it works. For example, <b>managing memory</b>: allocates RAM to running programs · stops programs overwriting each other's memory / uses virtual memory. <b>Managing files</b>: organises files into folders / allows files to be created, saved and deleted · controls access / sets permissions.</p>
+   <div class="watch">Students often name four functions with no description. That scores only 2 of the 6 marks.</div></div>
+  <div class="xq"><h3>E5 Hardware, firmware, OS or application software <span class="badge">4</span></h3><p>Physical components: <span class="ans">hardware</span> · bootloader that loads the OS: <span class="ans">firmware</span> · manages the computer and provides a platform: <span class="ans">operating system</span> · lets the user complete a task: <span class="ans">application software</span></p></div>
+  <div class="xq"><h3>E6 Two hardware and two software interrupts <span class="badge">4</span></h3><p>Hardware: pressing a key · moving the mouse (also printer out of paper, a device being connected). Software: division by zero · two processes trying to access the same memory location.</p><p class="phase-left">Auto-marked by keyword. Two answers that are the same example (e.g. "key press" and "typing on the keyboard") score only once.</p></div>
+  <div class="xq"><h3>E7 How an interrupt is generated and handled <span class="badge">5</span></h3><p>Any five: generated by hardware or software · signal sent to the processor · the processor finishes its current cycle and checks the priority · current state / registers saved (on the stack) · the ISR runs · the state is restored and the original program continues.</p></div>
+  <div class="xq"><h3>E8 Hardware, firmware and OS to run application software <span class="badge">3</span></h3><p>The hardware runs the firmware (bootloader) · the firmware loads the operating system · the OS provides the platform on which the application runs.</p></div>
   <div class="xq"><h3>P1 The café till: classify and justify <span class="badge">4</span></h3>
   <p>(a) till program: <span class="ans">application</span> (a service the user requires) · (b) OS: <span class="ans">system</span> (manages the computer) · (c) disk cleanup: <span class="ans">system / utility</span> (maintains the computer) · (d) web browser: <span class="ans">application</span> (the user checks prices).</p>
   <p class="phase-left">Auto-marked: each mark needs the correct classification and a justification. A blank justification scores 0.</p></div>
@@ -237,8 +255,8 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
 <section class="card phase" id="p6">
   <div class="sec-head"><div class="num">7</div><h2>Exit ticket and reflect</h2><span class="time">55–60 min</span></div>
   <table><tbody><tr><td>1 Application software</td><td class="ans">Spreadsheet</td></tr><tr><td>2 Disk defragmenter</td><td class="ans">Utility (system) software</td></tr><tr><td>3 First, with current work</td><td class="ans">Save its state on the stack</td></tr>
-  <tr><td>4 Divide by zero</td><td class="ans">Software interrupt</td></tr><tr><td>5 Starts the OS</td><td class="ans">The bootloader in the firmware</td></tr></tbody></table>
-  <p>The Exit section shows each student's strength profile. The copied summary includes the starter score, simulator events handled, past-paper marks (out of 41), practice marks (out of 15) and strengths.</p>
+  <tr><td>4 Divide by zero</td><td class="ans">Software interrupt</td></tr><tr><td>5 Starts the OS</td><td class="ans">The bootloader in the firmware</td></tr><tr><td>6 Unused page copied to secondary storage</td><td class="ans">Virtual memory</td></tr><tr><td>7 Before saving state and running the ISR</td><td class="ans">Finishes its current fetch–decode–execute cycle</td></tr></tbody></table>
+  <p>The Exit section shows each student's strength profile. The copied summary includes the starter score, simulator events handled, past-paper marks (out of 24), practice marks (out of 44) and strengths.</p>
 </section>
 
 <section class="card" id="extra">
@@ -248,6 +266,7 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
   <tr><td>"The OS runs programs"</td><td>Too vague. Say <i>how</i>: allocates RAM, shares the processor (multitasking), provides a platform.</td></tr>
   <tr><td>Interrupt steps in the wrong order</td><td>The state is saved <b>before</b> the ISR runs, and restored <b>after</b> it.</td></tr>
   <tr><td>Every interrupt comes from hardware</td><td>Programs generate software interrupts: divide by zero, two processes using the same memory.</td></tr>
+  <tr><td>The CPU stops mid-instruction for an interrupt</td><td>It finishes its current fetch–decode–execute cycle first, then checks the interrupt queue for priority.</td></tr>
   <tr><td>Virtual memory is extra RAM</td><td>It is part of <b>secondary storage</b>, used when RAM is full.</td></tr></tbody></table>
   <h2 style="margin-top:20px">Homework (15 min)</h2>
   <p>1. Finish any written exam answers. 2. A school laptop has a webcam. Describe how the OS uses a driver and an interrupt when a student starts a video call [4]. 3. Give two utilities and say how each maintains the computer [4].</p>
@@ -259,7 +278,7 @@ section.card{border-radius:6px;border:1.5px solid var(--ink);box-shadow:5px 5px 
 <script>
 const phases=[{id:'p1',name:'Starter: Sort the software',m:5,type:'Classification game',grp:'Individual',c:'#0ea5e9'},
 {id:'p2',name:'Software, OS functions, layers',m:9,type:'Explore + boot animation',grp:'Whole class',c:'#6366f1'},
-{id:'p3',name:'A: OS control room',m:7,type:'Scenarios',grp:'Pairs',c:'#8b5cf6'},
+{id:'p3',name:'A: Hall computer story',m:7,type:'Scenario timeline',grp:'Pairs',c:'#8b5cf6'},
 {id:'p4',name:'B: Interrupt simulator',m:9,type:'Simulation + ordering',grp:'Pairs',c:'#a855f7'},
 {id:'p5',name:'Past-paper questions',m:25,type:'Paper 1 practice',grp:'Individual, exam conditions',c:'#f97316'},
 {id:'p6',name:'Exit + reflect',m:5,type:'Assessment',grp:'Individual',c:'#22c55e'}];
