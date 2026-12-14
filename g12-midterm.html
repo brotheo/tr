@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 12 Midterm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear exam paper.
+   IDEA: a metro line map — five question stations.
+   PICTURE: the route map; scenario tables inside each question.
+   COLOUR and TYPE: white, metro red/blue/amber/green + black; Figtree 800 titles, Figtree body.
+   LAYOUT: title + route, scenario with email mock, challenge sections with answer boxes, plan builder. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1620);--ink:light-dark(#0d2233,#e8f2f6);--mute:light-dark(#4f6676,#93acbb);
+--card:light-dark(#eaf5f6,#0f2331);--line:light-dark(#cfe2e6,#22394a);
+--red:#f0533e;--blue:#1667d9;--amber:#0e9f9a;--green:#1f8a5c;--black:light-dark(#0d2233,#e8f2f6);--navy:#2b3f9e;--gold:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+h1{font-weight:800;font-size:clamp(32px,5.4vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0;text-wrap:balance}
+h3{font-size:18px;margin:0 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);margin:0 0 16px}
+.meta b{color:var(--ink);font-weight:600}
+.obj{max-width:70ch;margin:0}
+.who{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.who label{flex:1 1 240px;font-weight:600;font-size:14px}
+input,textarea{width:100%;font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px}
+input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+textarea{min-height:110px;resize:vertical}
+/* route map */
+.route{position:relative;display:flex;justify-content:space-between;margin:32px 0 8px;padding:0 4px}
+.route::before{content:"";position:absolute;left:28px;right:28px;top:22px;height:12px;border-radius:6px;
+background:linear-gradient(90deg,var(--red) 0 16.6%,var(--blue) 16.6% 33.3%,var(--amber) 33.3% 50%,var(--green) 50% 66.6%,var(--navy) 66.6% 83.3%,var(--gold) 83.3% 100%)}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:16.6%;text-decoration:none;color:var(--ink)}
+.dot{width:56px;height:56px;border-radius:50%;background:var(--bg);border:9px solid var(--c);display:grid;place-items:center;font-weight:800;font-size:15px;transition:transform .2s}
+.stop:hover .dot,.stop:focus-visible .dot{transform:scale(1.1)}
+.stop.done .dot{background:var(--c);color:#fff}
+#stop-c3.done .dot{color:#fff}#stop-plan.done .dot{color:var(--bg)}
+.stop span{margin-top:10px;font-weight:600;font-size:15px;line-height:1.25}
+.stop small{color:var(--mute);font-size:13px}
+@media(max-width:600px){
+ .route{flex-direction:column;gap:14px;padding:0}
+ .route::before{left:22px;right:auto;top:20px;bottom:20px;width:12px;height:auto;
+ background:linear-gradient(180deg,var(--red) 0 16.6%,var(--blue) 16.6% 33.3%,var(--amber) 33.3% 50%,var(--green) 50% 66.6%,var(--navy) 66.6% 83.3%,var(--gold) 83.3% 100%)}
+ .stop{flex-direction:row;width:100%;text-align:left;gap:14px}.stop span{margin:0}
+ .dot{flex:none}}
+/* scenario */
+.scen{background:var(--card)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:18px;align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:6px solid var(--black);padding:4px 0 4px 16px;margin:18px 0 0}
+/* email mock */
+.mail{background:var(--bg);border-radius:14px;border:2px solid var(--line);box-shadow:0 14px 34px -18px rgba(0,0,0,.45);overflow:hidden}
+.mail-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:light-dark(#dceef1,#142c3d);border-bottom:2px solid var(--line)}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.mail-top b{display:block;line-height:1.2}.mail-top small{color:var(--mute)}
+.tag{margin-left:auto;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.mail-body{padding:16px 18px}
+.mail-body .row{font-size:14px;color:var(--mute);margin:0 0 2px}
+.mail-body .row b{color:var(--ink)}
+.subj{font-weight:800;font-size:19px;margin:10px 0 12px;line-height:1.25}
+.mail-body p{margin:0 0 10px}
+.vbtn{display:inline-block;background:var(--blue);color:#fff;border:0;font-weight:700;margin:4px 0 12px}
+.caught{display:none;background:color-mix(in srgb,var(--red) 12%,var(--bg));border:2px solid var(--red);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-weight:600}
+.caught.on{display:block}
+.fict{margin:0;padding:10px 18px;background:light-dark(#fff1e8,#2e1a14);font-size:14px;border-top:2px solid var(--line)}
+/* challenges */
+.ch{border-top:1px solid var(--line)}
+.ch header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.ch header .dot{width:48px;height:48px;border-width:8px;flex:none}
+.ch header p{margin:2px 0 0;color:var(--mute)}
+.q{margin:0 0 22px}
+.q label{display:flex;gap:12px;font-weight:600;font-size:17px;line-height:1.4}
+.q label b{flex:none;width:32px;height:32px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:15px}
+.ch.amber .q label b{color:#fff}
+.q label em{font-style:normal;color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
+.q textarea{margin-left:44px;width:calc(100% - 44px)}
+@media(max-width:600px){.q textarea{margin-left:0;width:100%}}
+/* plan */
+.must{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.must li{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.rows{display:grid;gap:16px}
+.prow{background:var(--card);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}}
+.prow h3{grid-column:1/-1;margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.prow label{font-weight:600;font-size:14px}
+.prow textarea{min-height:80px}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.x{min-height:36px;padding:4px 12px;font-size:14px;border-color:var(--line)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.box{margin-top:28px;border:0;border-radius:14px;padding:18px;background:var(--card)}
+.box p{margin:0}
+table.marks{border-collapse:collapse;width:100%;max-width:560px;margin-top:6px}
+.marks td,.marks th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.marks td:last-child,.marks th:last-child{text-align:right;white-space:nowrap}
+.marks tr:last-child td{font-weight:800;border-bottom:0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.rule{display:flex;gap:10px;align-items:center;margin:16px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--red) 10%,var(--bg));border:0;font-weight:600;max-width:70ch}
+footer{color:var(--mute);font-size:14px;padding:20px max(5vw,16px) 28px;text-align:center}
+/* bar */
+.bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:2px solid var(--line);padding:12px max(5vw,16px);z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.meter{flex:1 1 200px;display:flex;align-items:center;gap:12px;font-weight:600}
+.track{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);transition:width .3s}
+.toast{font-size:14px;color:var(--green);font-weight:600;min-width:80px}
+
+.intro{background:var(--card);border-radius:14px;padding:16px 18px;margin:0 0 20px;max-width:900px}
+.intro p{margin:0 0 10px}.intro ul{margin:0 0 12px;padding-left:20px}.intro ul:last-child{margin-bottom:0}
+.q label span ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+table.data{border-collapse:collapse;width:100%;background:var(--bg);border-radius:10px;overflow:hidden;font-size:15px}
+.data th,.data td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.data th{background:light-dark(#dceef1,#142c3d);font-size:14px}
+.data td:first-child{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.timer{margin:14px 0 0;font-weight:700;color:var(--mute)}.timer.late{color:var(--red)}
+@media(max-width:600px){.data thead{display:none}.data tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.data td{border:0;padding:3px 12px}.data td::before{content:attr(data-l)": ";font-weight:700;color:var(--mute)}.data td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<section class="band">
+ <div class="wrap">
+  <h1>Grade 12 Digital Literacy: Midterm</h1>
+  <div class="meta"><span>Term 2 · <b>Lessons 1 to 4</b></span><span>Time: <b>50 minutes</b></span><span>Total: <b>30 points</b></span></div>
+  <p class="obj"><b>Covers:</b> 1. Where does your photo go? · 2. Cloud: renting, not owning · 3. When the server floods · 4. Who can see your files? · 5. Cloud security</p>
+  <p class="obj" style="margin-top:8px"><b>Instruction:</b> write one to three sentences where a reason is asked for. A label with no reason earns the label mark only.</p>
+  <p class="rule">Exam rule: type every answer yourself. Copy and paste are turned off, and blocked attempts are shown on your PDF.</p>
+  <nav class="route" id="route" aria-label="Questions"></nav>
+  <div class="who">
+   <label>Full name<input id="who-name" autocomplete="off"></label>
+   <label>Class and number<input id="who-class" autocomplete="off"></label>
+  </div>
+  <p class="timer" id="timer">Timer starts when you type your first answer · 50:00</p>
+ </div>
+</section>
+
+<div id="qs"></div>
+
+<section class="band" style="background:var(--card)">
+ <div class="wrap">
+  <div class="box" style="margin:0;background:var(--bg)">
+   <h3>How to hand in</h3>
+   <p>1. Check that your name and class are at the top. 2. Check every answer. 3. Tap <b>Save as PDF</b> at the bottom of the screen. 4. Upload the PDF to the assignment.</p>
+  </div>
+ </div>
+</section>
+
+<footer>Developed by Teacher Theo</footer>
+
+<div class="bar">
+ <div class="wrap">
+  <div class="meter"><span id="count">0 answered</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button class="pri" id="pdf">Save as PDF</button>
+  <button id="clear">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const T=(head,rows)=>`<div class="scroll"><table class="data"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${head[i]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const Q=[
+ {c:"red",short:"Failures",title:"Three failures at the same minute",marks:6,
+  intro:`<p>It is 11:00. Three things break at once. For each one, <b>name the broken stop</b> and <b>cite the fact that shows the other stops are still working</b>.</p>`,
+  parts:[["a","Mali is on school Wi-Fi. Old LINE chats open. A new message will not send. Instagram and Google Classroom both load.",2],
+   ["b","Krit is in the same room, on mobile data, not on school Wi-Fi. Nothing new will load: no LINE, no Classroom, no web page. Photos he took yesterday still open. The friend beside him, on school Wi-Fi, can use every app Krit cannot.",2],
+   ["c","The two desktop computers in the library cannot open Classroom or the school website. Every phone on school Wi-Fi in that same room can open both.",2]]},
+ {c:"blue",short:"One video",title:"One video, five times",marks:5,
+  intro:`<p>Ploy films the school fair.</p>`+T(["Time","What happens"],[["16:00","She films it. Her phone has no signal."],["16:10","She reaches Wi-Fi. The upload to LINE finishes. Krit's phone is off."],["16:20","She deletes the video from her phone."],["16:40","LINE's servers go down."],["16:45","Krit turns his phone on. He has never downloaded this video."],["17:00","LINE's servers come back."]]),
+  parts:[["a","At 16:05, how many copies exist, and where?",1],["b","At 16:15, name every copy. Say why Krit still cannot see the video.",1],["c","At 16:25, what did the delete remove, and what did it leave?",1],["d","At 16:45, can Krit watch it? State the fact that decides this.",1],["e","At 17:05, can he get it? State where the copy he receives comes from.",1]]},
+ {c:"amber",short:"Four jobs",title:"Four jobs, one results morning",marks:5,
+  intro:`<p>The school runs four jobs.</p>`+T(["Job","How it is run"],[["A","Teachers type reports in an online app. They only sign in."],["B","The coding club wrote its own site. They upload the code. The provider keeps the machines running. The club does not install the operating system."],["C","IT rents computers and installs the school's own system, database, and updates."],["D","Exam marks sit on one computer the school bought. It stands in the IT room. Only this school uses it."]]),
+  parts:[["a","Label A, B, C, and D as SaaS, PaaS, IaaS, or an owned server. For each, say who does the chore.",2,"A: \nB: \nC: \nD: "],
+   ["b","On results morning, 2,000 parents open Job D at once. It slows, then stops. The marks exist on no other disk.<ul><li>Which failure is a scalability problem, and what would renting more computers for that morning change?</li><li>Which failure is a single point of failure?</li><li>The original disk is already dead and was never copied. Do the extra rented computers bring the marks back?</li></ul>",2],
+   ["c","A student says, “Put it on a public cloud and we will not need passwords, because public means anyone can read it.” What does public cloud mean, and which sharing setting would actually let a person open a file with no account?",1]]},
+ {c:"green",short:"Flood",title:"After the water",marks:4,
+  intro:`<p>At 13:00 on Monday, floodwater kills the ground-floor server.</p>`+T(["Item","State at 13:00","Last other copy"],[["Attendance","Monday's rows entered at 07:30","Laptop upstairs, copied Sunday at 18:00"],["Exam marks","Only on the dead server","USB stick in the same room, made Sunday"],["Play script","Edited on the server Monday at 09:00","Friday's version, in a teacher's email at home"],["Fee sheet","Edited Monday at 08:00 and 12:00","Cloud copy every hour. Last success 12:00. Nobody has ever opened that file."]]),
+  parts:[["a","Attendance and the play script: for each, say what survives, what is lost, and where the surviving copy is.",2,"Attendance: \nPlay script: "],["b","The USB was labelled “backup.” Why do the exam marks have no backup after this flood?",1],["c","The fee sheet's cloud file is one hour old, and nobody has ever opened it. What can the school hope to recover, and what must they do before they trust that file?",1]]},
+ {c:"navy",short:"Folder",title:"The folder after the mistake",marks:4,
+  intro:`<p>The fair folder holds student names and how much each family has paid. It is set to <b>“Anyone with the link.”</b> The link is in the class LINE group, and someone has already forwarded it to a family group.</p><ul><li>The teacher corrects figures and must be able to delete mistakes.</li><li>Two students build the sheet all week. After Friday at 16:00 the sheet is final, and they must not be able to change it.</li><li>One parent checks her own child's row. She must not be able to delete anything.</li></ul>`,
+  parts:[["a","Before any fix, the link is forwarded once more. Who can open the folder, and what does this setting never check?",1],["b","Set access for the week, then state the change you make at Friday 16:00. Give each person's access at each time, with a reason.",2,"During the week: \nAt Friday 16:00: "],["c","The teacher's password is photographed. Two-factor login is on. First, her phone is locked in her bag. Later, the same stranger finds that phone unlocked on the canteen table. What can the stranger do in each case?",1,"Phone locked in bag: \nPhone unlocked on table: "]]},
+ {c:"gold",short:"Cloud security",title:"The weekend login",marks:6,
+  intro:`<p>The school keeps student records on a cloud platform. On Monday morning the IT team finds:</p><ul><li>The office staff all share one login, <b>office01</b>, with the password <b>school2024</b>.</li><li>Multi-factor authentication (MFA) is turned off.</li><li>A folder of student health forms is set to <b>“Anyone with the link.”</b></li><li>Nobody received an alert over the weekend.</li></ul>`+T(["Time","Activity log entry"],[["Fri 16:30","office01 signs in from the school office, Bangkok."],["Sat 02:14","office01 signs in from another country, new device."],["Sat 02:20","300 files downloaded by office01."],["Sun 11:05","Health forms folder opened 40 times, no account signed in."]]),
+  parts:[["a","Name three security mistakes the school made. For each, say what risk it creates.",2,"1. \n2. \n3. "],
+   ["b","Which two facts in the log show the Saturday sign-in was not a staff member? What can the log NOT tell IT, because the login is shared?",1],
+   ["c","If MFA had been on all weekend, would it have stopped the Saturday 02:14 sign-in? Would it have stopped the Sunday folder views? Give a reason for each.",1,"Saturday sign-in: \nSunday folder views: "],
+   ["d","The cloud provider says, “Our data centre was never breached.” Whose responsibility were the school's mistakes: the provider's or the school's? Name one thing the provider IS responsible for.",1],
+   ["e","What should IT do first on Monday morning, and why?",1]]}
+];
+const TOTAL=30,KEY="g12-dl-midterm-t2";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const pl=n=>n===1?"1 mark":n+" marks";
+const plain=s=>s.replace(/<li>/g,"\n- ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").trim();
+const keys=[];
+document.getElementById("qs").innerHTML=Q.map((q,i)=>`<section class="band ch" id="q${i+1}" style="--c:var(--${q.c})"><div class="wrap">
+ <header><div class="dot" id="dot-q${i+1}">${i+1}</div><div><h2>Question ${i+1}: ${q.title}</h2><p>${q.marks} marks</p></div></header>
+ <div class="intro">${q.intro}</div>
+ ${q.parts.map(p=>{const k=`q${i+1}${p[0]}`;keys.push(k);return `<div class="q"><label for="${k}"><b>${p[0]}</b><span>${p[1]} <em>(${pl(p[2])})</em></span></label><textarea id="${k}" data-k="${k}" ${p[3]?`placeholder="${p[3].replace(/\n/g,"&#10;")}"`:""}></textarea></div>`}).join("")}
+</div></section>`).join("");
+document.getElementById("route").innerHTML=Q.map((q,i)=>`<a class="stop" href="#q${i+1}" id="stop-q${i+1}" style="--c:var(--${q.c})"><div class="dot">${i+1}</div><div><span>${q.short}</span><br><small>${q.marks} marks</small></div></a>`).join("");
+
+for(const id of ["who-name","who-class"]){const el=document.getElementById(id);el.value=st[id]||"";el.addEventListener("input",()=>{st[id]=el.value;save()})}
+for(const t of document.querySelectorAll("textarea[data-k]")){t.value=st[t.dataset.k]||"";t.addEventListener("input",()=>{st[t.dataset.k]=t.value;if(!st.start){st.start=Date.now()}save();prog()})}
+const filled=v=>String(v||"").trim().length>0;
+function prog(){
+ let done=0;
+ Q.forEach((q,i)=>{let all=true;q.parts.forEach(p=>{if(filled(st[`q${i+1}${p[0]}`]))done++;else all=false});
+  document.getElementById("stop-q"+(i+1)).classList.toggle("done",all);
+  const d=document.getElementById("dot-q"+(i+1));d.style.background=all?"var(--c)":"";d.style.color=all?"#fff":""});
+ document.getElementById("count").textContent=`${done} of ${keys.length} answered`;
+ document.getElementById("fill").style.width=(done/keys.length*100)+"%";
+}
+prog();
+const tEl=document.getElementById("timer");
+const tick=()=>{if(!st.start)return;const left=50*60-Math.floor((Date.now()-st.start)/1000);
+ if(left<=0){tEl.textContent="Time is up. Save your PDF now.";tEl.classList.add("late");return}
+ const m=Math.floor(left/60),s=String(left%60).padStart(2,"0");tEl.textContent=`Time left: ${m}:${s}`;tEl.classList.toggle("late",left<300)};
+setInterval(tick,1000);tick();
+
+const toast=m=>{const t=document.getElementById("toast");t.textContent=m;clearTimeout(toast.h);toast.h=setTimeout(()=>t.textContent="",2500)};
+// --- typing only: block copy, cut, paste, drop and large inserts ---
+const blocked=msg=>{st.blocked=(st.blocked||0)+1;save();toast(msg)};
+const PASTE="Pasting is not allowed. Type your answer.";
+document.addEventListener("paste",e=>{e.preventDefault();blocked(PASTE)},true);
+document.addEventListener("drop",e=>{e.preventDefault();blocked(PASTE)},true);
+document.addEventListener("dragover",e=>e.preventDefault(),true);
+for(const ev of ["copy","cut"])document.addEventListener(ev,e=>{e.preventDefault();toast("Copying is turned off for this worksheet")},true);
+document.addEventListener("contextmenu",e=>e.preventDefault(),true);
+document.addEventListener("beforeinput",e=>{
+ const t=e.inputType||"";
+ if(/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)/.test(t)){e.preventDefault();blocked(PASTE);return}
+ if((t==="insertText"||t==="insertReplacementText")&&e.data&&e.data.length>40){e.preventDefault();blocked(PASTE)}
+},true);
+const last=new WeakMap();
+document.addEventListener("focusin",e=>{if(e.target.matches("textarea,input"))last.set(e.target,e.target.value)},true);
+document.addEventListener("input",e=>{
+ const el=e.target;if(!el.matches("textarea,input"))return;
+ const old=last.has(el)?last.get(el):"";
+ if(el.value.length-old.length>40){el.value=old;e.stopImmediatePropagation();blocked(PASTE);return}
+ last.set(el,el.value);
+},true);
+
+const clean=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g,"?");
+document.getElementById("pdf").addEventListener("click",()=>{
+ const name=(st["who-name"]||"").trim();
+ if(!name){toast("Type your name first");const el=document.getElementById("who-name");el.scrollIntoView({block:"center"});el.focus();return}
+ if(!window.jspdf){toast("PDF tool not loaded: check internet");return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+ const L=18,W=174,BOT=280;let y=20;
+ const need=h=>{if(y+h>BOT){doc.addPage();y=20}};
+ const write=(s,size,style,color,gap)=>{doc.setFont("helvetica",style);doc.setFontSize(size);doc.setTextColor(...color);
+  const lines=doc.splitTextToSize(clean(s),W);const lh=size*0.42;
+  for(const ln of lines){need(lh);doc.text(ln,L,y);y+=lh}y+=gap};
+ const mark=m=>{need(7);doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(240,83,62);
+  doc.text(`Teacher mark: ______ / ${m}`,L+W,y,{align:"right"});y+=6};
+ const used=st.start?Math.round((Date.now()-st.start)/60000):0;
+ write("Grade 12 Digital Literacy - Term 2 Midterm (Lessons 1-4)",16,"bold",[13,34,51],2);
+ write(`Name: ${name}     Class/No.: ${(st["who-class"]||"").trim()||"-"}`,11,"normal",[60,60,60],1);
+ write(`Total 30 points  -  Saved: ${new Date().toLocaleString()}  -  Time used: about ${used} min`,9,"normal",[110,110,110],1);
+ write(`Blocked copy/paste attempts: ${st.blocked||0}`,9,"bold",(st.blocked?[240,83,62]:[31,138,92]),4);
+ doc.setDrawColor(14,159,154);doc.setLineWidth(1.2);doc.line(L,y-2,L+W,y-2);y+=4;
+ Q.forEach((q,i)=>{
+  need(14);y+=3;write(`Question ${i+1}: ${q.title} (${q.marks} marks)`,13.5,"bold",[22,103,217],2);
+  q.parts.forEach(p=>{
+   write(`${i+1}${p[0]}) ${plain(p[1])} (${pl(p[2])})`,10.5,"bold",[13,34,51],1);
+   write((st[`q${i+1}${p[0]}`]||"").trim()||"(no answer)",11,"normal",[40,40,40],1);
+   mark(p[2]);
+  });
+ });
+ const secs=Q.map((q,i)=>[`Question ${i+1}: ${q.title}`,q.marks]);
+ const boxH=20+secs.length*7+18+34;need(boxH+6);y+=4;const top=y;
+ doc.setDrawColor(13,34,51);doc.setLineWidth(0.5);doc.rect(L,top,W,boxH);
+ doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(13,34,51);doc.text("For the teacher",L+4,top+8);
+ doc.setFont("helvetica","normal");doc.setFontSize(10.5);
+ let yy=top+17;
+ for(const [s,m] of secs){doc.text(s,L+4,yy);doc.text(`______ / ${m}`,L+W-4,yy,{align:"right"});yy+=7}
+ doc.setFont("helvetica","bold");doc.text("Total",L+4,yy+1);doc.text(`______ / ${TOTAL}`,L+W-4,yy+1,{align:"right"});
+ doc.setFont("helvetica","normal");yy+=10;
+ doc.text(`Blocked copy/paste attempts: ${st.blocked||0}`,L+4,yy);yy+=8;
+ doc.text("Comments:",L+4,yy);
+ doc.setDrawColor(190,190,190);doc.setLineWidth(0.3);
+ for(let k=0;k<3;k++)doc.line(L+4,yy+8+k*7,L+W-4,yy+8+k*7);
+ const pages=doc.getNumberOfPages();
+ for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140,140,140);doc.text(`${clean(name)} - page ${i} of ${pages}`,L,290);doc.text("Developed by Teacher Theo",L+W,290,{align:"right"})}
+ const file=`Midterm-${name.replace(/[^\w\-]+/g,"_").slice(0,40)}.pdf`;
+ try{doc.save(file);toast("PDF saved")}catch(e){toast("Could not save PDF")}
+});
+let armed=false;
+document.getElementById("clear").addEventListener("click",e=>{
+ if(!armed){armed=true;e.target.textContent="Tap again to clear all";setTimeout(()=>{armed=false;e.target.textContent="Clear"},3000);return}
+ st={blocked:st.blocked||0,start:st.start};save();
+ document.querySelectorAll("textarea[data-k],#who-name,#who-class").forEach(el=>el.value="");
+ prog();armed=false;e.target.textContent="Clear";toast("Cleared");
+});
+}
+</script>
+</body>
+</html>
